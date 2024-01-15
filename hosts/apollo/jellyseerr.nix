@@ -1,0 +1,164 @@
+{ config, pkgs, ... }: {
+  services.jellyseerr = {
+    enable = true;
+    openFirewall = false;
+  };
+
+  nixpkgs.overlays = [
+    (self: super: {
+      jellyseerr = super.jellyseerr.overrideAttrs (old: {
+        src = super.fetchFromGitHub {
+          # owner = "Fallenbagel";
+          # repo = "jellyseerr";
+          # rev = "53f6a890b97056a534bf207236951fb445884a75";
+          #hash = "sha256-GdE1ESVLiMpNuhil8yBWzOWD/qTfk4Gme0uikIudOgA=";
+
+          owner = "fallenbagel";
+          repo = "jellyseerr";
+          rev = "f4051a1e5d42c9a6c3fa8f04a4c9bec25979ff8f";
+          hash = "sha256-zAIBZJ7NKDcC+NrL3lIdd+Fg5wIvLePzbvSSLTeRhH8=";
+        };
+      });
+    })
+  ];
+
+  sops.secrets."seerr_route/jellyseer_api_key" = {
+    format = "yaml";
+    sopsFile = ../../secrets/seerr_route.yaml;
+  };
+
+  systemd.services.seerr-route =
+    let
+      jellyseerApiKeyFile = "/run/secrets/seerr_route/jellyseer_api_key";
+      port = 5001;
+      serviceScript = (pkgs.writers.writePython3Bin "seerr-route"
+        {
+          libraries = with pkgs.python3Packages; [ requests flask waitress ];
+        } ''
+        import requests
+        from flask import Flask, request
+        from waitress import serve
+
+        app = Flask(__name__)
+
+        JELLYSEERR_ENDPOINT = "http://127.0.0.1:5055"
+        JELLYSEERR_API_KEY_FILE = "${jellyseerApiKeyFile}"
+
+
+        with open(JELLYSEERR_API_KEY_FILE, 'r') as file:
+            JELLYSEERR_API_KEY = file.read()
+
+
+        @app.route('/webhook', methods=['POST'])
+        def handle_request():
+            request_data = request.get_json()
+            process_request(request_data)
+            return ('success', 202)
+
+
+        def process_request(request_data):
+            request_id = request_data['requestID']
+            media_tmdbid = request_data['mediaId']
+            media_type = request_data['mediaType']
+            print(request_id)
+            seasons = None
+            if 'extra' in request_data:
+                for item in request_data['extra']:
+                    if item['name'] == 'Requested Seasons':
+                        seasons = item['value']
+                        break
+            print(seasons)
+            get_url = (
+              f'{JELLYSEERR_ENDPOINT}/api/v1/{media_type}'
+              f'/{media_tmdbid}?language=en'
+            )
+            headers = {
+                'accept': 'application/json',
+                'X-Api-Key': JELLYSEERR_API_KEY
+            }
+
+            response = requests.get(get_url, headers=headers)
+            response_data = response.json()
+            print(response_data)
+
+            put_data = None
+            if media_type == 'movie':
+                if any(g['name'] == 'Animation' for g in response_data['genres']):
+                    if any(k['name'] == 'anime' for k in response_data['keywords']):
+                        put_data = {
+                            "mediaType": media_type,
+                            "rootFolder": "/mnt/rclone/media/Animemovies"
+                        }
+                    else:
+                        put_data = {
+                            "mediaType": media_type,
+                            "rootFolder": "/mnt/rclone/media/Cartoon"
+                        }
+                elif any(g['name'] == 'Documentary' for g in response_data['genres']):
+                    put_data = {
+                        "mediaType": media_type,
+                        "rootFolder": "/mnt/rclone/media/documentary"
+                    }
+            elif media_type == 'tv':
+                seasons = [int(season) for season in seasons.split(',')]
+                if any(g['name'] == 'Animation' for g in response_data['genres']) and \
+                   not any(k['name'] == 'anime' for k in response_data['keywords']):
+                    put_data = {
+                        "mediaType": media_type,
+                        "seasons": seasons,
+                        "rootFolder": "/mnt/rclone/media/Animatedseries"
+                    }
+                elif any(g['name'] == 'Documentary' for g in response_data['genres']):
+                    put_data = {
+                        "mediaType": media_type,
+                        "seasons": seasons,
+                        "rootFolder": "/mnt/rclone/media/documentary"
+                    }
+                elif any(g['name'] == 'Reality' for g in response_data['genres']):
+                    put_data = {
+                        "mediaType": media_type,
+                        "seasons": seasons,
+                        "rootFolder": "/mnt/rclone/media/reality"
+                    }
+
+            put_url = f'{JELLYSEERR_ENDPOINT}/api/v1/request/{request_id}'
+            headers = {
+                'accept': 'application/json',
+                'X-Api-Key': JELLYSEERR_API_KEY,
+                'Content-Type': 'application/json'
+                }
+
+            if put_data:
+                print(put_data)
+                requests.put(put_url, headers=headers, json=put_data)
+
+            if response.status_code != 200:
+                raise Exception(f'Error sending message to ntfy: {response.content}')
+            else:
+                print("Success, 200")
+
+
+        if __name__ == '__main__':
+            serve(app, host='0.0.0.0', port='${toString port}')
+      '') // {
+        check = null;
+      };
+
+    in
+    {
+      description = "Webhook service to change root folders";
+      after = [ "jellyseer.service" ];
+      script = ''
+        ${serviceScript}/bin/seerr-route
+      '';
+      serviceConfig = {
+        Type = "simple";
+        TimoutStartSec = 0;
+        Restart = "on-failure";
+        RestartSec = 5;
+      };
+      wantedBy = [ "multi-user.target" ];
+
+    };
+
+}
