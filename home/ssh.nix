@@ -1,0 +1,101 @@
+{ pkgs, config, ... }: {
+
+  # TODO: gpg-agent
+
+  programs.ssh = {
+    enable = true;
+
+    matchBlocks = {
+      "github.com" = {
+        identityFile = "~/.ssh/id_rsa_old";
+        identitiesOnly = true;
+
+        extraOptions = {
+          PubkeyAuthentication = "yes";
+          AddKeysToAgent = "yes";
+        };
+      };
+
+      "titan" = {
+        identitiesOnly = true;
+        identityFile = "~/.ssh/id_ed25519";
+        hostname = "192.168.100.2";
+        user = "menixator";
+        extraOptions = {
+          PubkeyAuthentication = "yes";
+          AddKeysToAgent = "yes";
+        };
+      };
+      "router" = {
+        hostname = "192.168.100.1";
+        user = "root";
+
+        extraOptions = {
+          PubkeyAuthentication = "yes";
+          AddKeysToAgent = "yes";
+        };
+      };
+
+      "${config.hush.badalchemy.sshMatchStanza}" = {
+        hostname = "${config.hush.badalchemy.ip}";
+        user = "menixator";
+        identityFile = "~/.ssh/id_ed25519";
+        identitiesOnly = true;
+        extraOptions = {
+          PubkeyAuthentication = "yes";
+          AddKeysToAgent = "yes";
+        };
+      };
+
+      "${config.hush.apollo.sshMatchStanza}" = {
+        hostname = config.hush.apollo.ip;
+        user = "menixator";
+        identityFile = "~/.ssh/id_ed25519";
+        identitiesOnly = true;
+        extraOptions = {
+          PubkeyAuthentication = "yes";
+          AddKeysToAgent = "yes";
+        };
+      };
+    };
+
+    extraConfig = # ssh_config
+      ''
+        # Use xterm-256color by default.
+        SetEnv TERM=xterm-256color
+
+        # Refuse to try all identity keys
+        PubkeyAuthentication no
+        IdentitiesOnly yes
+        AddKeysToAgent yes
+
+        # uncomment to alleviate the broken pipes issue on shitty
+        # connections/behind a proxy
+
+        #ServerAliveInterval 30;
+        #ServerAliveCountMax 5;
+        #TCPKeepAlive yes
+
+      '';
+  };
+
+  # ssh-agent
+  home.sessionVariables.SSH_AUTH_SOCK = "$XDG_RUNTIME_DIR/ssh-agent.socket";
+
+  systemd.user.services.ssh-agent = {
+    Unit = { Description = "SSH key agent"; };
+
+    Service = {
+      Environment = [
+        "SSH_AUTH_SOCK=%t/ssh-agent.socket"
+        # DISPLAY required for ssh-askpass to work
+        "DISPLAY=:0"
+        "PATH=${pkgs.openssh}/bin"
+      ];
+      Type = "simple";
+      ExecStart = "${pkgs.openssh}/bin/ssh-agent -D -a $SSH_AUTH_SOCK";
+    };
+
+    Install = { WantedBy = [ "default.target" ]; };
+  };
+}
