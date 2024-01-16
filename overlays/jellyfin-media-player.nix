@@ -1,7 +1,6 @@
 { pkgs, ... }: {
 
-
-  # Fixes an issue with jmp where clicking the skip-intro button freezes the client
+  # Fixes an issue with jmp where using
   # https://github.com/jellyfin/jellyfin-media-player/issues/405#issuecomment-1606572053
   nixpkgs.overlays = [
     (final: prev: {

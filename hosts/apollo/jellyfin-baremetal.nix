@@ -1,28 +1,12 @@
-{ pkgs, lib, config, ... }:
+{ import', pkgs, lib, config, ... }:
 
 
 let
   onevpl-intel-gpu = pkgs.callPackage ../../pkgs/onevpl-intel-gpu.nix { };
-  onevpl = pkgs.callPackage ../../pkgs/onevpl.nix { };
 in
 {
   imports = [
-
-    {
-      nixpkgs.overlays = [
-        (final: prev: {
-          jellyfin-ffmpeg = prev.jellyfin-ffmpeg.overrideAttrs (finalAttrs: prevAttrs: {
-            version = prevAttrs.version + "-with-libvpl";
-            buildInputs = prevAttrs.buildInputs ++ [ onevpl ];
-            configureFlags = (final.lib.lists.remove "--enable-libmfx" prevAttrs.configureFlags) ++ [ "--enable-libvpl" ];
-          });
-
-          jellyfin = prev.jellyfin.override {
-            ffmpeg = final.jellyfin-ffmpeg;
-          };
-        })
-      ];
-    }
+    (import' /overlays/jellyfin.nix)
   ];
 
   nixpkgs.config.allowUnfree = true;
