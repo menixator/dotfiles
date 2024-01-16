@@ -8,7 +8,7 @@
     #../modules/networking/firewall.nix
     nft-firewall.nixosModules.default
     (import' /modules/tproxy.nix)
-    ../modules/adguardhome.nix
+    (import' /modules/adguardhome.nix)
     ../../common/features/wireshark.nix
     ./netns.nix
   ];
