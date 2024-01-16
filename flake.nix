@@ -224,12 +224,11 @@
             sops.homeManagerModules.sops
             ./home/home.nix
             ./home/graphical.nix
-
           ];
 
           # Optionally use extraSpecialArgs
           # to pass through arguments to home.nix
-          extraSpecialArgs = attrs;
+          extraSpecialArgs = extraArgs;
         };
 
       homeConfigurations.menixator = home-manager.lib.homeManagerConfiguration {
