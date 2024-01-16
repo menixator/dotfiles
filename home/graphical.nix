@@ -1,7 +1,7 @@
-{ config, lib, pkgs, import', self, fromRoot, ... }: {
+{ config, lib, pkgs, import', self, ... }: {
   imports =
     [
-      "${self}/overlays/jellyfin-media-player.nix"
+      (import' /overlays/jellyfin-media-player.nix)
     ];
 
 
