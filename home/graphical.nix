@@ -1,4 +1,10 @@
-{ config, lib, pkgs, ... }: {
+{ config, lib, pkgs, import', self, fromRoot, ... }: {
+  imports =
+    [
+      "${self}/overlays/jellyfin-media-player.nix"
+    ];
+
+
   home.packages = with pkgs;
 
     let
