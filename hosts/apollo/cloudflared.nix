@@ -7,6 +7,9 @@
     description = "cloudflared";
     after = [ "jellyfin.service" "network.target" ];
     path = [ pkgs.cloudflared ];
+    # FIXME: 
+    # do this properly
+    # https://github.com/cloudflare/cloudflared/issues/645
     script = ''
       TOKEN=$(cat /run/secrets/cloudflared/apollo_token)
       cloudflared --no-autoupdate tunnel run --token $TOKEN
