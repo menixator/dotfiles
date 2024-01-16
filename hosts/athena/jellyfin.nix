@@ -3,34 +3,11 @@
 let
   intelDriverVersion = "iHD";
   oneVPL-intel-gpu = pkgs.callPackage (import' /pkgs/onevpl-intel-gpu.nix) { };
-  oneVPL = pkgs.callPackage (import' /pkgs/./onevpl.nix) { };
 in
 {
   imports =
     [
-
-      {
-        nixpkgs.overlays = [
-          (final: prev: {
-            jellyfin-ffmpeg = final.ffmpeg_6-full.overrideAttrs (finalAttrs: prevAttrs: {
-              src = final.fetchFromGitHub {
-                owner = "jellyfin";
-                repo = "jellyfin-ffmpeg";
-                rev = "v6.0-4";
-                sha256 = "sha256-o0D/GWbSoy5onbYG29wTbpZ8z4sZ2s1WclGCXRMSekA=";
-              };
-
-              version = "custom";
-              buildInputs = prevAttrs.buildInputs ++ [ oneVPL ];
-              configureFlags = (final.lib.lists.remove "--enable-libmfx" prevAttrs.configureFlags) ++ [ "--enable-libvpl" ];
-            });
-
-            jellyfin = prev.jellyfin.override {
-              ffmpeg = final.jellyfin-ffmpeg;
-            };
-          })
-        ];
-      }
+      (import' /overlays/jellyfin.nix)
     ];
   # https://jellyfin.org/docs/general/aministration/hardware-acceleration/intel/#linux-setups
 
