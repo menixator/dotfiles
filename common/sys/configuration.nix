@@ -2,12 +2,12 @@
 # your system.  Help is available in the configuration.nix(5) man page
 # and in the NixOS manual (accessible by running ‘nixos-help’).
 
-{ inputs, lib, config, pkgs, nixpkgs, nft-firewall, ... }: {
+{ inputs, lib, config, pkgs, nixpkgs, nft-firewall, import', ... }: {
   imports = [
     # Include the results of the hardware scan.
     #../modules/networking/firewall.nix
     nft-firewall.nixosModules.default
-    ../modules/tproxy.nix
+    (import' /modules/tproxy.nix)
     ../modules/adguardhome.nix
     ../../common/features/wireshark.nix
     ./netns.nix
