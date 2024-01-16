@@ -1,9 +1,9 @@
-{ config, lib, pkgs, ... }:
+{ config, lib, pkgs, import', ... }:
 
 let
   intelDriverVersion = "iHD";
-  oneVPL-intel-gpu = pkgs.callPackage ./onevpl-intel-gpu.nix { };
-  oneVPL = pkgs.callPackage ./onevpl.nix { };
+  oneVPL-intel-gpu = pkgs.callPackage (import' /pkgs/onevpl-intel-gpu.nix) { };
+  oneVPL = pkgs.callPackage (import' /pkgs/./onevpl.nix) { };
 in
 {
   imports =
