@@ -1,4 +1,4 @@
-{ pkgs, ... }: {
+{ pkgs, config, ... }: {
   services.adguardhome = {
     port = 10000;
     host = "127.0.0.1";
@@ -116,28 +116,30 @@
         ratelimit = 20;
         ratelimit_whitelist = [ ];
         refuse_any = true;
-        rewrites = [
-          {
-            answer = "192.168.100.2";
-            domain = "titan.finolhu";
-          }
-          {
-            answer = "192.168.100.2";
-            domain = "adguard.finolhu";
-          }
-          {
-            domain = "creator.local.lottiefiles.dev";
-            answer = "192.168.100.12";
-          }
-          {
-            answer = "192.168.100.2";
-            domain = "vault.example.org";
-          }
-          {
-            answer = "192.168.100.2";
-            domain = "firefly.example.org";
-          }
-        ];
+        rewrites =
+          let primarySLD = config.hush.primarySLD; in
+          [
+            {
+              answer = "192.168.100.2";
+              domain = "titan.finolhu";
+            }
+            {
+              answer = "192.168.100.2";
+              domain = "adguard.finolhu";
+            }
+            {
+              domain = "creator.local.lottiefiles.dev";
+              answer = "192.168.100.12";
+            }
+            {
+              answer = "192.168.100.2";
+              domain = "vault.${primarySLD}";
+            }
+            {
+              answer = "192.168.100.2";
+              domain = "firefly.${primarySLD}";
+            }
+          ];
         safebrowsing_block_host = "standard-block.dns.adguard.com";
         safebrowsing_cache_size = 1048576;
         safebrowsing_enabled = false;
