@@ -147,7 +147,11 @@
         safesearch_enabled = false;
         statistics_interval = 7;
         trusted_proxies = [ "127.0.0.0/8" "::1/128" ];
-        upstream_dns = [ "[/*.apollo/]10.42.42.1" "1.1.1.1" "8.8.8.8" ];
+        upstream_dns = [
+          "[/*.apollo/]10.42.42.1"
+          # DoH only
+          "https://cloudflare-dns.com/dns-query"
+        ];
         upstream_dns_file = "";
         upstream_timeout = "10s";
         resolve_clients = true;
