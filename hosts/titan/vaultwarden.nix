@@ -3,7 +3,7 @@
   services.vaultwarden = {
     enable = true;
     config = {
-      domain = "${config.hush.vaultwardenUrl}";
+      domain = "https://vaultwarden.${config.hush.primarySLD}";
       signupsAllowed = true;
       rocketAddress = "127.0.0.1";
       rocketPort = 10001;
