@@ -128,10 +128,6 @@
               domain = "adguard.finolhu";
             }
             {
-              domain = "creator.local.lottiefiles.dev";
-              answer = "192.168.100.12";
-            }
-            {
               answer = "192.168.100.2";
               domain = "vault.${primarySLD}";
             }
