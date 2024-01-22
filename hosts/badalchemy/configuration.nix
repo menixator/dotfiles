@@ -10,7 +10,7 @@
     #./coredns.nix
     #./wireguard-dns.nix
     # TODO: Disabled ssh protection for now
-    #./ssh-protection.nix
+    ./ssh-protection.nix
     ./cloudflared.nix
     ./statping.nix
   ];
