@@ -1,4 +1,6 @@
-{ pkgs, config, ... }: {
+{ pkgs, config, private, ... }: {
+  imports = [ private.nixosModules.adguardhome ];
+
   services.adguardhome = {
     port = 10000;
     host = "127.0.0.1";

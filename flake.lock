@@ -185,11 +185,11 @@
     },
     "private": {
       "locked": {
-        "lastModified": 1705501769,
-        "narHash": "sha256-afRNct9Cp9Y4Zi04aoxi8iW2hxnHs+DJoFS6EJ008OQ=",
+        "lastModified": 1705919723,
+        "narHash": "sha256-tqgMN38dOOLr1eynvn2VAuFaL+V0i5Hk5K3nsb4dOZI=",
         "ref": "main",
-        "rev": "9fe090e7b2c3057de0627d3968a9b561e8b69ae0",
-        "revCount": 46,
+        "rev": "9e58a94103bbaff241dc1696b76cb669886fb565",
+        "revCount": 47,
         "type": "git",
         "url": "ssh://git@github.com/menixator/private.git"
       },
