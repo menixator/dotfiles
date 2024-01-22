@@ -282,11 +282,6 @@
         strict_sni_check = false;
       };
       user_rules = [ ];
-      users = [{
-        name = "menixator";
-        password =
-          "$2a$10$cNf0tlrRYDeYV.ZZKoWhD.IOco6JmUkTqRnoRDZhF4hmLcaEXXezm";
-      }];
       verbose = true;
       web_session_ttl = 720;
       whitelist_filters = [ ];
