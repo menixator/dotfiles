@@ -1,4 +1,4 @@
-{ config, ... }: {
+{ config, pkgs, ... }: {
 
   sops.secrets."wg_server/titan_privkey" = {
     format = "yaml";
@@ -9,12 +9,6 @@
     format = "yaml";
     sopsFile = ../../secrets/wg.yaml;
   };
-
-  networking.nat.enable = true;
-  networking.nat.externalInterface = "wg-admin";
-  networking.nat.internalInterfaces = [ "eth0" ];
-  networking.nat.mark = 4;
-  networking.nat.priorityOffset = 3;
 
   services.tproxy.preRules = ''
     ip daddr ${config.hush.apollo.ip} udp dport 51820 counter return
@@ -30,7 +24,31 @@
         , endpoint
         , publicKey
         , presharedKeyFile
-        }: {
+        }:
+        let
+          tableName = "nixos-wireguard-${interfaceName}";
+          startRules = pkgs.writeText "${interfaceName}-start.nft"
+            ''
+              add table inet ${tableName}
+              flush table inet ${tableName}
+              delete table inet ${tableName}
+
+              table inet ${tableName} {
+                chain postrouting {
+                  type nat hook postrouting priority srcnat; policy accept;
+                  oifname "${interfaceName}" counter masquerade
+                }
+              }
+            '';
+
+          stopRules = pkgs.writeText "${interfaceName}-stop.nft"
+            ''
+              add table inet ${tableName}
+              flush table inet ${tableName}
+              delete table inet ${tableName}
+            '';
+        in
+        {
           ips = [ "${ip}/32" ];
           # Has to be a string. Not a path.
           inherit privateKeyFile;
@@ -46,6 +64,8 @@
             ip -4 route add default dev ${interfaceName} table ${tableId}
             ip -4 rule add table main suppress_prefixlength 0
 
+            ${pkgs.nftables}/bin/nft -f ${startRules}
+
 
             #ip -6 rule add not fwmark <table> table <table>
             #ip -6 route add ::/0 dev wg0 table <table>
@@ -56,6 +76,8 @@
             ip -4 rule delete from "${ip}" lookup ${tableId}
             ip -4 route delete default dev ${interfaceName} table ${tableId}
             ip -4 rule delete table main suppress_prefixlength 0
+
+            ${pkgs.nftables}/bin/nft -f ${stopRules}
 
             #ip -6 rule delete not fwmark <table> table <table>
             #ip -6 rule delete table main suppress_prefixlength 0
