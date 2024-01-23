@@ -122,11 +122,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1704585342,
-        "narHash": "sha256-Jy2fnp45Rbb2j/zOEErfD01zS58HNMAiQlgSgYApLwY=",
+        "lastModified": 1705996158,
+        "narHash": "sha256-OgT4rUREL39n7bbhTi7IFPcc4Kt5ZO0S9RP1Ygu05Ww=",
         "owner": "menixator",
         "repo": "nixos-nftables",
-        "rev": "3c4390e21836e5cfa5d32e2319622b466f33e86d",
+        "rev": "5fdead3dc2590421d0f3b91d7c74be51dbec1154",
         "type": "github"
       },
       "original": {
