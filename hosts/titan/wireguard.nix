@@ -13,6 +13,8 @@
   networking.nat.enable = true;
   networking.nat.externalInterface = "wg-admin";
   networking.nat.internalInterfaces = [ "eth0" ];
+  networking.nat.mark = 4;
+  networking.nat.priorityOffset = 3;
 
   services.tproxy.preRules = ''
     ip daddr ${config.hush.apollo.ip} udp dport 51820 counter return
