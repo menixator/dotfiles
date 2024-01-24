@@ -26,6 +26,7 @@
       jellyfin-media-player
       slack
       mpv
+      (pkgs.callPackage (import' /pkgs/wstunnel.nix) {}) 
     ];
 
   services.spotifyd.enable = true;
