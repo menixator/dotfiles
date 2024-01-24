@@ -45,6 +45,9 @@
 
     deploy-rs.url = "github:serokell/deploy-rs";
     deploy-rs.inputs.nixpkgs.follows = "nixpkgs";
+
+    rust-overlay.url = "github:oxalica/rust-overlay";
+    rust-overlay.inputs.nixpkgs.follows = "nixpkgs";
   };
 
   outputs =
@@ -57,6 +60,7 @@
     , private
     , deploy-rs
     , firefly
+    , rust-overlay
     , ...
     }@attrs:
 
@@ -220,6 +224,7 @@
           # Specify your home configuration modules here, for example,
           # the path to your home.nix.
           modules = [
+            { nixpkgs.overlays = [ (import rust-overlay) ]; }
             private.nixosModules.hush
             sops.homeManagerModules.sops
             ./home/home.nix
