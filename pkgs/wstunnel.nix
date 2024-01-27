@@ -20,7 +20,6 @@ rustPlatform.buildRustPackage rec {
     sha256 = "sha256-N+p2hcNrjlG43y0hDsadyHsOB0VZg4ZV7QYChDPmXaA=";
   };
 
-  cargoSha256 = lib.fakeSha256;
   cargoLock = {
     lockFile = "${src}/Cargo.lock";
     outputHashes = {
