@@ -13,6 +13,7 @@
     ./ssh-protection.nix
     ./cloudflared.nix
     ./statping.nix
+    ./wstunnel.nix
   ];
 
   # Make secrets available

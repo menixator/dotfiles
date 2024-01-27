@@ -13,6 +13,7 @@
     ./wireguard.nix
     ./firefly.nix
     ./postgres.nix
+    ./wstunnel.nix
   ];
 
   # turn off man pages

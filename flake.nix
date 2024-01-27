@@ -152,6 +152,7 @@
         modules = commonSysModules ++ [
 
           #"${nixpkgs}/nixos/modules/installer/sd-card/sd-image-aarch64.nix"
+          { nixpkgs.overlays = [ (import rust-overlay) ]; }
 
           private.nixosModules.hush
           nixos-hardware.nixosModules.raspberry-pi-4
@@ -200,6 +201,8 @@
         system = x86;
         specialArgs = extraArgs;
         modules = commonSysModules ++ [
+
+          { nixpkgs.overlays = [ (import rust-overlay) ]; }
           private.nixosModules.hush
           ./deploy/user.nix
           ./hosts/badalchemy/configuration.nix
@@ -224,7 +227,6 @@
           # Specify your home configuration modules here, for example,
           # the path to your home.nix.
           modules = [
-            { nixpkgs.overlays = [ (import rust-overlay) ]; }
             private.nixosModules.hush
             sops.homeManagerModules.sops
             ./home/home.nix
