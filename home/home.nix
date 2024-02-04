@@ -53,7 +53,12 @@
   # 
   programs.fish = {
     enable = true;
+    plugins = with pkgs.fishPlugins; [
+      { name = "fzf-fish"; src = fzf-fish.src; }
+    ];
+
     # color testing repo: https://github.com/termstandard/colors
+
     shellInit =
       /*fish*/
       ''
