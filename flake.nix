@@ -192,7 +192,7 @@
         ];
       };
 
-      nixosSummary.athena = ( summarize self.nixosConfigurations.athena);
+      nixosSummary.athena = (summarize self.nixosConfigurations.athena);
 
       nixosConfigurations.artemis = nixpkgs.lib.nixosSystem {
         system = x86;
