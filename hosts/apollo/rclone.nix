@@ -205,7 +205,7 @@
         *.sub
         *.part
         *.nfo-orig
-        *.ignore
+        .ignore
         localtest 
       '';
 
