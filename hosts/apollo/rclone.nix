@@ -198,14 +198,13 @@
         *.svg
         *.bif
         *.json
-        /trickplay/
+        trickplay/**
         /metadata/
         *.metathumb
         *.db
         *.sub
         *.part
         *.nfo-orig
-        .ignore
         localtest 
       '';
 
