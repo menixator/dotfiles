@@ -54,16 +54,20 @@
   programs.fish = {
     enable = true;
     plugins = with pkgs.fishPlugins; [
+      
       { name = "fzf-fish"; src = fzf-fish.src; }
-      {
-        name = "fifc";
-        src = pkgs.fetchFromGitHub {
-          owner = "gazorby";
-          repo = "fifc";
-          rev = "main";
-          sha256 = "sha256-Nrart7WAh2VQhsDDe0EFI59TqvBO56US2MraqencxgE=";
-        };
-      }
+
+      # this is a completions framework but it needs tweaking
+        
+      #{
+      #  name = "fifc";
+      #  src = pkgs.fetchFromGitHub {
+      #    owner = "gazorby";
+      #    repo = "fifc";
+      #    rev = "main";
+      #    sha256 = "sha256-Nrart7WAh2VQhsDDe0EFI59TqvBO56US2MraqencxgE=";
+      #  };
+      #}
     ];
 
     # color testing repo: https://github.com/termstandard/colors
