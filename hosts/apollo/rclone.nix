@@ -46,50 +46,49 @@
      };
   */
 
-  systemd.services.rclone-dropbox =
-    let concurrentOperations = builtins.toString 34;
-    in {
-      enable = true;
-      description = "Rclone Mount Service";
-      path = [ pkgs.fuse3 pkgs.rclone pkgs.glibc ];
-      script = ''
-        rclone ${
-          lib.concatStringsSep " " [
-            "mount"
-            "--config=/etc/rclone/rclone.conf"
-            "--log-level=INFO"
-            "--umask=0"
-            "--allow-other"
-            "--timeout=1h"
-            "--poll-interval=15s"
-            "--dir-cache-time=1000h"
-            "--cache-dir=/var/cache/rclone/dropbox"
-            "--vfs-cache-mode=full"
-            "--vfs-cache-max-size=200G"
-            "--vfs-cache-max-age=72h"
+  #systemd.services.rclone-dropbox =
+  #  let concurrentOperations = builtins.toString 34;
+  #  in {
+  #    enable = true;
+  #    description = "Rclone Mount Service";
+  #    path = [ pkgs.fuse3 pkgs.rclone pkgs.glibc ];
+  #    script = ''
+  #      rclone ${
+  #        lib.concatStringsSep " " [
+  #          "mount"
+  #          "--config=/etc/rclone/rclone.conf"
+  #          "--log-level=INFO"
+  #          "--umask=0"
+  #          "--allow-other"
+  #          "--timeout=1h"
+  #          "--poll-interval=15s"
+  #          "--dir-cache-time=1000h"
+  #          "--cache-dir=/var/cache/rclone/dropbox"
+  #          "--vfs-cache-mode=full"
+  #          "--vfs-cache-max-size=200G"
+  #          "--vfs-cache-max-age=72h"
+  #          "--transfers ${concurrentOperations}"
+  #          "--checkers ${concurrentOperations}"
+  #          "--dropbox-batch-mode sync"
 
-            "--transfers ${concurrentOperations}"
-            "--checkers ${concurrentOperations}"
-            "--dropbox-batch-mode sync"
-
-            "crypt-box:"
-            "/mnt/rclone/dropbox"
-          ]
-        }
-      '';
-      preStop = "fusermount3 -uz /mnt/rclone/dropbox";
-      unitConfig = {
-        After = "network-online.target";
-        StartLimitIntervalSec = 60;
-      };
-      serviceConfig = {
-        Type = "simple";
-        Restart = "on-abort";
-        RestartSec = 5;
-        StartLimitBurst = 3;
-      };
-      wantedBy = [ "multi-user.target" ];
-    };
+  #          "crypt-box:"
+  #          "/mnt/rclone/dropbox"
+  #        ]
+  #      }
+  #    '';
+  #    preStop = "fusermount3 -uz /mnt/rclone/dropbox";
+  #    unitConfig = {
+  #      After = "network-online.target";
+  #      StartLimitIntervalSec = 60;
+  #    };
+  #    serviceConfig = {
+  #      Type = "simple";
+  #      Restart = "on-abort";
+  #      RestartSec = 5;
+  #      StartLimitBurst = 3;
+  #    };
+  #    wantedBy = [ "multi-user.target" ];
+  #  };
 
   environment.etc."rclone/rclone-new.conf" =
     let
@@ -118,7 +117,7 @@
     in {
       enable = true;
       description = "Rclone Mount Service";
-      path = [ pkgs.fuse3 pkgs.rclone pkgs.glibc ];
+      path = [ pkgs.fuse3 pkgs.rclone pkgs.glibc pkgs.getent pkgs.coreutils-full];
       script = ''
         rclone ${
           lib.concatStringsSep " " [
@@ -130,6 +129,8 @@
             "--checkers ${checkers}"
             "--sftp-md5sum-command md5sum"
             "--sftp-sha1sum-command sha1sum"
+            ''--uid=$(id -u jellyfin)''
+            ''--gid=$(getent group media | cut -d":" -f3)''
 
             # default is 5m0s
             # "--dir-cache-time=1000h"
