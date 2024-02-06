@@ -1,7 +1,8 @@
-{ pkgs, ... }:
+{ pkgs, inputs, ... }:
 
 let dataDir = "/mnt/data/config";
-in {
+in
+{
   #open nginx port on wireguard interface
   networking.firewall.preRefuseRules = ''
     iifname "wg-admin" tcp dport 80 counter accept
@@ -63,11 +64,20 @@ in {
 
   services.jackett = {
     enable = true;
+    package =
+      # bring jackett from nixpkgs-unstable
+      let
+        pkgs = import inputs.nixpkgs-unstable {
+          system = "x86_64-linux";
+        };
+      in
+      pkgs.jackett;
+
     group = "media";
-    dataDir = "${dataDir}/jackett";
+    dataDir = "${ dataDir}/jackett";
   };
 
-  services.nginx.virtualHosts."jackett.apollo jackett" = {
+  services. nginx. virtualHosts."jackett.apollo jackett" = {
     listenAddresses = [ "10.42.42.1" ];
     locations."/" = { proxyPass = "http://127.0.0.1:9117"; };
   };
