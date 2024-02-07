@@ -14,7 +14,7 @@
     {
       plugin = nvim-cmp;
       type = "lua";
-      config = ''
+      config = /*lua*/''
         vim.opt.completeopt = "menu,menuone"
 
 
@@ -133,6 +133,9 @@
         		{
         			{ name = "nvim_lsp" },
         			{ name = "cmp-nvim-lua" },
+              -- TODO: move this to copilot and modify the config
+              -- copilot
+              { name = "copilot", group_index=2},
         			{ name = "vsnip" }, -- For vsnip users.
         			-- { name = 'luasnip' }, -- For luasnip users.
         			-- { name = 'ultisnips' }, -- For ultisnips users.
