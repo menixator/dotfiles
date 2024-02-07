@@ -11,6 +11,7 @@
     ./indent.nix
     ./lualine.nix
     ./noice.nix
+    ./copilot.nix
   ];
 
   programs.neovim.plugins = with pkgs.vimPlugins; [
