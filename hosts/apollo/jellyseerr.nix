@@ -8,15 +8,10 @@
     (self: super: {
       jellyseerr = super.jellyseerr.overrideAttrs (old: {
         src = super.fetchFromGitHub {
-          # owner = "Fallenbagel";
-          # repo = "jellyseerr";
-          # rev = "53f6a890b97056a534bf207236951fb445884a75";
-          #hash = "sha256-GdE1ESVLiMpNuhil8yBWzOWD/qTfk4Gme0uikIudOgA=";
-
           owner = "fallenbagel";
           repo = "jellyseerr";
-          rev = "f4051a1e5d42c9a6c3fa8f04a4c9bec25979ff8f";
-          hash = "sha256-zAIBZJ7NKDcC+NrL3lIdd+Fg5wIvLePzbvSSLTeRhH8=";
+          rev = "eee9a025d246c72bcd3aca753d9e49c1f8f064ea";
+          hash = "sha256-pBBm3IjTRzOhEz7/0qrvs8TQPdoHpfZT0OKK0wjUDHY=";
         };
       });
     })
