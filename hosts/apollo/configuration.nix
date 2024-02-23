@@ -24,6 +24,7 @@
     ./wireguard-server.nix
     ./wireguard-dns.nix
     #./nfs.nix
+    ./pymedusa.nix
   ];
 
   networking.nameservers = [ "1.1.1.1" ];
