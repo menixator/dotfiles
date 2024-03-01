@@ -77,6 +77,7 @@
     };
 
     preRules = ''
+      ip saddr 192.168.100.13 counter return
       udp dport 53 return
     '';
   };
