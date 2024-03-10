@@ -5,12 +5,12 @@
 
     enable = true;
     driSupport = true;
-    driSupport32Bit = true;
+    #driSupport32Bit = true;
     extraPackages = with pkgs; [
 
-      #vaapiIntel
-      #intel-vaapi-driver
-      #libvdpau-va-gl
+      vaapiIntel
+      intel-vaapi-driver
+      libvdpau-va-gl
       #intel-media-driver
     ];
 
