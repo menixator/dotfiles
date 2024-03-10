@@ -2,12 +2,12 @@
 
 rustPlatform.buildRustPackage rec {
   pname = "system76-power";
-  version = "1.1.25-unstable";
+  version = "1.1.25-unstable-27192d2847";
 
   src = fetchFromGitHub {
     owner = "pop-os";
     repo = "system76-power";
-    rev = "master";
+    rev = "27192d28478e42a4d7fa4c21336f9abecb900188";
     sha256 = "sha256-aP6I5zOyekLICc+CQECEJs4d5/MzdbfAk96Fm9hEGH0=";
   };
 
