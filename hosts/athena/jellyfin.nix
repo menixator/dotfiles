@@ -43,6 +43,5 @@ in
     pkgs.pciutils
     pkgs.libva-utils
     pkgs.intel-gpu-tools
-    pkgs.jellyfin-ffmpeg
   ];
 }
