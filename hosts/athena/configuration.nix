@@ -8,7 +8,7 @@
   imports = [
     # Include the results of the hardware scan.
     #./hardware-accel.nix
-    ./jellyfin.nix
+    #./jellyfin.nix
     ./hardware-configuration.nix
     "${self}/modules/system76.nix"
   ];
