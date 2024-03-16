@@ -5,7 +5,7 @@
 
     enable = true;
     driSupport = true;
-    #driSupport32Bit = true;
+    driSupport32Bit = true;
     extraPackages = with pkgs; [
 
       vaapiIntel
@@ -14,7 +14,11 @@
       #intel-media-driver
     ];
 
+
   };
+
+  # allows nvidia unsuspend to work.
+  boot.kernelParams = [ "nvidia.NVreg_PreserveVideoMemoryAllocations=1" ];
 
 
   environment.systemPackages = with pkgs; [
