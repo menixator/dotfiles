@@ -210,8 +210,8 @@
   system.stateVersion = "23.05"; # Did you read the comment?
   #Graphics Drivers
   hardware.nvidia.prime = {
-    intelBusId = "PCI:00:02:0"; # Found with lspci | grep VGA
-    nvidiaBusId = "PCI:01:00:0"; # Found with lspci | grep VGA
+    intelBusId = "PCI:0:2:0"; # Found with lspci | grep VGA
+    nvidiaBusId = "PCI:1:0:0"; # Found with lspci | grep VGA
     #sync.enable = true;
     offload = {
       enable = true;
