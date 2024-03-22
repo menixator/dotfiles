@@ -110,6 +110,7 @@
   };
 
   home.packages = with pkgs; [
+    comma
     nodePackages.prettier
     (nodePackages.pnpm.override {
       src = pkgs.fetchurl {
