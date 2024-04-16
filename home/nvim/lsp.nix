@@ -5,7 +5,8 @@
     ccls
     cargo
     clippy
-    rnix-lsp
+    # disabled cause of CVE
+    # rnix-lsp
     # rust needs a linker
     # might not be needed though?
     gcc
@@ -118,10 +119,10 @@
           		capabilities = capabilities,
           	})
 
-          	lsp.rnix.setup({
-          		on_attach = lsp_attach,
-          		capabilities = capabilities,
-          	})
+          	-- lsp.rnix.setup({
+          	-- 	on_attach = lsp_attach,
+          	-- 	capabilities = capabilities,
+          	-- })
 
           	--local lua_config = require("plugin.lsp_lua")
           	--lua_config.on_attach = lsp_attach
