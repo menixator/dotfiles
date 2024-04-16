@@ -26,6 +26,8 @@
       jellyfin-media-player
       slack
       mpv
+      chromium
+      obs-studio
     ];
 
   services.spotifyd.enable = true;
