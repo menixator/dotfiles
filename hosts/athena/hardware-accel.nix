@@ -18,7 +18,7 @@
   };
 
   # allows nvidia unsuspend to work.
-  boot.kernelParams = [ "nvidia.NVreg_PreserveVideoMemoryAllocations=1"  "nvidia.NVreg_TemporaryFilePath=/var/suspend"];
+  boot.kernelParams = [ "nvidia.NVreg_PreserveVideoMemoryAllocations=1" "nvidia.NVreg_TemporaryFilePath=/var/suspend" ];
 
 
 

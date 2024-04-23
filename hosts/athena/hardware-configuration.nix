@@ -5,7 +5,8 @@
 
 {
   imports =
-    [ (modulesPath + "/installer/scan/not-detected.nix")
+    [
+      (modulesPath + "/installer/scan/not-detected.nix")
     ];
 
   boot.initrd.availableKernelModules = [ "xhci_pci" "thunderbolt" "nvme" "usbhid" "usb_storage" "sd_mod" "sdhci_pci" ];
@@ -14,18 +15,19 @@
   boot.extraModulePackages = [ ];
 
   fileSystems."/" =
-    { device = "/dev/disk/by-uuid/226cc4b7-7a86-49d7-8386-d4d34bf8113b";
+    {
+      device = "/dev/disk/by-uuid/226cc4b7-7a86-49d7-8386-d4d34bf8113b";
       fsType = "ext4";
     };
 
   fileSystems."/boot" =
-    { device = "/dev/disk/by-uuid/82BC-BDE9";
+    {
+      device = "/dev/disk/by-uuid/82BC-BDE9";
       fsType = "vfat";
     };
 
   swapDevices =
-    [ { device = "/dev/disk/by-uuid/3894f081-ca71-411e-b8e4-b81b3c62175a"; }
-    ];
+    [{ device = "/dev/disk/by-uuid/3894f081-ca71-411e-b8e4-b81b3c62175a"; }];
 
   # Enables DHCP on each ethernet and wireless interface. In case of scripted networking
   # (the default) this is the recommended approach. When using systemd-networkd it's

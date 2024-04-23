@@ -54,11 +54,11 @@
   programs.fish = {
     enable = true;
     plugins = with pkgs.fishPlugins; [
-      
+
       { name = "fzf-fish"; src = fzf-fish.src; }
 
       # this is a completions framework but it needs tweaking
-        
+
       #{
       #  name = "fifc";
       #  src = pkgs.fetchFromGitHub {
