@@ -117,7 +117,7 @@
     in {
       enable = true;
       description = "Rclone Mount Service";
-      path = [ pkgs.fuse3 pkgs.rclone pkgs.glibc pkgs.getent pkgs.coreutils-full];
+      path = [ pkgs.fuse3 pkgs.rclone pkgs.glibc pkgs.getent pkgs.coreutils-full ];
       script = ''
         rclone ${
           lib.concatStringsSep " " [

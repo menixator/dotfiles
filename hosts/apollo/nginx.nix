@@ -29,7 +29,7 @@
   };
 
 
-# start nginx after wireguard
+  # start nginx after wireguard
   systemd.services.nginx.after = [ "wireguard-wg-admin.service" ];
   services.nginx = {
     enable = true;
