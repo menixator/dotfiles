@@ -9,11 +9,11 @@
     ./hardware.nix
     #./coredns.nix
     #./wireguard-dns.nix
-    # TODO: Disabled ssh protection for now
     ./ssh-protection.nix
     ./cloudflared.nix
     ./statping.nix
-    ./wstunnel.nix
+    # ./wstunnel.nix
+    ./wireguard.nix
   ];
 
   # Make secrets available
