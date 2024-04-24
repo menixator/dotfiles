@@ -1,10 +1,13 @@
-{ config, pkgs, ... }: {
+{ pkgs, self, ... }: {
+  imports = [ "${self}/modules/jellyseerr.nix" ];
+
   services.jellyseerr = {
     enable = true;
     openFirewall = false;
+    package = (pkgs.callPackage ( import ../../../pkgs/jellyseerr) { });
   };
 
-  nixpkgs.overlays = [
+/*  nixpkgs.overlays = [
     (self: super: {
       jellyseerr = super.jellyseerr.overrideAttrs (old: {
         src = super.fetchFromGitHub {
@@ -15,7 +18,7 @@
         };
       });
     })
-  ];
+  ];*/
 
   sops.secrets."seerr_route/jellyseer_api_key" = {
     format = "yaml";
