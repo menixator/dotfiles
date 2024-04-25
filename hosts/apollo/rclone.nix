@@ -113,7 +113,9 @@
     { source = configFile; };
 
   systemd.services.rclone-pandora =
-    let checkers = builtins.toString 7;
+    let
+      checkers = builtins.toString 6;
+      transfers = builtins.toString 3;
     in {
       enable = true;
       description = "Rclone Mount Service";
@@ -127,6 +129,7 @@
             "--umask=0"
             "--allow-other"
             "--checkers ${checkers}"
+            "--transfers ${transfers}"
             "--sftp-md5sum-command md5sum"
             "--sftp-sha1sum-command sha1sum"
             ''--uid=$(id -u jellyfin)''
