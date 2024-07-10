@@ -116,7 +116,8 @@
     let
       checkers = builtins.toString 6;
       transfers = builtins.toString 3;
-    in {
+    in
+    {
       enable = true;
       description = "Rclone Mount Service";
       path = [ pkgs.fuse3 pkgs.rclone pkgs.glibc pkgs.getent pkgs.coreutils-full ];

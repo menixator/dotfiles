@@ -25,13 +25,13 @@ in
     };
 
     package = mkOption {
-        type = types.package;
-        default = pkgs.jellyseerr;
-        defaultText = literalExpression "pkgs.jellyseerr";
-        description = lib.mdDoc ''
-          Jellyseerr package to use.
-        '';
-      };
+      type = types.package;
+      default = pkgs.jellyseerr;
+      defaultText = literalExpression "pkgs.jellyseerr";
+      description = lib.mdDoc ''
+        Jellyseerr package to use.
+      '';
+    };
   };
 
   config = mkIf cfg.enable {
