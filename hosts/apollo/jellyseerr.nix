@@ -4,10 +4,10 @@
   services.jellyseerr = {
     enable = true;
     openFirewall = false;
-    package = (pkgs.callPackage ( import "${self}/pkgs/jellyseerr") { });
+    package = (pkgs.callPackage (import "${self}/pkgs/jellyseerr") { });
   };
 
-/*  nixpkgs.overlays = [
+  /*  nixpkgs.overlays = [
     (self: super: {
       jellyseerr = super.jellyseerr.overrideAttrs (old: {
         src = super.fetchFromGitHub {

@@ -51,16 +51,31 @@
         });
       in
       ''
-        ${realIpsFromList cfipv4}
-        ${realIpsFromList cfipv6}
-        real_ip_header CF-Connecting-IP;
+          ${realIpsFromList cfipv4}
+          ${realIpsFromList cfipv6}
+          real_ip_header CF-Connecting-IP;
+
+        # refuse to serve
+        server {
+          listen ${ config.hush.apollo.ip }:443 ssl;
+          ssl_certificate /etc/ssl/certs/null.crt;
+          ssl_certificate_key /etc/ssl/certs/null.key;
+          server_name ${ config.hush.apollo.ip } "" _;
+          ssl_reject_handshake on;
+          return 444;
+        }
       '';
+
     virtualHosts =
       let secondarySLD = config.hush.secondarySLD;
       in
       {
+
         "jellyfin.${secondarySLD}" = {
-          listenAddresses = [ "127.0.0.1" ];
+          listenAddresses = [
+            "127.0.0.1"
+            config.hush.apollo.ip
+          ];
           forceSSL = true;
           locations."/" = {
             proxyPass = "http://127.0.0.1:8096";
@@ -96,7 +111,7 @@
               proxy_set_header X-Forwarded-Host $http_host;
             '';
           };
-          locations."/web/" = {
+          /*locations."/web/" = {
             proxyPass = "http://127.0.0.1:8096";
             extraConfig = ''
               proxy_set_header Host $host;
@@ -106,7 +121,7 @@
               proxy_set_header X-Forwarded-Protocol $scheme;
               proxy_set_header X-Forwarded-Host $http_host;
             '';
-          };
+          };*/
           extraConfig = ''
             client_max_body_size 20M;
             add_header X-XSS-Protection "1; mode=block";
@@ -163,4 +178,5 @@
       };
   };
 }
+
 

@@ -141,7 +141,7 @@
 
       # Compress Jellyfin folder
       echot "Compressing jellyfin to tar"
-      tar czf "$DEST/$FILENAME" "$CONFIGDIR"
+      tar czf "$DEST/$FILENAME" --exclude='*/trickplay' --exclude="*/data/introskipper" "$CONFIGDIR"
       if [ $? -ne 0 ]; then
           echot "Failed to compress jellyfin to tar"
           start_service "jellyfin" 

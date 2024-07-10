@@ -1,15 +1,33 @@
-{ import', pkgs, lib, config, ... }:
+{ import', pkgs, lib, config, inputs, ... }:
 
 
 let
-  onevpl-intel-gpu = pkgs.callPackage ../../pkgs/onevpl-intel-gpu.nix { };
+  jellyfin-ffmpeg-overlay = (final: prev: {
+    jellyfin-ffmpeg = prev.jellyfin-ffmpeg.override {
+      ffmpeg_6-full = prev.ffmpeg_6-full.override {
+        withMfx = false;
+        withVpl = true;
+      };
+    };
+  });
+  unstable = (import inputs.nixpkgs-unstable {
+    system = "x86_64-linux";
+    config.allowUnfree = true;
+    overlays = [ jellyfin-ffmpeg-overlay ];
+  });
 in
 {
-  imports = [
+  /*imports = [
     (import' /overlays/jellyfin.nix)
-  ];
+  ];*/
 
   nixpkgs.config.allowUnfree = true;
+
+
+  # open port 443 publicly 
+  networking.firewall.allowedTCPPorts = [ 443 ];
+
+  boot.kernelPackages = pkgs.linuxPackages_latest;
 
   hardware.opengl = {
     enable = true;
@@ -18,6 +36,7 @@ in
       intel-ocl
       vaapiVdpau
       libvdpau-va-gl
+      unstable.vpl-gpu-rt
 
       # OpenCL filter support (hardware tonemapping and subtitle burn-in)
       intel-compute-runtime
@@ -38,7 +57,7 @@ in
   environment.variables = {
     LIBVA_DRIVER_NAME = "iHD";
     VDPAU_DRIVER = "va_gl";
-    ONEVPL_SEARCH_PATH = lib.strings.makeLibraryPath (with pkgs; [ onevpl-intel-gpu intel-media-sdk ]);
+    ONEVPL_SEARCH_PATH = lib.strings.makeLibraryPath (with pkgs; [ unstable.vpl-gpu-rt intel-media-sdk ]);
   };
 
   systemd.services.jellyfin.environment =
@@ -51,7 +70,7 @@ in
     {
       LIBVA_DRIVER_NAME = "iHD";
       VDPAU_DRIVER = "va_gl";
-      ONEVPL_SEARCH_PATH = lib.strings.makeLibraryPath (with pkgs; [ onevpl-intel-gpu intel-media-sdk ]);
+      ONEVPL_SEARCH_PATH = lib.strings.makeLibraryPath (with pkgs; [ unstable.vpl-gpu-rt intel-media-sdk ]);
 
       JELLYFIN_DATA_DIR = dataDir;
       JELLYFIN_CONFIG_DIR = configDir;
@@ -67,6 +86,16 @@ in
   };
 
   users.users.jellyfin.extraGroups = [ "media" ];
-  services.jellyfin.enable = true;
-
+  services.jellyfin = {
+    enable = true;
+    package =
+      unstable.jellyfin;
+      # bring jellyfin from nixpkgs-unstable
+     /* let
+        pkgs = import inputs.nixpkgs-unstable {
+          system = "x86_64-linux";
+        };
+      in
+      pkgs.jellyfin;*/
+  };
 }
