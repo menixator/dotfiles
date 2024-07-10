@@ -9,22 +9,6 @@
     sopsFile = ../../secrets/firefly.yaml;
   };
 
-  sops.secrets."firefly/key" = {
-    mode = "770";
-    owner = "firefly-iii";
-    group = "nginx";
-    format = "yaml";
-    sopsFile = ../../secrets/firefly.yaml;
-  };
-
-  sops.secrets."firefly/cert" = {
-    mode = "770";
-    owner = "firefly-iii";
-    group = "nginx";
-    format = "yaml";
-    sopsFile = ../../secrets/firefly.yaml;
-  };
-
   sops.secrets."firefly/database_key" = {
     mode = "770";
     owner = "firefly-iii";
@@ -47,11 +31,8 @@
         TZ = "UTC";
       };
       nginx = {
-        serverAliases = [ "firefly.${primarySLD}" ];
         forceSSL = true;
-        enableACME = false;
-        sslCertificate = "/run/secrets/firefly/cert";
-        sslCertificateKey = "/run/secrets/firefly/key";
+        useACMEHost = "firefly.example.org";
       };
       #database.type = "sqlite";
       #database.createLocally = false;
