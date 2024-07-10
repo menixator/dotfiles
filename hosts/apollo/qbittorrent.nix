@@ -1,4 +1,8 @@
-{ pkgs, ... }: {
+{ pkgs, config, ... }:
+
+let sld = config.hush.secondarySLD;
+in
+{
   users.groups.media = { };
   users.users.qbittorrent = {
     isSystemUser = true;
@@ -23,9 +27,12 @@
     };
     wantedBy = [ "multi-user.target" ];
   };
-  services.nginx.virtualHosts."qbittorrent.apollo qbittorrent qb-public.apollo qb-public" =
+  services.nginx.virtualHosts."qbittorrent.${sld} qb-public.${sld}" =
     {
       listenAddresses = [ "10.42.42.1" ];
+      forceSSL = true;
+      useACMEHost = "qb-public.${sld}";
+
       locations."/" = {
         proxyPass = "http://127.0.0.1:10000";
 
@@ -69,8 +76,12 @@
     };
     wantedBy = [ "multi-user.target" ];
   };
-  services.nginx.virtualHosts."qb-private.apollo qb-private" = {
+  services.nginx.virtualHosts."qb-private.${sld}" = {
     listenAddresses = [ "10.42.42.1" ];
+
+    forceSSL = true;
+    useACMEHost = "qb-private.${sld}";
+
     locations."/" = {
       proxyPass = "http://127.0.0.1:10001";
 

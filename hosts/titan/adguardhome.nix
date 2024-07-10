@@ -119,7 +119,10 @@
         ratelimit_whitelist = [ ];
         refuse_any = true;
         rewrites =
-          let primarySLD = config.hush.primarySLD; in
+          let
+            primarySLD = config.hush.primarySLD;
+            secondarySLD = config.hush.secondarySLD;
+          in
           [
             {
               answer = "192.168.100.2";
@@ -140,6 +143,34 @@
             {
               answer = "192.168.100.2";
               domain = "adguard.${primarySLD}";
+            }
+            {
+              answer = "10.42.42.1";
+              domain = "sonarr.${secondarySLD}";
+            }
+            {
+              answer = "10.42.42.1";
+              domain = "radarr.${secondarySLD}";
+            }
+            {
+              answer = "10.42.42.1";
+              domain = "bazarr.${secondarySLD}";
+            }
+            {
+              answer = "10.42.42.1";
+              domain = "jackett.${secondarySLD}";
+            }
+            {
+              answer = "10.42.42.1";
+              domain = "qbittorrent.${secondarySLD}";
+            }
+            {
+              answer = "10.42.42.1";
+              domain = "qb-public.${secondarySLD}";
+            }
+            {
+              answer = "10.42.42.1";
+              domain = "qb-private.${secondarySLD}";
             }
           ];
         safebrowsing_block_host = "standard-block.dns.adguard.com";

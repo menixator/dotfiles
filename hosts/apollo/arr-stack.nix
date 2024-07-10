@@ -1,11 +1,15 @@
-{ pkgs, inputs, ... }:
+{ pkgs, inputs, config, ... }:
 
-let dataDir = "/mnt/data/config";
+let
+  dataDir = "/mnt/data/config";
+  sld = config.hush.secondarySLD;
 in
 {
   #open nginx port on wireguard interface
   networking.firewall.preRefuseRules = ''
+    # TODO remove me
     iifname "wg-admin" tcp dport 80 counter accept
+    iifname "wg-admin" tcp dport 443 counter accept
   '';
 
   services.sonarr = {
@@ -14,8 +18,10 @@ in
     dataDir = "${dataDir}/sonarr";
   };
 
-  services.nginx.virtualHosts."sonarr.apollo sonarr" = {
+  services.nginx.virtualHosts."sonarr.${sld}" = {
     listenAddresses = [ "10.42.42.1" ];
+    forceSSL = true;
+    useACMEHost = "sonarr.${sld}";
     locations."/" = { proxyPass = "http://127.0.0.1:8989"; };
 
     extraConfig = ''
@@ -35,8 +41,12 @@ in
     dataDir = "${dataDir}/radarr";
     package = pkgs.callPackage (import ../../pkgs/radarr.nix) { };
   };
-  services.nginx.virtualHosts."radarr.apollo radarr" = {
+  services.nginx.virtualHosts."radarr.${sld}" = {
     listenAddresses = [ "10.42.42.1" ];
+
+    forceSSL = true;
+    useACMEHost = "radarr.${sld}";
+
     locations."/" = {
       proxyPass = "http://127.0.0.1:7878";
 
@@ -57,8 +67,12 @@ in
     group = "media";
   };
 
-  services.nginx.virtualHosts."bazarr.apollo bazarr" = {
+  services.nginx.virtualHosts."bazarr.${sld}" = {
     listenAddresses = [ "10.42.42.1" ];
+
+    forceSSL = true;
+    useACMEHost = "bazarr.${sld}";
+
     locations."/" = { proxyPass = "http://127.0.0.1:6767"; };
   };
 
@@ -77,7 +91,11 @@ in
     dataDir = "${ dataDir}/jackett";
   };
 
-  services. nginx. virtualHosts."jackett.apollo jackett" = {
+  services.nginx.virtualHosts."jackett.${sld}" = {
+
+    forceSSL = true;
+    useACMEHost = "jackett.${sld}";
+
     listenAddresses = [ "10.42.42.1" ];
     locations."/" = { proxyPass = "http://127.0.0.1:9117"; };
   };
