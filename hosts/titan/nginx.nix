@@ -1,29 +1,16 @@
 { config, pkgs, ... }: {
 
-  # Make secrets available
-  sops.secrets."vaultwarden/cert" = {
-    format = "yaml";
-    sopsFile = ../../secrets/vaultwarden.yaml;
-    owner = "nginx";
-    group = "nginx";
-  };
-
-  sops.secrets."vaultwarden/key" = {
-    format = "yaml";
-    sopsFile = ../../secrets/vaultwarden.yaml;
-    owner = "nginx";
-    group = "nginx";
-  };
-
   services.nginx =
     let toProxyPassAddr = addr: if addr == "0.0.0.0" then "127.0.0.1" else addr;
     in {
       enable = true;
       virtualHosts =
-        let primarySLD = config.hush.primarySLD;
+        let
+          primarySLD = config.hush.primarySLD;
+          fqdn = "vault.${primarySLD}";
         in
         {
-          "vault.${primarySLD}" =
+          "${fqdn}" =
             let
               vaultwarden = config.services.vaultwarden;
               host = toProxyPassAddr vaultwarden.config.rocketAddress;
@@ -31,9 +18,8 @@
             in
             {
               forceSSL = true;
+              useACMEHost = fqdn;
               locations."/" = { proxyPass = "http://${host}:${port}"; };
-              sslCertificate = "/run/secrets/vaultwarden/cert";
-              sslCertificateKey = "/run/secrets/vaultwarden/key";
             };
 
           #"jellyfin.finolhu jellyfin" = {

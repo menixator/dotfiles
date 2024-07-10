@@ -225,7 +225,7 @@
         ];
       };
 
-      homeConfigurations."menixator@athena" =
+      homeConfigurations."menixator@artemis" =
         home-manager.lib.homeManagerConfiguration {
           pkgs = mkPkgsFor x86;
           # Specify your home configuration modules here, for example,

@@ -20,21 +20,21 @@
       # fonts
       caskaydia-cove-nerd-font
       noto-fonts-monochrome-emoji
-      spotify-tui
-      firefox
-      telegram-desktop
-      jellyfin-media-player
-      slack
-      mpv
-      chromium
-      obs-studio
+      #spotify-tui
+      #firefox
+      #telegram-desktop
+      #jellyfin-media-player
+      #slack
+      #mpv
+      #chromium
+      #obs-studio
     ];
 
-  services.spotifyd.enable = true;
-  services.spotifyd.settings = {
-    device_name = "athena";
-    device = "default";
-  };
+  #services.spotifyd.enable = true;
+  #services.spotifyd.settings = {
+  #  device_name = "athena";
+  #  device = "default";
+  #};
   fonts.fontconfig.enable = true;
 
   programs.kitty = {
