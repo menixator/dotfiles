@@ -107,13 +107,25 @@
           #  };
           #};
 
-          "adguard.finolhu adguard" =
+          "adguard.${primarySLD}" =
             let
               adguard = config.services.adguardhome;
               host = toProxyPassAddr adguard.host;
               port = toString adguard.port;
+
             in
-            { locations."/" = { proxyPass = "http://${host}:${port}"; }; };
+            {
+              forceSSL = true;
+              useACMEHost = "adguard.${primarySLD}";
+              locations."/" = { proxyPass = "http://${host}:${port}"; };
+            };
+
+          "_" = {
+            rejectSSL = true;
+            extraConfig = ''
+              return 444;
+            '';
+          };
         };
     };
 }
