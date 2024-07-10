@@ -37,6 +37,14 @@
           "jellyfin.example.com" = cloudflareCertOptions;
           "request.example.com" = cloudflareCertOptions;
           "accounts.example.com" = cloudflareCertOptions;
+          "sonarr.example.com" = cloudflareCertOptions;
+          "radarr.example.com" = cloudflareCertOptions;
+          "bazarr.example.com" = cloudflareCertOptions;
+          "jackett.example.com" = cloudflareCertOptions;
+          "qb-public.example.com" = cloudflareCertOptions // {
+            extraDomainNames = [ "qbittorrent.example.com" ];
+          };
+          "qb-private.example.com" = cloudflareCertOptions;
         };
     };
 }

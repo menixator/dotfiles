@@ -1259,12 +1259,14 @@
   ];
 
   networking.firewall.preAllowRules = ''
-    tcp dport 22 ip saddr != @friendly counter log prefix "skiddie on ssh: " level info drop
-    tcp dport 443 ip saddr != @friendly counter log prefix "skiddie on https: " level info drop
+        tcp dport 443 iifname "wg-admin" ip saddr == 10.42.42.0/24 accept
+        tcp dport 22 ip saddr != @friendly counter log prefix "skiddie on ssh: " level info drop
+    # allow 443 on wg-admin
+        tcp dport 443 ip saddr != @friendly counter log prefix "skiddie on https: " level info drop
 
-    icmp type { echo-request } iifname "wg-admin"  ip saddr == 10.42.42.0/24 accept
-    #TODO: I should allow private ip addresses to ping
-    icmp type { echo-request } ip saddr != @friendly counter log prefix "skiddie ping: " level info drop
+        icmp type { echo-request } iifname "wg-admin"  ip saddr == 10.42.42.0/24 accept
+        #TODO: I should allow private ip addresses to ping
+        icmp type { echo-request } ip saddr != @friendly counter log prefix "skiddie ping: " level info drop
   '';
 
 }
