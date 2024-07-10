@@ -137,6 +137,10 @@
               answer = "192.168.100.2";
               domain = "firefly.${primarySLD}";
             }
+            {
+              answer = "192.168.100.2";
+              domain = "adguard.${primarySLD}";
+            }
           ];
         safebrowsing_block_host = "standard-block.dns.adguard.com";
         safebrowsing_cache_size = 1048576;
