@@ -1,34 +1,4 @@
 { config, pkgs, lib, ... }: {
-  # Mae jellyfin secrets available
-  sops.secrets."jellyfin/cert" = {
-    format = "yaml";
-    sopsFile = ../../secrets/jellyfin.yaml;
-    owner = "nginx";
-    group = "nginx";
-  };
-
-  sops.secrets."jellyfin/key" = {
-    format = "yaml";
-    sopsFile = ../../secrets/jellyfin.yaml;
-    owner = "nginx";
-    group = "nginx";
-  };
-
-  sops.secrets."jellyseerr/cert" = {
-    format = "yaml";
-    sopsFile = ../../secrets/jellyseerr.yaml;
-    owner = "nginx";
-    group = "nginx";
-  };
-
-  sops.secrets."jellyseerr/key" = {
-    format = "yaml";
-    sopsFile = ../../secrets/jellyseerr.yaml;
-    owner = "nginx";
-    group = "nginx";
-  };
-
-
   # start nginx after wireguard
   systemd.services.nginx.after = [ "wireguard-wg-admin.service" ];
   services.nginx = {
@@ -77,6 +47,7 @@
             config.hush.apollo.ip
           ];
           forceSSL = true;
+          useACMEHost = "jellyfin.${secondarySLD}";
           locations."/" = {
             proxyPass = "http://127.0.0.1:8096";
             proxyWebsockets = true;
@@ -136,10 +107,12 @@
           '';
         };
         "request.${secondarySLD}" = {
-          listenAddresses = [ "127.0.0.1" "[::1]" ];
+          listenAddresses = [
+            "127.0.0.1"
+            config.hush.apollo.ip
+          ];
           forceSSL = true;
-          sslCertificate = "/run/secrets/jellyseerr/cert";
-          sslCertificateKey = "/run/secrets/jellyseerr/key";
+          useACMEHost = "request.${secondarySLD}";
           locations."/" = {
             proxyPass = "http://127.0.0.1:5055";
             extraConfig = ''

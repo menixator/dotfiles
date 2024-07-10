@@ -145,7 +145,7 @@
     in
     {
       description = "Webhook service to change root folders";
-      after = [ "jellyseer.service" ];
+      after = [ "jellyseerr.service" ];
       script = ''
         ${serviceScript}/bin/seerr-route
       '';
