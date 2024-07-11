@@ -1,16 +1,25 @@
-{ pkgs, self, import', ... }: {
+{ pkgs, self, import', config, ... }:
+let
+  sld = config.hush.secondarySLD;
+  fqdn = "pymedusa.${sld}";
+in
+{
+
   imports = [ "${self}/modules/pymedusa.nix" ];
 
   services.pymedusa = {
     enable = true;
     dataDir = "/mnt/data/config/pymedusa";
+    # TODO: investigate why we have to run it as jellyfin user
     user = "jellyfin";
     group = "media";
     package = (pkgs.callPackage (import' /pkgs/pymedusa.nix) { });
   };
 
-  services.nginx.virtualHosts."pymedusa.apollo pymedusa" = {
+  services.nginx.virtualHosts."${fqdn}" = {
     listenAddresses = [ "10.42.42.1" ];
+    forceSSL = true;
+    useACMEHost = fqdn;
     locations."/" = {
       proxyPass = "http://127.0.0.1:8081";
       proxyWebsockets = true;
