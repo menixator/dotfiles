@@ -1,4 +1,4 @@
-{ pkgs, config, private, ... }:
+{ lib, pkgs, config, private, self, ... }:
 let
   fqdn = "adguard.${config.hush.primarySLD}";
 
@@ -149,13 +149,12 @@ in
           ]
           ++
           (
-            map
-              (
-                subdomain: { answer = "192.168.100.2"; domain = subdomain + "." + primarySLD; }
-              ) [
-              "adguard"
-              "vault"
-              "firefly"
+            # assume all the non public dns entries that titan has have to be added as
+            # static dns entries
+            lib.pipe config.security.acme.primaryEntries [
+              # only the non-publicized entries
+              (builtins.filter (entry: !entry.publicized))
+              (map (entry: { domain = entry.fqdn; answer = "192.168.100.2"; }))
             ]
           )
           ++
