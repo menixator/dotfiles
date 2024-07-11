@@ -1,0 +1,39 @@
+{ config, ... }:
+let
+  fqdn = "sonarr.${config.hush.secondarySLD}";
+  host = "127.0.0.1";
+  # cant be changed through the module
+  port = 8989;
+  addr = "${host}:${toString port}";
+
+
+
+  dataDir = "/mnt/data/config";
+in
+{
+  # sonarr is not public
+  security.acme.secondaryEntries = [{ inherit fqdn; publicized = false; }];
+
+  services.sonarr = {
+    enable = true;
+    group = "media";
+    dataDir = "${dataDir}/sonarr";
+  };
+
+  services.nginx.virtualHosts."${fqdn}" = {
+    listenAddresses = [ "10.42.42.1" ];
+    forceSSL = true;
+    useACMEHost = fqdn;
+    locations."/" = { proxyPass = "http://${addr}"; };
+
+    extraConfig = ''
+       proxy_set_header Accept-Encoding "";
+       sub_filter
+      '</head>'
+      '<link rel="stylesheet" type="text/css" href="https://theme-park.dev/css/base/sonarr/sonarr-base.css">
+      <link rel="stylesheet" type="text/css" href="https://theme-park.dev/css/addons/sonarr/sonarr-darker/sonarr-darker.css">
+      </head>';
+      sub_filter_once on;
+    '';
+  };
+}

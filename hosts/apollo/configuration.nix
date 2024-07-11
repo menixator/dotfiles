@@ -18,15 +18,19 @@
     ./jellyseerr.nix
     ./rclone.nix
     ./cloudflared.nix
-    ./qbittorrent.nix
     ./nginx.nix
     ./arr-stack.nix
     ./wireguard.nix
     ./wireguard-server.nix
     ./wireguard-dns.nix
     #./nfs.nix
+    ./arr-stack/sonarr.nix
+    ./arr-stack/radarr.nix
+    ./arr-stack/bazarr.nix
+    ./arr-stack/jackett.nix
+    ./qb-public.nix
+    ./qb-private.nix
     ./pymedusa.nix
-    ./acme.nix
   ];
 
   networking.nameservers = [ "1.1.1.1" ];

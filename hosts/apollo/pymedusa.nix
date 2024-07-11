@@ -2,15 +2,22 @@
 let
   sld = config.hush.secondarySLD;
   fqdn = "pymedusa.${sld}";
+  host = "127.0.0.1";
+  # cant be changed through the module
+  port = 8081;
+  addr = "${host}:${toString port}";
 in
 {
-
   imports = [ "${self}/modules/pymedusa.nix" ];
+
+  # pymedusa is not public
+  security.acme.secondaryEntries = [{ inherit fqdn; publicized = false; }];
 
   services.pymedusa = {
     enable = true;
     dataDir = "/mnt/data/config/pymedusa";
     # TODO: investigate why we have to run it as jellyfin user
+    # FIXME: perm issue
     user = "jellyfin";
     group = "media";
     package = (pkgs.callPackage (import' /pkgs/pymedusa.nix) { });
@@ -21,7 +28,7 @@ in
     forceSSL = true;
     useACMEHost = fqdn;
     locations."/" = {
-      proxyPass = "http://127.0.0.1:8081";
+      proxyPass = "http://${addr}";
       proxyWebsockets = true;
       extraConfig = ''
         proxy_set_header Host $host;

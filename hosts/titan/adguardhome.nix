@@ -159,18 +159,16 @@ in
           )
           ++
           (
-            map
-              (
-                subdomain: { answer = "10.42.42.1"; domain = subdomain + "." + secondarySLD; }
-              ) [
-              "sonarr"
-              "radarr"
-              "bazarr"
-              "jackett"
-              "qbittorrent"
-              "qb-public"
-              "qb-private"
-              "pymedusa"
+            let apolloAcme = self.nixosConfigurations.apollo.config.security.acme;
+            in
+            # assume all the non public dns entries that apollo has have to be added as
+              # static dns entries
+            lib.pipe apolloAcme.secondaryEntries [
+              # only the non-publicized entries
+              (builtins.filter (entry: !entry.publicized))
+              (map (entry: [ entry.fqdn ] ++ apolloAcme.certs."${entry.fqdn}".extraDomainNames))
+              (lib.flatten)
+              (map (fqdn: { domain = fqdn; answer = "10.42.42.1"; }))
             ]
           );
         safebrowsing_block_host = "standard-block.dns.adguard.com";
@@ -181,7 +179,6 @@ in
         statistics_interval = 7;
         trusted_proxies = [ "127.0.0.0/8" "::1/128" ];
         upstream_dns = [
-          "[/*.apollo/]10.42.42.1"
           # DoH only
           "https://cloudflare-dns.com/dns-query"
         ];

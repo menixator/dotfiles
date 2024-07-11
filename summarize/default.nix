@@ -39,6 +39,9 @@ in
 
   hwAccel.openglPackages = derivationsToName cfg.hardware.opengl.extraPackages;
 
+
+  security.acme.certs = cfg.security.acme.certs;
+
   hwAccel.env =
 
     let env = cfg.environment.variables;
