@@ -1,6 +1,7 @@
 { config, pkgs, lib, ... }: {
   # start nginx after wireguard
   systemd.services.nginx.after = [ "wireguard-wg-admin.service" ];
+
   services.nginx = {
     enable = true;
     # Command used to generate: openssl dhparam -out dhparam.pem 2048
@@ -36,116 +37,6 @@
           return 444;
         }
       '';
-
-    virtualHosts =
-      let secondarySLD = config.hush.secondarySLD;
-      in
-      {
-
-        "jellyfin.${secondarySLD}" = {
-          listenAddresses = [
-            "127.0.0.1"
-            config.hush.apollo.ip
-          ];
-          forceSSL = true;
-          useACMEHost = "jellyfin.${secondarySLD}";
-          locations."/" = {
-            proxyPass = "http://127.0.0.1:8096";
-            proxyWebsockets = true;
-            extraConfig = ''
-              proxy_set_header Host $host;
-              proxy_set_header X-Real-IP $remote_addr;
-              proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-              proxy_set_header X-Forwarded-Proto $scheme;
-              proxy_set_header X-Forwarded-Protocol $scheme;
-              proxy_set_header X-Forwarded-Host $http_host;
-
-              # Disable buffering when the nginx proxy gets very resource heavy upon streaming
-              proxy_buffering off;
-            '';
-          };
-          locations."/socket" = {
-            # Proxy Jellyfin Websockets traffic
-            proxyPass = "http://127.0.0.1:8096";
-            extraConfig = ''
-              proxy_http_version 1.1;
-              proxy_set_header Upgrade $http_upgrade;
-              proxy_set_header Connection "upgrade";
-              proxy_set_header Host $host;
-              proxy_set_header X-Real-IP $remote_addr;
-              proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-              proxy_set_header X-Forwarded-Proto $scheme;
-              proxy_set_header X-Forwarded-Protocol $scheme;
-              proxy_set_header X-Forwarded-Host $http_host;
-            '';
-          };
-          /*locations."/web/" = {
-            proxyPass = "http://127.0.0.1:8096";
-            extraConfig = ''
-              proxy_set_header Host $host;
-              proxy_set_header X-Real-IP $remote_addr;
-              proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-              proxy_set_header X-Forwarded-Proto $scheme;
-              proxy_set_header X-Forwarded-Protocol $scheme;
-              proxy_set_header X-Forwarded-Host $http_host;
-            '';
-          };*/
-          extraConfig = ''
-            client_max_body_size 20M;
-            add_header X-XSS-Protection "1; mode=block";
-            add_header X-Content-Type-Options "nosniff";
-            add_header Strict-Transport-Security "max-age=31536000" always;
-            ssl_stapling on;
-            ssl_stapling_verify on;
-            access_log /var/log/nginx/access.log;
-            error_log /var/log/nginx/error.log;
-            set_real_ip_from 127.0.0.1;
-            real_ip_header X-Forwarded-For;
-          '';
-        };
-        "request.${secondarySLD}" = {
-          listenAddresses = [
-            "127.0.0.1"
-            config.hush.apollo.ip
-          ];
-          forceSSL = true;
-          useACMEHost = "request.${secondarySLD}";
-          locations."/" = {
-            proxyPass = "http://127.0.0.1:5055";
-            extraConfig = ''
-              proxy_set_header Referer $http_referer;
-              proxy_set_header Host $host;
-              proxy_set_header X-Real-IP $remote_addr;
-              proxy_set_header X-Real-Port $remote_port;
-              proxy_set_header X-Forwarded-Host $host:$remote_port;
-              proxy_set_header X-Forwarded-Server $host;
-              proxy_set_header X-Forwarded-Port $remote_port;
-              proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-              proxy_set_header X-Forwarded-Proto $scheme;
-            '';
-          };
-        };
-
-        "accounts.${secondarySLD}" = {
-          listenAddresses = [ "127.0.0.1" "[::1]" ];
-          locations."/" = {
-            proxyPass = "http://127.0.0.1:8056";
-            extraConfig = ''
-              http2_push_preload on;
-              proxy_set_header Referer $http_referer;
-              proxy_set_header Host $host;
-              proxy_set_header X-Real-IP $remote_addr;
-              proxy_set_header X-Real-Port $remote_port;
-              proxy_set_header X-Forwarded-Host $host:$remote_port;
-              proxy_set_header X-Forwarded-Server $host;
-              proxy_set_header X-Forwarded-Port $remote_port;
-              proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-              proxy_set_header X-Forwarded-Proto $scheme;
-            '';
-          };
-        };
-
-      };
   };
 }
 

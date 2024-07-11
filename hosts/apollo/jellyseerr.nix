@@ -1,10 +1,19 @@
-{ pkgs, self, ... }: {
+{ pkgs, self, config, ... }:
+
+let
+  fqdn = "request.${config.hush.secondarySLD}";
+  host = "127.0.0.1";
+  port = 5055;
+
+in
+{
   imports = [ "${self}/modules/jellyseerr.nix" ];
 
   services.jellyseerr = {
     enable = true;
     openFirewall = false;
     package = (pkgs.callPackage (import "${self}/pkgs/jellyseerr") { });
+    inherit port;
   };
 
   /*  nixpkgs.overlays = [
@@ -19,6 +28,31 @@
       });
     })
   ];*/
+
+  security.acme.secondaryEntries = [{ inherit fqdn; publicized = true; }];
+
+  services.nginx.virtualHosts."${fqdn}" = {
+    listenAddresses = [
+      host
+      config.hush.apollo.ip
+    ];
+    forceSSL = true;
+    useACMEHost = fqdn;
+    locations."/" = {
+      proxyPass = "http://${host}:${toString port}";
+      extraConfig = ''
+        proxy_set_header Referer $http_referer;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Real-Port $remote_port;
+        proxy_set_header X-Forwarded-Host $host:$remote_port;
+        proxy_set_header X-Forwarded-Server $host;
+        proxy_set_header X-Forwarded-Port $remote_port;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+      '';
+    };
+  };
 
   sops.secrets."seerr_route/jellyseer_api_key" = {
     format = "yaml";

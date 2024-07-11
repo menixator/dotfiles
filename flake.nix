@@ -195,6 +195,8 @@
       };
 
       nixosSummary.athena = (summarize self.nixosConfigurations.athena);
+      nixosSummary.titan = (summarize self.nixosConfigurations.titan);
+      nixosSummary.apollo = (summarize self.nixosConfigurations.apollo);
 
       nixosConfigurations.artemis = nixpkgs.lib.nixosSystem {
         system = x86;
