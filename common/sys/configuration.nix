@@ -2,7 +2,7 @@
 # your system.  Help is available in the configuration.nix(5) man page
 # and in the NixOS manual (accessible by running ‘nixos-help’).
 
-{ inputs, lib, config, pkgs, nixpkgs, nft-firewall, import', self, ... }: {
+{ inputs, lib, config, pkgs, nixpkgs, nft-firewall, self, ... }: {
   imports = [
     # Include the results of the hardware scan.
     #../modules/networking/firewall.nix

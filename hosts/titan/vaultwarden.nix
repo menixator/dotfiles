@@ -25,7 +25,7 @@ in
       # rocket's TLS is considered immature and it is recommended to use something
       # else to terminate the TLS like nginx
       #rocketTLS = ''
-      #  {certs="/run/secrets/vaultwarden/cert",key="/run/secrets/vaultwarden/key"}
+      #  {certs="...",key="..."}
       #'';
     };
     dbBackend = "sqlite";

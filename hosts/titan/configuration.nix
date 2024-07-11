@@ -4,10 +4,7 @@
     ./adguardhome.nix
     ./nginx.nix
     ./vaultwarden.nix
-    #./jellyfin.nix
-    #./jackett.nix
     ./samba.nix
-    #./rclone.nix
     ./gpio-fan.nix
     ./journald.nix
     ./wireguard.nix

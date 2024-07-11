@@ -1,9 +1,9 @@
-{ ... }: {
+{ self, config, ... }: {
 
 
   sops.secrets."wg/singapore" = {
     format = "yaml";
-    sopsFile = ../../secrets/wg.yaml;
+    sopsFile = "${self}/secrets/wg.yaml";
   };
 
   networking.wireguard =
@@ -60,7 +60,8 @@
           ip = "10.13.14.37";
           interfaceName = "wg-sg";
           tableId = "40";
-          privateKeyFile = "/run/secrets/wg/singapore";
+
+          privateKeyFile = config.sops.secrets."wg/singapore".path;
           endpoint = "185.200.116.250:1443";
           publicKey = "/cNNtNWox9Rdj9/uAWczhzP9butjmExaf0/pAKWb4GY=";
         };
