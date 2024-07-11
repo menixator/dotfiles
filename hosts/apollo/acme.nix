@@ -45,6 +45,7 @@
             extraDomainNames = [ "qbittorrent.example.com" ];
           };
           "qb-private.example.com" = cloudflareCertOptions;
+          "pymedusa.example.com" = cloudflareCertOptions;
         };
     };
 }

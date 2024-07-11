@@ -128,51 +128,34 @@
               answer = "192.168.100.2";
               domain = "titan.finolhu";
             }
-            {
-              answer = "192.168.100.2";
-              domain = "adguard.finolhu";
-            }
-            {
-              answer = "192.168.100.2";
-              domain = "vault.${primarySLD}";
-            }
-            {
-              answer = "192.168.100.2";
-              domain = "firefly.${primarySLD}";
-            }
-            {
-              answer = "192.168.100.2";
-              domain = "adguard.${primarySLD}";
-            }
-            {
-              answer = "10.42.42.1";
-              domain = "sonarr.${secondarySLD}";
-            }
-            {
-              answer = "10.42.42.1";
-              domain = "radarr.${secondarySLD}";
-            }
-            {
-              answer = "10.42.42.1";
-              domain = "bazarr.${secondarySLD}";
-            }
-            {
-              answer = "10.42.42.1";
-              domain = "jackett.${secondarySLD}";
-            }
-            {
-              answer = "10.42.42.1";
-              domain = "qbittorrent.${secondarySLD}";
-            }
-            {
-              answer = "10.42.42.1";
-              domain = "qb-public.${secondarySLD}";
-            }
-            {
-              answer = "10.42.42.1";
-              domain = "qb-private.${secondarySLD}";
-            }
-          ];
+          ]
+          ++
+          (
+            map
+              (
+                subdomain: { answer = "192.168.100.2"; domain = subdomain + primarySLD; }
+              ) [
+              "adguard"
+              "vault"
+              "firefly"
+            ]
+          )
+          ++
+          (
+            map
+              (
+                subdomain: { answer = "10.42.42.1"; domain = subdomain + secondarySLD; }
+              ) [
+              "sonarr"
+              "radarr"
+              "bazarr"
+              "jackett"
+              "qbittorrent"
+              "qb-public"
+              "qb-private"
+              "pymedusa"
+            ]
+          );
         safebrowsing_block_host = "standard-block.dns.adguard.com";
         safebrowsing_cache_size = 1048576;
         safebrowsing_enabled = false;
