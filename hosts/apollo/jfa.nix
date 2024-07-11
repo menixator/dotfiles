@@ -26,7 +26,14 @@ in
   security.acme.secondaryEntries = [{ inherit fqdn; publicized = true; }];
 
   services.nginx.virtualHosts."${fqdn}" = {
-    listenAddresses = [ "127.0.0.1" "[::1]" ];
+    listenAddresses = [
+      config.hush.apollo.ip
+      host
+    ];
+
+    forceSSL = true;
+    useACMEHost = fqdn;
+
     locations."/" = {
       proxyPass = "http://${addr}";
       extraConfig = ''
