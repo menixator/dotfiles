@@ -1,4 +1,4 @@
-{ ... }: {
+{ lib, self, config, ... }: {
 
   # allow dns requests through
   networking.firewall.preRefuseRules = ''
@@ -8,18 +8,28 @@
 
     enable = true;
 
-    extraConfig = ''
+    extraConfig =
+      let
+        entries = (
+          let apolloAcme = config.security.acme;
+          in
+          # assume all the non public dns entries that apollo has have to be added as
+            # static dns entries
+          lib.pipe apolloAcme.secondaryEntries [
+            # only the non-publicized entries
+            (builtins.filter (entry: !entry.publicized))
+            (map (entry: [ entry.fqdn ] ++ apolloAcme.certs."${entry.fqdn}".extraDomainNames))
+            (lib.flatten)
+            (map (fqdn: "address=/${fqdn}/10.42.42.1"))
+            (lib.concatStringsSep "\n")
+          ]
+        );
+      in
+      ''
         interface=wg-admin
-      	address=/sonarr.apollo/10.42.42.1
-      	address=/radarr.apollo/10.42.42.1
-      	address=/bazarr.apollo/10.42.42.1
-      	address=/jackett.apollo/10.42.42.1
-      	address=/qbittorrent.apollo/10.42.42.1
-      	address=/qb-private.apollo/10.42.42.1
-      	address=/qb-public.apollo/10.42.42.1
-      	address=/jackett.apollo/10.42.42.1
-        address=/pymedusa.apollo/10.42.42.1
-    '';
+        ${entries}
+      '';
+
 
   };
 
