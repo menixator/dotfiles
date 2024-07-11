@@ -1,7 +1,7 @@
-{ pkgs, inputs, ... }: {
+{ pkgs, inputs, self, config, ... }: {
   sops.secrets."cloudflared/apollo_token" = {
     format = "yaml";
-    sopsFile = ../../secrets/cloudflared.yaml;
+    sopsFile = "${self}/secrets/cloudflared.yaml";
   };
   systemd.services.cloudflared =
     let
@@ -18,7 +18,7 @@
       # do this properly
       # https://github.com/cloudflare/cloudflared/issues/645
       script = ''
-        TOKEN=$(cat /run/secrets/cloudflared/apollo_token)
+        TOKEN=$(cat ${config.sops.secrets."cloudflared/apollo_token".path})
         cloudflared --no-autoupdate tunnel run --token $TOKEN
       '';
       serviceConfig = {

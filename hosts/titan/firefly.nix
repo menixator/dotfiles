@@ -1,4 +1,4 @@
-{ pkgs, lib, config, ... }:
+{ pkgs, lib, config, self, ... }:
 let fqdn = "firefly.${config.hush.primarySLD}";
 in
 {
@@ -11,7 +11,7 @@ in
     owner = "firefly-iii";
     group = "nginx";
     format = "yaml";
-    sopsFile = ../../secrets/firefly.yaml;
+    sopsFile = "${self}/secrets/firefly.yaml";
   };
 
   sops.secrets."firefly/database_key" = {
@@ -19,13 +19,11 @@ in
     owner = "firefly-iii";
     group = "nginx";
     format = "yaml";
-    sopsFile = ../../secrets/firefly.yaml;
+    sopsFile = "${self}/secrets/firefly.yaml";
   };
 
 
   services.firefly-iii =
-    let primarySLD = config.hush.primarySLD;
-    in
     {
       enable = true;
       appURL = fqdn;

@@ -56,12 +56,12 @@ in
 
   sops.secrets."seerr_route/jellyseer_api_key" = {
     format = "yaml";
-    sopsFile = ../../secrets/seerr_route.yaml;
+    sopsFile = "${self}/secrets/seerr_route.yaml";
   };
 
   systemd.services.seerr-route =
     let
-      jellyseerApiKeyFile = "/run/secrets/seerr_route/jellyseer_api_key";
+      jellyseerApiKeyFile = config.sops.secrets."seerr_route/jellyseer_api_key".path;
       port = 5001;
       serviceScript = (pkgs.writers.writePython3Bin "seerr-route"
         {

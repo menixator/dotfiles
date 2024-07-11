@@ -1,13 +1,9 @@
-{ pkgs, ... }: {
+{ pkgs, self, config, ... }: {
 
-  #sops.secrets."wg/japan" = {
-  #  format = "yaml";
-  #  sopsFile = ../../secrets/wg.yaml;
-  #};
 
   sops.secrets."wg/germany" = {
     format = "yaml";
-    sopsFile = ../../secrets/wg.yaml;
+    sopsFile = "${self}/secrets/wg.yaml";
   };
 
   networking.firewall.preRefuseRules = ''
@@ -73,28 +69,11 @@
       # the wireguard interface before dns is set up and DNS resolution fucks up
       interfaces = {
 
-        #wg-jp = generateWireguardConfig {
-        #  ip = "10.42.192.126";
-        #  interfaceName = "wg-jp";
-        #  tableId = "41";
-        #  privateKeyFile = "/run/secrets/wg/japan";
-        #  endpoint = "84.17.34.8:443"; # tokyo.wevpn.com
-        #  inherit publicKey;
-        #};
-
-        #wg-sg = generateWireguardConfig {
-        #  ip = "10.42.79.220";
-        #  interfaceName = "wg-sg";
-        #  tableId = "40";
-        #  privateKeyFile = "/run/secrets/wg/singapore";
-        #  endpoint = "84.17.38.144:443"; # singapore.wevpn.com
-        #  inherit publicKey;
-        #};
         wg-de = generateWireguardConfig {
           ip = "10.13.128.97";
           interfaceName = "wg-de";
           tableId = "40";
-          privateKeyFile = "/run/secrets/wg/germany";
+          privateKeyFile = config.sops.secrets."wg/germany".path;
           endpoint = "93.177.73.146:1443";
           publicKey = "iUO8efJ+I11baBvdxFKiZn67KAo9sVYQKSLUikdjuQY=";
         };

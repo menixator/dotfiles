@@ -1,94 +1,7 @@
 { pkgs, config, lib, ... }: {
 
-  # TODO: Fix restart on rclone mounting services
-
   # enable rclone
   environment.systemPackages = with pkgs; [ mergerfs rclone ];
-
-  # Rclone mount
-  /* systemd.services.rclone-gdrive = {
-       enable = true;
-       description = "Rclone Mount Service";
-       path = [ pkgs.fuse3 pkgs.rclone pkgs.glibc ];
-
-       script = ''
-         rclone ${
-           lib.concatStringsSep " " [
-             "mount"
-             "--config=/etc/rclone/rclone.conf"
-             "--log-level=INFO"
-             "--umask=0"
-             "--allow-other"
-             "--timeout=1h"
-             "--poll-interval=15s"
-             "--dir-cache-time=1000h"
-             "--cache-dir=/var/cache/rclone/gdrive"
-             "--vfs-cache-mode=full"
-             "--vfs-cache-max-size=15G"
-             "--vfs-cache-max-age=6h"
-             "crypt-gdrive:"
-             "/mnt/rclone/gdrive"
-           ]
-         }
-       '';
-       preStop = "fusermount3 -uz /mnt/rclone/gdrive";
-       unitConfig = {
-         After = "network-online.target";
-         StartLimitIntervalSec = 60;
-       };
-       serviceConfig = {
-         Type = "simple";
-         Restart = "on-abort";
-         RestartSec = 5;
-         StartLimitBurst = 3;
-       };
-       wantedBy = [ "multi-user.target" ];
-     };
-  */
-
-  #systemd.services.rclone-dropbox =
-  #  let concurrentOperations = builtins.toString 34;
-  #  in {
-  #    enable = true;
-  #    description = "Rclone Mount Service";
-  #    path = [ pkgs.fuse3 pkgs.rclone pkgs.glibc ];
-  #    script = ''
-  #      rclone ${
-  #        lib.concatStringsSep " " [
-  #          "mount"
-  #          "--config=/etc/rclone/rclone.conf"
-  #          "--log-level=INFO"
-  #          "--umask=0"
-  #          "--allow-other"
-  #          "--timeout=1h"
-  #          "--poll-interval=15s"
-  #          "--dir-cache-time=1000h"
-  #          "--cache-dir=/var/cache/rclone/dropbox"
-  #          "--vfs-cache-mode=full"
-  #          "--vfs-cache-max-size=200G"
-  #          "--vfs-cache-max-age=72h"
-  #          "--transfers ${concurrentOperations}"
-  #          "--checkers ${concurrentOperations}"
-  #          "--dropbox-batch-mode sync"
-
-  #          "crypt-box:"
-  #          "/mnt/rclone/dropbox"
-  #        ]
-  #      }
-  #    '';
-  #    preStop = "fusermount3 -uz /mnt/rclone/dropbox";
-  #    unitConfig = {
-  #      After = "network-online.target";
-  #      StartLimitIntervalSec = 60;
-  #    };
-  #    serviceConfig = {
-  #      Type = "simple";
-  #      Restart = "on-abort";
-  #      RestartSec = 5;
-  #      StartLimitBurst = 3;
-  #    };
-  #    wantedBy = [ "multi-user.target" ];
-  #  };
 
   environment.etc."rclone/rclone-new.conf" =
     let
@@ -100,8 +13,8 @@
           host = storage.example.org
           user = storage-user
           port = 23
-          key_file = /run/secrets/apollo_storage/privkey
-          #pubkey_file = /run/secrets/apollo_storage/pubkey
+          key_file = ${config.sops.secrets."apollo_storage/privkey".path}
+          #pubkey_file = ${config.sops.secrets."apollo_storage/pubkey".path}
 
           [pandora-crypt]
           type = crypt
@@ -164,8 +77,6 @@
 
   programs.fuse.userAllowOther = true;
 
-  # merge rclone gdrive and dropbox
-  # TODO: Remove gdrive when migrated
   fileSystems."/mnt/rclone/media" = {
     device = "/mnt/data/rclone/local:/mnt/rclone/pandora";
     fsType = "fuse.mergerfs";

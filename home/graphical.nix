@@ -1,7 +1,7 @@
-{ config, lib, pkgs, import', self, ... }: {
+{ config, lib, pkgs, self, ... }: {
   imports =
     [
-      (import' /overlays/jellyfin-media-player.nix)
+      (import "${self}/overlays/jellyfin-media-player.nix")
     ];
 
 
@@ -32,7 +32,7 @@
 
   #services.spotifyd.enable = true;
   #services.spotifyd.settings = {
-  #  device_name = "athena";
+  #  device_name = "artemis";
   #  device = "default";
   #};
   fonts.fontconfig.enable = true;

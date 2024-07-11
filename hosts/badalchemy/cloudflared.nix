@@ -1,14 +1,15 @@
-{ pkgs, ... }: {
+{ pkgs, self, config, ... }: {
   sops.secrets."cloudflared/badalchemy_token" = {
     format = "yaml";
-    sopsFile = ../../secrets/cloudflared.yaml;
+    sopsFile = "${self}/secrets/cloudflared.yaml";
   };
   systemd.services.cloudflared = {
     description = "cloudflared";
     after = [ "jellyfin.service" "network.target" ];
     path = [ pkgs.cloudflared ];
     script = ''
-      TOKEN=$(cat /run/secrets/cloudflared/badalchemy_token)
+
+      TOKEN=$(cat ${config.sops.secrets."cloudflared/badalchemy_token".path})
       cloudflared --no-autoupdate tunnel run --token $TOKEN
     '';
     serviceConfig = {

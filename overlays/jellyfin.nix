@@ -1,7 +1,7 @@
-{ import', pkgs, ... }: {
+{ self, pkgs, ... }: {
   nixpkgs.overlays =
 
-    let onevpl = pkgs.callPackage (import' /pkgs/onevpl.nix) { };
+    let onevpl = pkgs.callPackage (import "${self}/pkgs/onevpl.nix") { };
     in
     [
       (final: prev: {

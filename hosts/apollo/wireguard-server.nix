@@ -1,4 +1,4 @@
-{ ... }:
+{ self, config, ... }:
 
 let
   listenPort = 51820;
@@ -16,22 +16,22 @@ in
 
   sops.secrets."wg_server/apollo_privkey" = {
     format = "yaml";
-    sopsFile = ../../secrets/wg.yaml;
+    sopsFile = "${self}/secrets/wg.yaml";
   };
 
   sops.secrets."wg_server/titan_psk" = {
     format = "yaml";
-    sopsFile = ../../secrets/wg.yaml;
+    sopsFile = "${self}/secrets/wg.yaml";
   };
 
   sops.secrets."wg_server/cronus_psk" = {
     format = "yaml";
-    sopsFile = ../../secrets/wg.yaml;
+    sopsFile = "${self}/secrets/wg.yaml";
   };
 
   sops.secrets."wg_server/yasha_psk" = {
     format = "yaml";
-    sopsFile = ../../secrets/wg.yaml;
+    sopsFile = "${self}/secrets/wg.yaml";
   };
 
   networking.wireguard.interfaces = {
@@ -43,26 +43,26 @@ in
       inherit listenPort;
 
       # Path to the private key file.
-      privateKeyFile = "/run/secrets/wg_server/apollo_privkey";
+      privateKeyFile = config.sops.secrets."wg_server/apollo_privkey".path;
 
       peers = [
         # List of allowed peers.
         {
           name = "titan";
           publicKey = "Zb2CUcOtrRpRTxj1KFbH2ZZNGhh2Y93wDvPKsrfgCGE=";
-          presharedKeyFile = "/run/secrets/wg_server/titan_psk";
+          presharedKeyFile = config.sops.secrets."wg_server/titan_psk".path;
           allowedIPs = [ "10.42.42.2/32" ];
         }
         {
           name = "cronus";
           publicKey = "RwTMC6esfjnrrr5ObRfSihEuymYKSm2eglRa+/xTSkk=";
-          presharedKeyFile = "/run/secrets/wg_server/cronus_psk";
+          presharedKeyFile = config.sops.secrets."wg_server/cronus_psk".path;
           allowedIPs = [ "10.42.42.3/32" ];
         }
         {
           name = "yasha";
           publicKey = "MixzdGHhNq0PJKlUgOVauHUj9l8uSZUn3q/ot1GSgAc=";
-          presharedKeyFile = "/run/secrets/wg_server/yasha_psk";
+          presharedKeyFile = config.sops.secrets."wg_server/yasha_psk".path;
           allowedIPs = [ "10.42.42.4/32" ];
         }
       ];

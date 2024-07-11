@@ -1,4 +1,4 @@
-{ pkgs, self, import', config, ... }:
+{ pkgs, self, config, ... }:
 let
   sld = config.hush.secondarySLD;
   fqdn = "pymedusa.${sld}";
@@ -20,7 +20,7 @@ in
     # FIXME: perm issue
     user = "jellyfin";
     group = "media";
-    package = (pkgs.callPackage (import' /pkgs/pymedusa.nix) { });
+    package = (pkgs.callPackage (import "${self}/pkgs/pymedusa.nix") { });
   };
 
   services.nginx.virtualHosts."${fqdn}" = {

@@ -2,7 +2,7 @@
 # your system.  Help is available in the configuration.nix(5) man page
 # and in the NixOS manual (accessible by running ‘nixos-help’).
 
-{ config, pkgs, ... }:
+{ config, pkgs, self, ... }:
 
 {
   imports = [
@@ -20,13 +20,13 @@
   sops.secrets."x/cert" = {
     format = "yaml";
     # can be also set per secret
-    sopsFile = ../../secrets/x.yaml;
+    sopsFile = "${self}/secrets/x.yaml";
   };
 
   sops.secrets."x/key" = {
     format = "yaml";
     # can be also set per secret
-    sopsFile = ../../secrets/x.yaml;
+    sopsFile = "${self}/secrets/x.yaml";
   };
 
   environment.systemPackages = with pkgs; [ ];

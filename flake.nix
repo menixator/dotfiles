@@ -116,31 +116,9 @@
         { nixpkgs.overlays = [ firefly.overlays.default ]; }
       ];
 
-      # path can be from the root of the flake
-      # something to take care is when import' is called with a relative path,
-      # nix will first expand it at the call site so when it gets here, it will
-      # already be an absolute path. so you won't get the import you wanted.
-      # using absolute paths is better.
-
-      # import' /hosts/.../somefile.nix
-      import' = path:
-
-        let pathAsString = (builtins.toString path);
-        in
-        if (builtins.substring 0 1 pathAsString) != "." then
-
-
-          import (./. + path) else
-          throw ''
-            import' was called with a relative path. this is likely a mistake. 
-            import' "${path}"
-          '';
-
-
 
       extraArgs = attrs // {
         inputs = attrs;
-        inherit import';
       };
 
     in
@@ -179,24 +157,9 @@
 
       images.titan = nixosConfigurations.titan.config.system.build.sdImage;
 
-      nixosConfigurations.athena = nixpkgs.lib.nixosSystem {
-        system = x86;
-        specialArgs = extraArgs;
-
-        modules = commonSysModules ++ [
-
-
-          ./hosts/athena/configuration.nix
-          nixos-hardware.nixosModules.system76
-          nixos-hardware.nixosModules.common-gpu-intel
-          nixos-hardware.nixosModules.common-gpu-nvidia-nonprime
-
-        ];
-      };
-
-      nixosSummary.athena = (summarize self.nixosConfigurations.athena);
       nixosSummary.titan = (summarize self.nixosConfigurations.titan);
       nixosSummary.apollo = (summarize self.nixosConfigurations.apollo);
+      nixosSummary.artemis = (summarize self.nixosConfigurations.artemis);
 
       nixosConfigurations.artemis = nixpkgs.lib.nixosSystem {
         system = x86;

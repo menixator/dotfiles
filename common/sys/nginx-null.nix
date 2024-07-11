@@ -1,5 +1,9 @@
 { lib, pkgs, config, ... }: {
-  system.activationScripts.mkNginxNullCerts =
+  # If nginx is active, create a self signed cert/key pair in /etc/ssl/null
+  # This is used to prevent nginx from falling back to an actual vhost when you
+  # try to access the serving address via direct ip
+  # Weird as may sound, SOMETIMES this is not necessary.
+  system.activationScripts.make-nginx-null-certs =
 
     let
       openssl = "${pkgs.openssl}/bin/openssl";

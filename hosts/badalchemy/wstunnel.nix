@@ -1,4 +1,4 @@
-{ pkgs, import', ... }: {
+{ pkgs, self, ... }: {
 
   systemd.services.wstunnel = {
     description = "Wstunnel server";
@@ -9,7 +9,7 @@
     };
 
     path = [
-      (pkgs.callPackage (import' /pkgs/wstunnel.nix) { })
+      (pkgs.callPackage (import "${self}/pkgs/wstunnel.nix") { })
     ];
 
     script = ''

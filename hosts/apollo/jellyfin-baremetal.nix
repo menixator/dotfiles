@@ -1,4 +1,6 @@
-{ import', pkgs, lib, config, inputs, ... }:
+{ self, pkgs, lib, config, inputs, ... }:
+
+
 let
   fqdn = "jellyfin.${config.hush.secondarySLD}";
   host = "127.0.0.1";
@@ -23,7 +25,7 @@ in
 {
   # TODO: organize this
   /*imports = [
-    (import' /overlays/jellyfin.nix)
+    (import "${self}/overlays/jellyfin.nix")
   ];*/
 
   nixpkgs.config.allowUnfree = true;

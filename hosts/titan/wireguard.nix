@@ -1,13 +1,13 @@
-{ config, pkgs, ... }: {
+{ config, pkgs, self, ... }: {
 
   sops.secrets."wg_server/titan_privkey" = {
     format = "yaml";
-    sopsFile = ../../secrets/wg.yaml;
+    sopsFile = "${self}/secrets/wg.yaml";
   };
 
   sops.secrets."wg_server/titan_psk" = {
     format = "yaml";
-    sopsFile = ../../secrets/wg.yaml;
+    sopsFile = "${self}/secrets/wg.yaml";
   };
 
   services.tproxy.preRules = ''
@@ -99,8 +99,8 @@
       enable = true;
       interfaces.wg-admin = generateWireguardConfig {
         ip = "10.42.42.2";
-        privateKeyFile = "/run/secrets/wg_server/titan_privkey";
-        presharedKeyFile = "/run/secrets/wg_server/titan_psk";
+        privateKeyFile = config.sops.secrets."wg_server/titan_privkey".path;
+        presharedKeyFile = config.sops.secrets."wg_server/titan_psk".path;
         interfaceName = "wg-admin";
         tableId = "40";
         endpoint = "${config.hush.apollo.ip}:51820";
