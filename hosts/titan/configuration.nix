@@ -1,6 +1,5 @@
-{ pkgs, lib, ... }: {
+{ pkgs, lib, self, ... }: {
   imports = [
-    ./acme.nix
     ./hardware.nix
     ./adguardhome.nix
     ./nginx.nix
