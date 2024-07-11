@@ -1,5 +1,10 @@
-{ pkgs, lib, config, ... }: {
+{ pkgs, lib, config, ... }:
+let fqdn = "firefly.${config.hush.primarySLD}";
+in
+{
   imports = [ ];
+
+  security.acme.primaryEntries = [{ inherit fqdn; publicized = false; }];
 
   sops.secrets."firefly/app_key" = {
     mode = "770";
@@ -23,16 +28,16 @@
     in
     {
       enable = true;
-      appURL = "firefly.${primarySLD}";
+      appURL = fqdn;
       appKeyFile = config.sops.secrets."firefly/app_key".path;
-      hostname = "firefly.example.org";
+      hostname = fqdn;
       config = {
         # use UTC time for the server
         TZ = "UTC";
       };
       nginx = {
         forceSSL = true;
-        useACMEHost = "firefly.example.org";
+        useACMEHost = fqdn;
       };
       #database.type = "sqlite";
       #database.createLocally = false;

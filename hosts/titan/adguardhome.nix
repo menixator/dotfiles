@@ -1,9 +1,27 @@
-{ pkgs, config, private, ... }: {
+{ pkgs, config, private, ... }:
+let
+  fqdn = "adguard.${config.hush.primarySLD}";
+
+  host = "127.0.0.1";
+  port = 10000;
+in
+{
   imports = [ private.nixosModules.adguardhome ];
 
+  security.acme.primaryEntries = [{ inherit fqdn; publicized = false; }];
+
+
+  services.nginx.virtualHosts."${fqdn}" = {
+    forceSSL = true;
+    useACMEHost = fqdn;
+    locations."/" = { proxyPass = "http://${host}:${toString port}"; };
+  };
+
+
   services.adguardhome = {
-    port = 10000;
-    host = "127.0.0.1";
+    inherit port;
+    inherit host;
+
 
     enable = true;
     mutableSettings = true;
@@ -133,7 +151,7 @@
           (
             map
               (
-                subdomain: { answer = "192.168.100.2"; domain = subdomain + primarySLD; }
+                subdomain: { answer = "192.168.100.2"; domain = subdomain + "." + primarySLD; }
               ) [
               "adguard"
               "vault"
@@ -144,7 +162,7 @@
           (
             map
               (
-                subdomain: { answer = "10.42.42.1"; domain = subdomain + secondarySLD; }
+                subdomain: { answer = "10.42.42.1"; domain = subdomain + "." + secondarySLD; }
               ) [
               "sonarr"
               "radarr"

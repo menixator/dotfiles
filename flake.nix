@@ -110,6 +110,7 @@
 
       commonSysModules = [
         ./common/sys/configuration.nix
+        ./modules/acme-ext.nix
         sops.nixosModules.sops
         firefly.nixosModules.firefly-iii
         { nixpkgs.overlays = [ firefly.overlays.default ]; }
