@@ -303,7 +303,7 @@
             path = deploy-rs-x86.deploy-rs.lib.activate.home-manager
               self.homeConfigurations."menixator@apollo";
             remoteBuild = true;
-            tempPath = "/home/deploy/.tmp";
+            tempPath = "/home/menixator/.cache/deploy-rs";
           };
         };
       };

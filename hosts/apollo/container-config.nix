@@ -11,6 +11,6 @@
 
   networking.firewall.preRefuseRules = ''
     # accept podman connections through firewall
-    iifname "podman1" accept
+    iifname "podman0" counter accept
   '';
 }
