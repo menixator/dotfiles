@@ -11,6 +11,7 @@
     "${self}/modules/adguardhome.nix"
     ../../common/features/wireshark.nix
     ./netns.nix
+    ./nginx-null.nix
   ];
 
   sops = {

@@ -27,7 +27,8 @@
 
         # refuse to serve
         server {
-          listen ${ config.hush.apollo.ip }:443 ssl;
+          listen ${ config.hush.apollo.ip }:443  ssl;
+          listen 10.42.42.1:443 ssl;
           ssl_certificate /etc/ssl/certs/null.crt;
           ssl_certificate_key /etc/ssl/certs/null.key;
           server_name ${ config.hush.apollo.ip } "" _;
@@ -63,10 +64,6 @@
               proxy_buffering off;
             '';
           };
-          sslCertificate = "/run/secrets/jellyfin/cert";
-          sslCertificateKey = "/run/secrets/jellyfin/key";
-          #sslCertificate = "/mnt/temp-certs/fullchain.pem";
-          #sslCertificateKey = "/mnt/temp-certs/privkey.pem";
           locations."/socket" = {
             # Proxy Jellyfin Websockets traffic
             proxyPass = "http://127.0.0.1:8096";
