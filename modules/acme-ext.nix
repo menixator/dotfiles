@@ -17,7 +17,7 @@ let
 
   cloudflareCertOptions = {
     dnsProvider = "cloudflare";
-    email = "acme@example.org";
+    email = config.hush.secondaryEmail;
     environmentFile = "${pkgs.writeText "acme-cloudflare-env" 
     ''
     CLOUDFLARE_DNS_API_TOKEN_FILE=${cloudflareTokenFile}
