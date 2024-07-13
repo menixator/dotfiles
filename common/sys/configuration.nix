@@ -9,6 +9,7 @@
     nft-firewall.nixosModules.default
     "${self}/modules/tproxy.nix"
     "${self}/modules/adguardhome.nix"
+    "${self}/modules/nginx-ext.nix"
     ../../common/features/wireshark.nix
     ./netns.nix
     ./nginx-null.nix

@@ -3,6 +3,9 @@
     format = "yaml";
     sopsFile = "${self}/secrets/cloudflared.yaml";
   };
+
+  services.nginx.ext.mapCloudflareIps = true;
+
   systemd.services.cloudflared =
     let
       pkgs = import inputs.nixpkgs-unstable {
