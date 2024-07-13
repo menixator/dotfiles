@@ -9,7 +9,7 @@
     ./addressing.nix
     ./hardware.nix
     ../badalchemy/ssh-protection.nix
-    ./container-config.nix
+    #./container-config.nix
     ./fail2ban.nix
     #./jellyfin.nix
     ./jellyfin-baremetal.nix
