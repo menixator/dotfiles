@@ -32,7 +32,7 @@ let
       };
 
       fqdn = lib.mkOption {
-        type = lib.types.string;
+        type = lib.types.str;
         description = "Fully Qualified Domain Name (FQDN) associated with the entry.";
       };
     };
