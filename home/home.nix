@@ -130,6 +130,7 @@
 
     htop
     btop
+    nix-output-monitor
     tmux
     #binutils
     bear
