@@ -14,7 +14,7 @@
     #./jellyfin.nix
     ./jellyfin-baremetal.nix
     ./jellyfin-backup.nix
-    ./jfa.nix
+    #./jfa.nix
     ./jellyseerr.nix
     ./rclone.nix
     ./cloudflared.nix
