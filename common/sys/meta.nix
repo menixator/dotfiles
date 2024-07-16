@@ -1,6 +1,6 @@
 { self, lib, pkgs, ... }: {
 
-  system.configurationRevision = self.rev;
+  system.configurationRevision = self.rev or self.dirtyRev;
 
   environment.etc."meta" =
 
@@ -11,7 +11,7 @@
     in
     {
       text = ''
-        FLAKE_REVISION: ${self.rev} 
+        FLAKE_REVISION: ${self.rev or self.dirtyRev} 
         FLAKE_LAST_MODIFIED: ${iso8601Timestamp}
       '';
     };
