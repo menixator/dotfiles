@@ -13,6 +13,7 @@
     ../../common/features/wireshark.nix
     ./netns.nix
     ./nginx-null.nix
+    ./meta.nix
   ];
 
   sops = {
