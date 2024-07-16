@@ -3,6 +3,7 @@
     {
       type = lib.types.bool;
       description = "Whether to map cloudflare connecting ips to the real ips";
+      default = false;
     };
 
   config =
