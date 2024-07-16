@@ -3,6 +3,11 @@
   systemd.services.nginx.after = [ "wireguard-wg-admin.service" ];
 
   services.nginx = {
+    # Reload nginx when configuration file changes (instead of restart). The
+    # configuration file is exposed at /etc/nginx/nginx.conf. See also
+    # systemd.services.*.restartIfChanged.
+    enableReload = true; 
+
     enable = true;
     # Command used to generate: openssl dhparam -out dhparam.pem 2048
     #sslDhparam = "/etc/nginx/dhparam.pem";
