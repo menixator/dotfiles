@@ -27,10 +27,11 @@
     ./arr-stack/sonarr.nix
     ./arr-stack/radarr.nix
     ./arr-stack/bazarr.nix
-    ./arr-stack/jackett.nix
+    ./arr-stack/prowlarr.nix
     ./qb-public.nix
     ./qb-private.nix
     ./pymedusa.nix
+    ./flaresolverr.nix
   ];
 
   networking.nameservers = [ "1.1.1.1" ];
