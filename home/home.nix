@@ -140,6 +140,7 @@
     ripgrep
     findutils
     dig
+    lsof
 
 
     # Download managers

@@ -122,6 +122,7 @@
         tree-sitter-vue
         tree-sitter-yang
         tree-sitter-zig
+        tree-sitter-nu
       ];
 
       # add all treesitter grammars to neovim
