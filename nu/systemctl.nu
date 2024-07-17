@@ -26,6 +26,7 @@ def "sysd resolve" [$pat:string] {
   let id = systemctl show --no-pager --property=Id $pat | parse "Id={id}" | get id | first| str trim
   log debug $"got id '($id)'"
   
+  # TODO: stop using list.
   let found_service = sysd list | where unit == $id
   log debug $"found service ($found_service)"
   
@@ -131,6 +132,11 @@ def "bound" [] {
   $bound_ports
 }
 
+def "pps" [] {
+  # TODO: catch errors here
+  run-external "ps" "ax" "-opid,ppid,unit,uunit,cgroup" --redirect-combine  | from ssv --minimum-spaces 1
+}
+
 def "sysd service-by-pid" [$pid:string] {
   let span = (metadata $pid).span
 
@@ -160,3 +166,4 @@ def "sysd service-by-pid" [$pid:string] {
   }
 }
 # bound | each { update processes { upsert unit {|e| sysd service-by-pid $e.pid } } } 
+# ss -> service name
