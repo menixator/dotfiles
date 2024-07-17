@@ -1,5 +1,7 @@
 use std log
-#  find real name of service
+#  [done] find real name of service
+#  map ss -> systemd service
+#  wrap journalctl to make it respect aliases
 
 
 # Escapes a systemd-escaped string
@@ -56,6 +58,8 @@ def "sysd invocations" [$pat:string] {
   log debug $"resolved service name ($resolved_service_name)"
 
   #(journalctl -ojson -unftables.service JOB_TYPE="stop" + JOB_TYPE="start" | from json -o )
+  # TODO: --this-boot to limit?
+  # TODO: --lines 2 --this-boot --grep "^Starting" to make it more robuts
   journalctl -ojson -u $resolved_service_name JOB_TYPE=start |
     from json -o  |
     # systemd prints two JOB_TYPE=start messages
