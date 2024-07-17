@@ -131,10 +131,32 @@ def "bound" [] {
   $bound_ports
 }
 
-def "sysd ports-by-service" [] {
-  bound | where {|row| ($row.processes | where pid == "3336208" | length) > 0  }  | select proto local 
-}
+def "sysd service-by-pid" [$pid:string] {
+  let span = (metadata $pid).span
 
-def "sys service-by-pid" [$pid:string] {
-  systemctl status $pid --no-pager --lines 0 | lines | first | parse --regex " (?P<service_id>.+?) -" 
+  let $mk_err_invalid_pid = {
+    error make {
+      msg: "invalid pid",
+      label: {
+        text: "pid provided here",
+        span: $span
+      }
+    }
+  }
+
+  let $result = systemctl status $pid --no-pager --lines 0 | complete
+
+  if $result.exit_code != 0 {
+    do $mk_err_invalid_pid
+  }
+
+  let $matches =  $result.stdout | lines | first | parse --regex " (?P<service_id>.+?) -" 
+  $matches
+  match $matches {
+    [{ $service_id }] => $service_id,
+    _ => {
+      do $mk_err_invalid_pid
+    }
+  }
 }
+# bound | each { update processes { upsert unit {|e| sysd service-by-pid $e.pid } } } 
