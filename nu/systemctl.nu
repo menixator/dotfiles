@@ -136,9 +136,11 @@ def "bound" [] {
   $bound_ports
 }
 
-def "pps" [] {
+def cgroups_list [] {
   # TODO: catch errors here
-  run-external "ps" "ax" "-opid,ppid,unit,uunit,cgroup" --redirect-combine  | from ssv --minimum-spaces 1
+  run-external "ps" "ax" "-opid,ppid,unit,uunit,cgroup" --redirect-combine  
+    | from ssv --minimum-spaces 1 
+    | rename pid ppid unit uunit cgroup
 }
 
 def "sysd service-by-pid" [$pid:string] {
@@ -169,5 +171,53 @@ def "sysd service-by-pid" [$pid:string] {
     }
   }
 }
-# bound | each { update processes { upsert unit {|e| sysd service-by-pid $e.pid } } } 
-# ss -> service name
+
+# given a systemd scope try to find a systemd service that created it by
+# traversing up the process hierachy .cgroups generally adhere to some form of
+# hierachy but it appears podman containers get created out of tree
+def resolve_scope_to_unit [$start_pid: string, $scope: string] {
+
+  mut pid = $start_pid
+  let cgroups = cgroups_list | where unit != "-" or uunit != "-"
+
+  while true {
+    match ($cgroups | where pid == $pid) {
+      [ { $ppid, $unit, $uunit} ] => {
+
+        let unit_name = $unit;
+
+        # if system unit is empty, use user unit
+        if $unit == "-" {
+          unit_name = $uunit;
+        }
+
+        if $unit_name ends-with ".service" {
+          return $unit_name
+        }
+        $pid = $ppid
+
+
+        match ($unit_name | parse "{username}@{user_id}.scope") {
+          { $username, $user_id } => {
+            return $unit_name
+          }
+
+          _ => {
+            
+          }
+        }
+
+
+        log debug $"new unit id is '($unit_name)'"
+        log debug $"new pid is '($pid)'"
+      },
+
+      _ => {
+        "yikes"
+      }
+    }
+  }
+
+}
+
+bound | each { update processes { upsert unit {|e| sysd service-by-pid $e.pid } } } 
