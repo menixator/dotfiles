@@ -94,7 +94,9 @@ in
         local_domain_name = "finolhu";
       };
       dns = {
-        aaaa_disabled = false;
+        # no screaming in my house.
+        # this drops AAAA requests. AKA ipv6 dns requests 
+        aaaa_disabled = true;
         all_servers = false;
         allowed_clients = [ ];
         anonymize_client_ip = false;
