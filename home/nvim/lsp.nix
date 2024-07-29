@@ -108,6 +108,7 @@
                  ['nil'] = {
                    testSetting = 42,
                    formatting = {
+                     --FIXME: use alejandra here
                      command = { "nixpkgs-fmt" },
                    },
                  },
