@@ -5,7 +5,6 @@
 { config, pkgs, lib, ... }: {
   imports = [
     # Include the results of the hardware scan.
-    ./storage.nix
     ./addressing.nix
     ./hardware.nix
     ../badalchemy/ssh-protection.nix

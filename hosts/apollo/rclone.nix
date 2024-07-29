@@ -1,67 +1,67 @@
-{ pkgs, config, lib, ... }: {
+{ pkgs, config, lib, self, ... }: {
+
+  sops.secrets."hestia/password" = {
+    format = "yaml";
+    sopsFile = "${self}/secrets/hestia.yaml";
+  };
+
+  sops.secrets."hestia/salt" = {
+    format = "yaml";
+    sopsFile = "${self}/secrets/hestia.yaml";
+  };
 
   # enable rclone
   environment.systemPackages = with pkgs; [ mergerfs rclone ];
 
-  environment.etc."rclone/rclone-new.conf" =
+  environment.etc."rclone/rclone-hestia.conf" =
     let
       configFile = pkgs.writeText "rclone-config.conf"
         /*ini*/
         ''
-          [pandora]
-          type = sftp
-          host = storage.example.org
-          user = storage-user
-          port = 23
-          key_file = ${config.sops.secrets."apollo_storage/privkey".path}
-          #pubkey_file = ${config.sops.secrets."apollo_storage/pubkey".path}
+          [hestia-local]
+          type = local
 
-          [pandora-crypt]
+          [hestia-crypt]
           type = crypt
-          remote = pandora:data
-          password = REDACTED
-          password2 = REDACTED
+          remote = hestia-local:/mnt/hestia/data
         '';
     in
     { source = configFile; };
 
-  systemd.services.rclone-pandora =
+  systemd.services.rclone-hestia =
     let
-      checkers = builtins.toString 6;
-      transfers = builtins.toString 3;
+      mountPath = "/mnt/rclone/hestia";
     in
     {
       enable = true;
-      description = "Rclone Mount Service";
+      description = "Rclone Mount Hestia Drive Service";
       path = [ pkgs.fuse3 pkgs.rclone pkgs.glibc pkgs.getent pkgs.coreutils-full ];
       script = ''
+        PASSWORD=$(cat ${config.sops.secrets."hestia/password".path})
+        SALT=$(cat ${config.sops.secrets."hestia/salt".path})
+
+        env RCLONE_CRYPT_PASSWORD=$PASSWORD RCLONE_CRYPT_PASSWORD2=$SALT \
         rclone ${
-          lib.concatStringsSep " " [
-            "mount"
-            "--config=${config.environment.etc."rclone/rclone-new.conf".source}"
-            "--log-level=INFO"
-            "--umask=0"
-            "--allow-other"
-            "--checkers ${checkers}"
-            "--transfers ${transfers}"
-            "--sftp-md5sum-command md5sum"
-            "--sftp-sha1sum-command sha1sum"
-            ''--uid=$(id -u jellyfin)''
-            ''--gid=$(getent group media | cut -d":" -f3)''
+           lib.concatStringsSep " " [
+             "mount"
+             "--config=${config.environment.etc."rclone/rclone-hestia.conf".source}"
+             "--log-level=INFO"
+             "--umask=0"
+             "--allow-other"
+             ''--uid=$(id -u jellyfin)''
+             ''--gid=$(getent group media | cut -d":" -f3)''
 
-            # default is 5m0s
-            # "--dir-cache-time=1000h"
-            "--cache-dir=/var/cache/rclone/pandora"
-            "--vfs-cache-mode=full"
-            "--vfs-cache-max-size=200G"
-            "--vfs-cache-max-age=72h"
-            "pandora-crypt:"
-            "/mnt/rclone/pandora"
+             "--cache-dir=/var/cache/rclone/hestia"
+             "--vfs-cache-mode=full"
+             "--vfs-cache-max-size=100G"
+             "--vfs-cache-max-age=72h"
 
-          ]
-        }
+             "hestia-crypt:"
+             mountPath
+           ]
+         }
       '';
-      preStop = "fusermount3 -uz /mnt/rclone/pandora";
+      preStop = "fusermount3 -uz ${mountPath}";
       unitConfig = {
         After = "network-online.target";
         StartLimitIntervalSec = 60;
@@ -77,8 +77,10 @@
 
   programs.fuse.userAllowOther = true;
 
+  system.fsPackages = [ pkgs.mergerfs ];
+
   fileSystems."/mnt/rclone/media" = {
-    device = "/mnt/data/rclone/local:/mnt/rclone/pandora";
+    device = "/mnt/rclone/hestia:/mnt/data/rclone/local";
     fsType = "fuse.mergerfs";
     options = [
       "rw"
@@ -94,6 +96,7 @@
       "splice_write"
       "dropcacheonclose=true"
       "nonempty"
+      "nofail"
     ];
   };
 
@@ -101,7 +104,7 @@
   systemd.services.rclonemove =
 
     let
-      rcloneFilters = pkgs.writeText "rclone-filters.txt" ''
+     rcloneFilters = pkgs.writeText "rclone-filters.txt" ''
         *.png
         *.jpg
         *.nfo
@@ -114,7 +117,7 @@
         *.svg
         *.bif
         *.json
-        trickplay/**
+        /trickplay/
         /metadata/
         *.metathumb
         *.db
@@ -123,44 +126,32 @@
         *.nfo-orig
         localtest 
       '';
-
-      concurrentOperations = builtins.toString 1;
-
     in
     {
       serviceConfig.Type = "simple";
+      description = "Moves non-media files from hestia";
       path = [ pkgs.bash pkgs.rclone pkgs.curl ];
       script = ''
         echo "Will start Rclone Moving now."
         rclone ${
           lib.concatStringsSep " " [
             "move"
+
             # src
-            "/mnt/data/rclone/local"
+            "hestia-crypt:"
+
             # dst
-            "/mnt/rclone/pandora"
-            "--config ${config.environment.etc."rclone/rclone-new.conf".source}"
+            "/mnt/data/rclone/local"
+
+            "--config ${config.environment.etc."rclone/rclone-hestia.conf".source}"
             "--log-level INFO"
-            "--exclude-from ${rcloneFilters}"
+            "--include-from ${rcloneFilters}"
             "--delete-empty-src-dirs"
             "--fast-list"
             "--stats-one-line"
 
-            "--sftp-md5sum-command md5sum"
-            "--sftp-sha1sum-command sha1sum"
-
+            # progress
             "-P"
-            # these three options were added to get around request limits
-            # hitting because rclone keeps trying and failing to copy a file
-            # with a really long name
-            "--transfers ${concurrentOperations}"
-            "--checkers ${concurrentOperations}"
-
-            # TODO: dynamic limits based on time/number of active users
-            # we want a hard limit on uploads
-            # upload limit:download
-            # this is in BYTES not bits
-            "--bwlimit 50M:0"
           ]
         } 
         echo "Done Rclone Moving"

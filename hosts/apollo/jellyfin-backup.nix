@@ -10,7 +10,7 @@
     path = with pkgs; [ bash gzip jq curl gnutar ];
     script = ''
       TIME=$(date +"%Y-%m-%dT%H:%M:%S%z")
-      DEST="/mnt/rclone/pandora/backups/jellyseerr"
+      DEST="/mnt/rclone/hestia/backups/jellyseerr"
       FILENAME="jellyseerr-backup-$TIME.tgz"
       SRC="/var/lib/private/jellyseerr"
 
@@ -84,7 +84,7 @@
         TIME=$(date +"%Y-%m-%dT%H:%M:%S%z")
         FILENAME="jellyfin-backup-$TIME.tgz"
         CONFIGDIR="/var/lib/jellyfin"
-        DEST="/mnt/rclone/pandora/backups/jellyfin"
+        DEST="/mnt/rclone/hestia/backups/jellyfin"
         JELLYFIN_ENDPOINT="http://127.0.0.1:8096"
         API_KEY_PATH="${apiKeyPath}"
 
@@ -174,7 +174,7 @@
     script = ''
       # Housekeeping
       echo "Cleaning up (Removing 5-day-old backup files)"
-      find "/mnt/rclone/pandora/backups/" -type f -mtime +5 -exec rm -f {} +
+      find "/mnt/rclone/hestia/backups/" -type f -mtime +5 -exec rm -f {} +
     '';
   };
 
