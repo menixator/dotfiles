@@ -1,29 +1,30 @@
-{ config, ... }:
-
-let
+{config, ...}: let
   fqdn = "accounts.${config.hush.secondarySLD}";
   host = "127.0.0.1";
   # Can only be changed through UI.
   port = 8056;
   addr = "${host}:${toString port}";
-in
-{
+in {
   # jfa-go
   virtualisation.oci-containers.containers."jfa" = {
     image = "hrfee/jfa-go";
-    extraOptions =
-      [ "--ip=10.88.0.3" "--add-host=host.docker.internal:127.0.0.1" ];
+    extraOptions = ["--ip=10.88.0.3" "--add-host=host.docker.internal:127.0.0.1"];
     volumes = [
       "/mnt/data/config/jfa:/data"
       "/mnt/data/config/jellyfin:/jf"
       "/etc/localtime:/etc/localtime:ro"
     ];
-    ports = [ "${addr}:${toString port}" ];
+    ports = ["${addr}:${toString port}"];
   };
 
-  systemd.services."podman-jfa".aliases = [ "jfa.service" ];
+  systemd.services."podman-jfa".aliases = ["jfa.service"];
 
-  security.acme.secondaryEntries = [{ inherit fqdn; publicized = true; }];
+  security.acme.secondaryEntries = [
+    {
+      inherit fqdn;
+      publicized = true;
+    }
+  ];
 
   services.nginx.virtualHosts."${fqdn}" = {
     listenAddresses = [

@@ -1,8 +1,12 @@
 # Edit this configuration file to define what should be installed on
 # your system.  Help is available in the configuration.nix(5) man page
 # and in the NixOS manual (accessible by running `nixos-help`).
-
-{ config, pkgs, lib, ... }: {
+{
+  config,
+  pkgs,
+  lib,
+  ...
+}: {
   imports = [
     # Include the results of the hardware scan.
     ./addressing.nix
@@ -33,7 +37,7 @@
     ./flaresolverr.nix
   ];
 
-  networking.nameservers = [ "1.1.1.1" ];
+  networking.nameservers = ["1.1.1.1"];
   # Use the systemd-boot EFI boot loader.
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
@@ -52,9 +56,9 @@
 
   users.users.fallenbagel = {
     isNormalUser = true;
-    extraGroups = [ "wheel" "wireshark" ]; # Enable ‘sudo’ for the user.
+    extraGroups = ["wheel" "wireshark"]; # Enable ‘sudo’ for the user.
     shell = with pkgs; fish;
-    packages = with pkgs; [ ];
+    packages = with pkgs; [];
     openssh.authorizedKeys.keys = [
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIA89rp4SFyRTgoSFy0FLxmYAehUwQh6N7mVn4z1ERXji fallenbagel@MSI"
     ];
@@ -77,4 +81,3 @@
   # accidentally delete configuration.nix.
   # system.copySystemConfiguration = true;
 }
-

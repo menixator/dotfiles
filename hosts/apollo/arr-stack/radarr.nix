@@ -1,26 +1,32 @@
-{ config, pkgs, self, ... }:
-let
+{
+  config,
+  pkgs,
+  self,
+  ...
+}: let
   fqdn = "radarr.${config.hush.secondarySLD}";
   host = "127.0.0.1";
   # cant be changed through the module
   port = 7878;
   addr = "${host}:${toString port}";
 
-
-
   dataDir = "/mnt/data/config";
-in
-{
+in {
   # radarr is not public
-  security.acme.secondaryEntries = [{ inherit fqdn; publicized = false; }];
+  security.acme.secondaryEntries = [
+    {
+      inherit fqdn;
+      publicized = false;
+    }
+  ];
   services.radarr = {
     enable = true;
     group = "media";
     dataDir = "${dataDir}/radarr";
-    package = pkgs.callPackage (import "${self}/pkgs/radarr.nix") { };
+    package = pkgs.callPackage (import "${self}/pkgs/radarr.nix") {};
   };
   services.nginx.virtualHosts."${fqdn}" = {
-    listenAddresses = [ "10.42.42.1" ];
+    listenAddresses = ["10.42.42.1"];
 
     forceSSL = true;
     useACMEHost = fqdn;

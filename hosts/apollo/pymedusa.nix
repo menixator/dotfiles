@@ -1,17 +1,25 @@
-{ pkgs, self, config, ... }:
-let
+{
+  pkgs,
+  self,
+  config,
+  ...
+}: let
   sld = config.hush.secondarySLD;
   fqdn = "pymedusa.${sld}";
   host = "127.0.0.1";
   # cant be changed through the module
   port = 8081;
   addr = "${host}:${toString port}";
-in
-{
-  imports = [ "${self}/modules/pymedusa.nix" ];
+in {
+  imports = ["${self}/modules/pymedusa.nix"];
 
   # pymedusa is not public
-  security.acme.secondaryEntries = [{ inherit fqdn; publicized = false; }];
+  security.acme.secondaryEntries = [
+    {
+      inherit fqdn;
+      publicized = false;
+    }
+  ];
 
   services.pymedusa = {
     enable = true;
@@ -20,11 +28,11 @@ in
     # FIXME: perm issue
     user = "jellyfin";
     group = "media";
-    package = (pkgs.callPackage (import "${self}/pkgs/pymedusa.nix") { });
+    package = pkgs.callPackage (import "${self}/pkgs/pymedusa.nix") {};
   };
 
   services.nginx.virtualHosts."${fqdn}" = {
-    listenAddresses = [ "10.42.42.1" ];
+    listenAddresses = ["10.42.42.1"];
     forceSSL = true;
     useACMEHost = fqdn;
     locations."/" = {

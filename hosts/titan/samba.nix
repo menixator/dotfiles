@@ -1,4 +1,4 @@
-{ ... }: {
+{...}: {
   services.samba-wsdd.enable =
     true; # make shares visible for windows 10 clients
   networking.firewall.allowedTCPPorts = [
@@ -14,7 +14,7 @@
       workgroup = WORKGROUP
       server string = titan
       netbios name = titan
-      security = user 
+      security = user
       #use sendfile = yes
       #max protocol = smb2
       # note: localhost is the ipv6 localhost ::1

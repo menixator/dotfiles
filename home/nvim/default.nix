@@ -1,4 +1,10 @@
-{ config, lib, pkgs, tokyonight, ... }: {
+{
+  config,
+  lib,
+  pkgs,
+  tokyonight,
+  ...
+}: {
   imports = [
     ./nvim-web-devicons.nix
     ./treesitter.nix
@@ -19,7 +25,9 @@
       plugin = comment-nvim;
       type = "lua";
       config =
-        /*lua*/
+        /*
+        lua
+        */
         ''
           require("Comment").setup()
         '';
@@ -27,7 +35,10 @@
     {
       plugin = tokyonight-nvim;
       type = "lua";
-      config = /*lua*/
+      config =
+        /*
+        lua
+        */
         ''
           vim.cmd[[ colorscheme tokyonight ]]
         '';
@@ -52,7 +63,10 @@
       plugin = neorg;
       #requires = [ nvim-treesitter nvim-cmp ];
       type = "lua";
-      config = /*lua*/
+      config =
+        /*
+        lua
+        */
         ''
 
           require("neorg").setup({
@@ -76,7 +90,9 @@
   ];
 
   programs.neovim.extraLuaConfig =
-    /*lua*/
+    /*
+    lua
+    */
     ''
       -- use space as the leader
       vim.g.mapleader = " ";
@@ -84,10 +100,10 @@
       -----------------------------------------------------------------
       -- dont behave like vi
       vim.opt.compatible = false
-       
+
       -- backspace like a normal editor
       vim.opt.backspace = "indent,eol,start"
-       
+
       -- not sure why I have this set, but I think it was because
       -- neovim choked on binary files and dies
       -- TODO: find why I have this lol
@@ -311,7 +327,7 @@
     '';
 
   # TODO: pair this up with plugins
-  programs.neovim.extraPackages = with pkgs; [ ];
+  programs.neovim.extraPackages = with pkgs; [];
   programs.neovim.enable = true;
   programs.neovim.withNodeJs = false;
   programs.neovim.withRuby = false;

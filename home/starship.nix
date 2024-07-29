@@ -1,4 +1,4 @@
-{ ... }: {
+{...}: {
   programs.starship = {
     enable = true;
     enableFishIntegration = true;
@@ -54,7 +54,6 @@
       hostname.ssh_symbol = "󰣀 ";
 
       spack.symbol = "🅢 ";
-
     };
   };
 }

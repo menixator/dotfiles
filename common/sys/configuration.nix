@@ -1,8 +1,16 @@
 # Edit this configuration file to define what should be installed on
 # your system.  Help is available in the configuration.nix(5) man page
 # and in the NixOS manual (accessible by running ‘nixos-help’).
-
-{ inputs, lib, config, pkgs, nixpkgs, nft-firewall, self, ... }: {
+{
+  inputs,
+  lib,
+  config,
+  pkgs,
+  nixpkgs,
+  nft-firewall,
+  self,
+  ...
+}: {
   imports = [
     # Include the results of the hardware scan.
     #../modules/networking/firewall.nix
@@ -19,7 +27,7 @@
   sops = {
     #defaultSopsFile = ../../secrets.yaml;
     #age.keyFile = /home/menixator/.config/sops/age/key.txt;
-    age.sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
+    age.sshKeyPaths = ["/etc/ssh/ssh_host_ed25519_key"];
   };
 
   #boot.tmp.useTmpfs = true;
@@ -38,11 +46,12 @@
       pkgs.nixVersions.stable; # or versioned attributes like nixVersions.nix_2_8
     # This will add each flake input as a registry
     # To make nix3 commands consistent with your flake
-    registry = lib.mapAttrs (_: value: { flake = value; }) inputs;
+    registry = lib.mapAttrs (_: value: {flake = value;}) inputs;
 
     # This will additionally add your inputs to the system's legacy channels
     # Making legacy nix commands consistent as well, awesome!
-    nixPath = lib.mapAttrsToList (key: value: "${key}=${value.to.path}")
+    nixPath =
+      lib.mapAttrsToList (key: value: "${key}=${value.to.path}")
       config.nix.registry;
 
     settings = {
@@ -78,8 +87,8 @@
     isNormalUser = true;
     shell = with pkgs; fish;
     # TODO: move wireshark to separate file
-    extraGroups = [ "wheel" "wireshark" ]; # Enable ‘sudo’ for the user.
-    packages = with pkgs; [ ];
+    extraGroups = ["wheel" "wireshark"]; # Enable ‘sudo’ for the user.
+    packages = with pkgs; [];
     openssh.authorizedKeys.keys = [
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIB60KiQOL+YTfcM6OVEV5ycbJrmhhWhwrbtVeg5qLX6M menixator@artemis"
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGKd0pAQ8P0DczLMSFdnUi9DqK3NSwxKJcNxHLDl3KTH menixator@titan"
@@ -117,6 +126,4 @@
   # Before changing this value read the documentation for this option
   # (e.g. man configuration.nix or on https://nixos.org/nixos/options.html).
   system.stateVersion = "23.05"; # Did you read the comment?
-
 }
-

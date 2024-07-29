@@ -1,4 +1,9 @@
-{ pkgs, lib, self, ... }: {
+{
+  pkgs,
+  lib,
+  self,
+  ...
+}: {
   imports = [
     ./hardware.nix
     ./adguardhome.nix
@@ -34,13 +39,15 @@
 
   networking.hostName = "titan";
 
-  networking.interfaces.eth0.ipv4.addresses = [{
-    address = "192.168.100.2";
-    prefixLength = 24;
-  }];
+  networking.interfaces.eth0.ipv4.addresses = [
+    {
+      address = "192.168.100.2";
+      prefixLength = 24;
+    }
+  ];
 
   networking.defaultGateway = "192.168.100.1";
-  networking.nameservers = [ "192.168.100.2" ];
+  networking.nameservers = ["192.168.100.2"];
 
   networking.useDHCP = false;
   # TODO: is this necessary?
@@ -48,7 +55,7 @@
 
   # turn on ip forwarding
   boot = {
-    kernelModules = [ "nf_nat_ftp" "gpio-fan" ];
+    kernelModules = ["nf_nat_ftp" "gpio-fan"];
     kernel.sysctl = {
       "net.ipv4.conf.all.forwarding" = true;
       "net.ipv4.conf.default.forwarding" = true;
@@ -57,7 +64,7 @@
 
   # removing zfs
   boot.supportedFilesystems =
-    lib.mkOverride 99 [ "btrfs" "reiserfs" "vfat" "f2fs" "xfs" "ntfs" "cifs" ];
+    lib.mkOverride 99 ["btrfs" "reiserfs" "vfat" "f2fs" "xfs" "ntfs" "cifs"];
 
   services.tproxy = {
     enable = true;
@@ -95,14 +102,13 @@
 
       sourceRoot = "./source/vclog";
 
-      nativeBuildInputs = with pkgs; [ cmake ];
-      buildInputs = with pkgs; [ ];
+      nativeBuildInputs = with pkgs; [cmake];
+      buildInputs = with pkgs; [];
       installPhase = ''
         install -Dm755 vclog $out/bin/vclog
       '';
       enableParallelBuilding = true;
     })
-
   ];
 
   # enable password auth

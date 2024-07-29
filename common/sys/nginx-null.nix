@@ -1,14 +1,21 @@
-{ lib, pkgs, config, ... }: {
+{
+  lib,
+  pkgs,
+  config,
+  ...
+}: {
   # If nginx is active, create a self signed cert/key pair in /etc/ssl/null
   # This is used to prevent nginx from falling back to an actual vhost when you
   # try to access the serving address via direct ip
   # Weird as may sound, SOMETIMES this is not necessary.
-  system.activationScripts.make-nginx-null-certs =
-
-    let
-      openssl = "${pkgs.openssl}/bin/openssl";
-    in
-    lib.mkIf config.services.nginx.enable /*bash*/''
+  system.activationScripts.make-nginx-null-certs = let
+    openssl = "${pkgs.openssl}/bin/openssl";
+  in
+    lib.mkIf config.services.nginx.enable
+    /*
+    bash
+    */
+    ''
       #!/bin/bash
 
       # Set variables
@@ -44,7 +51,7 @@
       if [ -f "$CERT_DIR/$CERT_NAME.crt" ] && [ -f "$CERT_DIR/$CERT_NAME.key" ]; then
           # Certificate files exist, check if the certificate has expired
           TODAY_DATE=$(date +%s)
-          EXPIRATION_DATE=$(${ openssl } x509 -enddate -noout -in "$CERT_DIR/$CERT_NAME.crt" | cut -d= -f2-)
+          EXPIRATION_DATE=$(${openssl} x509 -enddate -noout -in "$CERT_DIR/$CERT_NAME.crt" | cut -d= -f2-)
 
           EXPIRATION_DATE_EPOCH=$(date -d "$EXPIRATION_DATE" +%s)
 

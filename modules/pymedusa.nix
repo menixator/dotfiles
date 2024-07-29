@@ -1,15 +1,18 @@
-{ config, pkgs, lib, ... }:
-
-with lib;
-
-let cfg = config.services.pymedusa;
-
+{
+  config,
+  pkgs,
+  lib,
+  ...
+}:
+with lib; let
+  cfg = config.services.pymedusa;
 in {
-  meta.maintainers = [ maintainers.fallenbagel ];
+  meta.maintainers = [maintainers.fallenbagel];
 
   options.services.pymedusa = {
-    enable = mkEnableOption (mdDoc
-      "Automatic Video Library Manager for TV Shows. It watches for new episodes of your favorite shows, and when they are posted it does its magic.");
+    enable =
+      mkEnableOption (mdDoc
+        "Automatic Video Library Manager for TV Shows. It watches for new episodes of your favorite shows, and when they are posted it does its magic.");
 
     pidfile = mkOption {
       type = types.str;
@@ -44,8 +47,7 @@ in {
       description = lib.mdDoc "Group under which Pymedusa runs.";
     };
 
-    package = mkPackageOption pkgs "pymedusa" { };
-
+    package = mkPackageOption pkgs "pymedusa" {};
   };
 
   config = mkIf cfg.enable {
@@ -55,13 +57,12 @@ in {
 
     systemd.services.pymedusa = {
       description = "Pymedusa Daemon Service";
-      wantedBy = [ "multi-user.target" ];
+      wantedBy = ["multi-user.target"];
       serviceConfig = {
         Type = "simple";
         User = cfg.user;
         Group = cfg.group;
-        ExecStart =
-          "${cfg.package}/bin/pymedusa -q --nolaunch --datadir ${config.services.pymedusa.dataDir}";
+        ExecStart = "${cfg.package}/bin/pymedusa -q --nolaunch --datadir ${config.services.pymedusa.dataDir}";
         Restart = "on-failure";
         ProtectSystem = "false";
         StateDirectory = "pymedusa";
@@ -71,7 +72,7 @@ in {
     };
 
     networking.firewall = mkIf cfg.openFirewall {
-      allowedTCPPorts = [ 8081 ];
+      allowedTCPPorts = [8081];
     };
 
     users.users = mkIf (cfg.user == "pymedusa") {

@@ -1,4 +1,8 @@
-{ config, pkgs, ... }: {
+{
+  config,
+  pkgs,
+  ...
+}: {
   # to test:
   # sudo fail2ban-client set "jellyfin-incorrect-password" banip "192.0.2.123"
   services.fail2ban = {
@@ -13,7 +17,6 @@
       "192.168.0.0/16"
       "8.8.8.8" # whitelist a specific IP
       config.hush.badalchemy.ip
-
     ];
     bantime = "24h"; # Ban IPs for one day on the first ban
     bantime-increment = {
@@ -32,11 +35,11 @@
         filter = "jellyfin";
         maxretry = 3;
         # 27 hours
-        bantime = (27 * 60 * 60);
-        findtime = (3 * 60);
+        bantime = 27 * 60 * 60;
+        findtime = 3 * 60;
         logpath = "/var/lib/jellyfin/log/log_*.log";
-        action = ''nftables[port=443]
-                    '';
+        action = ''          nftables[port=443]
+        '';
       };
     };
   };

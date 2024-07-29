@@ -1,34 +1,33 @@
-{ config, lib, pkgs, self, ... }: {
-  imports =
-    [
-      (import "${self}/overlays/jellyfin-media-player.nix")
-    ];
+{
+  config,
+  lib,
+  pkgs,
+  self,
+  ...
+}: {
+  imports = [
+    (import "${self}/overlays/jellyfin-media-player.nix")
+  ];
 
+  home.packages = with pkgs; let
+    caskaydia-cove-nerd-font =
+      nerdfonts.override {fonts = ["CascadiaCode"];};
+  in [
+    # clipboard access
+    xclip
 
-  home.packages = with pkgs;
-
-    let
-      caskaydia-cove-nerd-font =
-        nerdfonts.override { fonts = [ "CascadiaCode" ]; };
-
-    in
-    [
-
-      # clipboard access
-      xclip
-
-      # fonts
-      caskaydia-cove-nerd-font
-      noto-fonts-monochrome-emoji
-      #spotify-tui
-      #firefox
-      #telegram-desktop
-      #jellyfin-media-player
-      #slack
-      #mpv
-      #chromium
-      #obs-studio
-    ];
+    # fonts
+    caskaydia-cove-nerd-font
+    noto-fonts-monochrome-emoji
+    #spotify-tui
+    #firefox
+    #telegram-desktop
+    #jellyfin-media-player
+    #slack
+    #mpv
+    #chromium
+    #obs-studio
+  ];
 
   #services.spotifyd.enable = true;
   #services.spotifyd.settings = {
@@ -46,8 +45,7 @@
     settings = {
       disable_ligatures = "cursor";
       enable_audio_bell = "no";
-      include =
-        "${pkgs.vimPlugins.tokyonight-nvim}/extras/kitty/tokyonight_storm.conf";
+      include = "${pkgs.vimPlugins.tokyonight-nvim}/extras/kitty/tokyonight_storm.conf";
     };
   };
 }

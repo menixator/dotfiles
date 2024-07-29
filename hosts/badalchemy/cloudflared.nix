@@ -1,12 +1,17 @@
-{ pkgs, self, config, ... }: {
+{
+  pkgs,
+  self,
+  config,
+  ...
+}: {
   sops.secrets."cloudflared/badalchemy_token" = {
     format = "yaml";
     sopsFile = "${self}/secrets/cloudflared.yaml";
   };
   systemd.services.cloudflared = {
     description = "cloudflared";
-    after = [ "jellyfin.service" "network.target" ];
-    path = [ pkgs.cloudflared ];
+    after = ["jellyfin.service" "network.target"];
+    path = [pkgs.cloudflared];
     script = ''
 
       TOKEN=$(cat ${config.sops.secrets."cloudflared/badalchemy_token".path})
@@ -18,6 +23,6 @@
       Restart = "on-failure";
       RestartSec = 5;
     };
-    wantedBy = [ "multi-user.target" ];
+    wantedBy = ["multi-user.target"];
   };
 }

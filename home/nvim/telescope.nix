@@ -1,10 +1,19 @@
-{ config, lib, pkgs, tokyonight, ... }: {
+{
+  config,
+  lib,
+  pkgs,
+  tokyonight,
+  ...
+}: {
   programs.neovim.plugins = with pkgs.vimPlugins; [
     telescope-ui-select-nvim
     {
       plugin = telescope-nvim;
       type = "lua";
-      config = /*lua*/
+      config =
+        /*
+        lua
+        */
         ''
           require("telescope").load_extension("ui-select")
           local telescope = require("telescope")

@@ -1,13 +1,15 @@
-{ config, pkgs, ... }:
-
 {
-  imports = [ ];
+  config,
+  pkgs,
+  ...
+}: {
+  imports = [];
   # I wanted to install wireshark-cli/tshark only. Did not want the GUI at all.
   # Turns out the gui package was the one configuring  the wireshark group and
   # adding the wrapper for dumpcap. Soo, here it is.
 
-  users.groups.wireshark = { };
-  environment.systemPackages = with pkgs; [ wireshark-cli ];
+  users.groups.wireshark = {};
+  environment.systemPackages = with pkgs; [wireshark-cli];
 
   security.wrappers.dumpcap = with pkgs; {
     source = "${pkgs.wireshark-cli}/bin/dumpcap";

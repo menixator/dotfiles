@@ -1,5 +1,9 @@
-{ pkgs, self, config, ... }: {
-
+{
+  pkgs,
+  self,
+  config,
+  ...
+}: {
   sops.secrets."jellyfin/backup_script_api_key" = {
     format = "yaml";
     sopsFile = "${self}/secrets/jellyfin.yaml";
@@ -7,7 +11,7 @@
 
   systemd.services.jellyseerr-backup = {
     serviceConfig.Type = "simple";
-    path = with pkgs; [ bash gzip jq curl gnutar ];
+    path = with pkgs; [bash gzip jq curl gnutar];
     script = ''
       TIME=$(date +"%Y-%m-%dT%H:%M:%S%z")
       DEST="/mnt/rclone/hestia/backups/jellyseerr"
@@ -65,8 +69,8 @@
 
   systemd.timers.jellyseerr-backup = {
     enable = true;
-    wantedBy = [ "timers.target" ];
-    partOf = [ "jellyseerr-backup.service" ];
+    wantedBy = ["timers.target"];
+    partOf = ["jellyseerr-backup.service"];
     timerConfig = {
       OnCalendar = "*-*-* 04:30:00";
       Unit = "jellyseerr-backup.service";
@@ -75,11 +79,13 @@
 
   systemd.services.jellyfin-backup = {
     serviceConfig.Type = "simple";
-    path = with pkgs; [ bash gzip jq curl gnutar ];
-    script =
-      let apiKeyPath = config.sops.secrets."jellyfin/backup_script_api_key".path;
-      in
-        /*bash*/
+    path = with pkgs; [bash gzip jq curl gnutar];
+    script = let
+      apiKeyPath = config.sops.secrets."jellyfin/backup_script_api_key".path;
+    in
+      /*
+      bash
+      */
       ''
         TIME=$(date +"%Y-%m-%dT%H:%M:%S%z")
         FILENAME="jellyfin-backup-$TIME.tgz"
@@ -94,7 +100,7 @@
         # active SESSION_COUNT count and usernames
         SESSION_COUNT=$(curl -s "$JELLYFIN_ENDPOINT/Sessions?activeWithinSeconds=960&apikey=$API_KEY" | jq '.[] | select(.Client!="Overseerr") | .UserName' | grep -v "null" | wc -l)
         USERNAMES=$(curl -s "$JELLYFIN_ENDPOINT/Sessions?activeWithinSeconds=960&apikey=$API_KEY" | jq '.[] | select(.Client!="Overseerr") | .UserName' | grep -v "null")
-        echo 
+        echo
 
         # last active SESSION_COUNT time
         ACTIVE_SESSIONS=("$(curl -s "$JELLYFIN_ENDPOINT/Sessions?activeWithinSeconds=960&apikey=$API_KEY" | jq '.[] | .LastPlaybackCheckIn' | sed 's|.*T\(.*\)|\1|' | sed -r 's/(.*\.).*/\1/' | sed -e 's/\.//' | sed -r 's/(.*:).*/\1/' | sed -e 's/..$//')")
@@ -148,7 +154,7 @@
         tar czf "$DEST/$FILENAME" --exclude='*/trickplay' --exclude="*/data/introskipper" "$CONFIGDIR"
         if [ $? -ne 0 ]; then
             echot "Failed to compress jellyfin to tar"
-            start_service "jellyfin" 
+            start_service "jellyfin"
             exit
         else
             echot "Successfully compressed jellyfin to tar"
@@ -162,8 +168,8 @@
 
   systemd.timers.jellyfin-backup = {
     enable = true;
-    wantedBy = [ "timers.target" ];
-    partOf = [ "jellyfin-backup.service" ];
+    wantedBy = ["timers.target"];
+    partOf = ["jellyfin-backup.service"];
     timerConfig = {
       OnCalendar = "*-*-* 04:30:00";
       Unit = "jellyfin-backup.service";
@@ -180,12 +186,11 @@
 
   systemd.timers.jellyfin-backup-housekeeping = {
     enable = true;
-    wantedBy = [ "timers.target" ];
-    partOf = [ "jellyfin-backup-housekeeping.service" ];
+    wantedBy = ["timers.target"];
+    partOf = ["jellyfin-backup-housekeeping.service"];
     timerConfig = {
       OnCalendar = "*-*-* 06:00:00";
       Unit = "jellyfin-backup-housekeeping.service";
     };
   };
-
 }
