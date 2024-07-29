@@ -133,6 +133,11 @@
       path = [ pkgs.bash pkgs.rclone pkgs.curl ];
       script = ''
         echo "Will start Rclone Moving now."
+
+        PASSWORD=$(cat ${config.sops.secrets."hestia/password".path})
+        SALT=$(cat ${config.sops.secrets."hestia/salt".path})
+
+        env RCLONE_CRYPT_PASSWORD=$PASSWORD RCLONE_CRYPT_PASSWORD2=$SALT \
         rclone ${
           lib.concatStringsSep " " [
             "move"
@@ -146,7 +151,6 @@
             "--config ${config.environment.etc."rclone/rclone-hestia.conf".source}"
             "--log-level INFO"
             "--include-from ${rcloneFilters}"
-            "--delete-empty-src-dirs"
             "--fast-list"
             "--stats-one-line"
 
