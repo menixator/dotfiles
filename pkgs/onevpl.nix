@@ -1,24 +1,24 @@
-{ lib
-, stdenv
-, fetchFromGitHub
-, cmake
-, pkg-config
-, libdrm
-, libffi
-, libpciaccess
-, libva
-, libX11
-, libXau
-, libXdmcp
-, wayland
-, wayland-protocols
+{
+  lib,
+  stdenv,
+  fetchFromGitHub,
+  cmake,
+  pkg-config,
+  libdrm,
+  libffi,
+  libpciaccess,
+  libva,
+  libX11,
+  libXau,
+  libXdmcp,
+  wayland,
+  wayland-protocols,
 }:
-
 stdenv.mkDerivation rec {
   pname = "onevpl";
   version = "2023.3.1";
 
-  outputs = [ "out" "bin" "dev" ];
+  outputs = ["out" "bin" "dev"];
 
   src = fetchFromGitHub {
     owner = "oneapi-src";
@@ -39,7 +39,7 @@ stdenv.mkDerivation rec {
     "-DINSTALL_EXAMPLE_CODE=OFF"
   ];
 
-  nativeBuildInputs = [ cmake pkg-config ];
+  nativeBuildInputs = [cmake pkg-config];
 
   buildInputs = [
     libdrm
@@ -54,12 +54,12 @@ stdenv.mkDerivation rec {
   ];
 
   meta = {
-    outputsToInstall = [ "out" "bin" ];
+    outputsToInstall = ["out" "bin"];
     description = "oneAPI Video Processing Library, dispatcher, tools, and examples";
     homepage = "https://github.com/oneapi-src/oneVPL";
     changelog = "https://github.com/oneapi-src/oneVPL/releases/tag/v${version}";
-    license = [ lib.licenses.mit ];
+    license = [lib.licenses.mit];
     platforms = lib.platforms.linux;
-    maintainers = [ lib.maintainers.evanrichter ];
+    maintainers = [lib.maintainers.evanrichter];
   };
 }

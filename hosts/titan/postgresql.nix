@@ -1,7 +1,7 @@
-{ pkgs, ... }: {
+{pkgs, ...}: {
   monfig.services.postgresql = {
     enable = true;
-    ensureDatabases = [ "firefly" "vaultwarden" ];
+    ensureDatabases = ["firefly" "vaultwarden"];
     ensureUsers = [
       {
         name = "menixator";

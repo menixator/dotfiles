@@ -1,38 +1,38 @@
-{ config, lib, pkgs, ... }:
-
-with lib;
-
-let
-  yaml = pkgs.formats.yaml { };
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+with lib; let
+  yaml = pkgs.formats.yaml {};
   cfg = config.services.adguardhome;
 
   args = concatStringsSep " " ([
-    "--no-check-update"
-    "--pidfile /run/AdGuardHome/AdGuardHome.pid"
-    "--work-dir /var/lib/AdGuardHome/"
-    "--config /var/lib/AdGuardHome/AdGuardHome.yaml"
-  ] ++ cfg.extraArgs);
+      "--no-check-update"
+      "--pidfile /run/AdGuardHome/AdGuardHome.pid"
+      "--work-dir /var/lib/AdGuardHome/"
+      "--config /var/lib/AdGuardHome/AdGuardHome.yaml"
+    ]
+    ++ cfg.extraArgs);
 
   baseConfig = {
     bind_host = cfg.host;
     bind_port = cfg.port;
   };
 
-  configFile =
-    let
-    in (
-      (yaml.generate "AdguardHome.yaml"
-        (recursiveUpdate cfg.settings baseConfig))
-    ).overrideAttrs (old: {
+  configFile = let
+  in
+    (yaml.generate "AdguardHome.yaml"
+      (recursiveUpdate cfg.settings baseConfig))
+    .overrideAttrs (old: {
       buildCommand = ''
         ${old.buildCommand}
         ${pkgs.adguardhome}/bin/adguardhome -c $out --check-config
       '';
     });
-
-in
-{
-  disabledModules = [ "services/networking/adguardhome.nix" ];
+in {
+  disabledModules = ["services/networking/adguardhome.nix"];
   options.services.adguardhome = with types; {
     enable = mkEnableOption (lib.mdDoc "AdGuard Home network-wide ad blocker");
 
@@ -72,7 +72,7 @@ in
 
     settings = mkOption {
       type = yaml.type;
-      default = { };
+      default = {};
       description = lib.mdDoc ''
         AdGuard Home configuration. Refer to
         <https://github.com/AdguardTeam/AdGuardHome/wiki/Configuration#configuration-file>
@@ -87,7 +87,7 @@ in
     };
 
     extraArgs = mkOption {
-      default = [ ];
+      default = [];
       type = listOf str;
       description = lib.mdDoc ''
         Extra command line parameters to be passed to the adguardhome binary.
@@ -98,30 +98,32 @@ in
   config = mkIf cfg.enable {
     assertions = [
       {
-        assertion = cfg.settings != { }
-          -> (hasAttrByPath [ "dns" "bind_host" ] cfg.settings)
-          || (hasAttrByPath [ "dns" "bind_hosts" ] cfg.settings);
-        message =
-          "AdGuard setting dns.bind_host or dns.bind_hosts needs to be configured for a minimal working configuration";
+        assertion =
+          cfg.settings
+          != {}
+          -> (hasAttrByPath ["dns" "bind_host"] cfg.settings)
+          || (hasAttrByPath ["dns" "bind_hosts"] cfg.settings);
+        message = "AdGuard setting dns.bind_host or dns.bind_hosts needs to be configured for a minimal working configuration";
       }
       {
-        assertion = cfg.settings != { }
-          -> hasAttrByPath [ "dns" "bootstrap_dns" ] cfg.settings;
-        message =
-          "AdGuard setting dns.bootstrap_dns needs to be configured for a minimal working configuration";
+        assertion =
+          cfg.settings
+          != {}
+          -> hasAttrByPath ["dns" "bootstrap_dns"] cfg.settings;
+        message = "AdGuard setting dns.bootstrap_dns needs to be configured for a minimal working configuration";
       }
     ];
 
     systemd.services.adguardhome = {
       description = "AdGuard Home: Network-level blocker";
-      after = [ "network.target" ];
-      wantedBy = [ "multi-user.target" ];
+      after = ["network.target"];
+      wantedBy = ["multi-user.target"];
       unitConfig = {
         StartLimitIntervalSec = 5;
         StartLimitBurst = 10;
       };
 
-      preStart = optionalString (cfg.settings != { }) ''
+      preStart = optionalString (cfg.settings != {}) ''
         if    [ -e "$STATE_DIRECTORY/AdGuardHome.yaml" ] \
            && [ "${toString cfg.mutableSettings}" = "1" ]; then
           # Writing directly to AdGuardHome.yaml results in empty file
@@ -137,8 +139,8 @@ in
         DynamicUser = true;
         ExecStart = "${pkgs.adguardhome}/bin/adguardhome ${args}";
         # CAP_NET_RAW required for dhcp
-        AmbientCapabilities = [ "CAP_NET_BIND_SERVICE" "CAP_NET_RAW" ];
-        CapabilityBoundingSet = [ "CAP_NET_BIND_SERVICE" "CAP_NET_RAW" ];
+        AmbientCapabilities = ["CAP_NET_BIND_SERVICE" "CAP_NET_RAW"];
+        CapabilityBoundingSet = ["CAP_NET_BIND_SERVICE" "CAP_NET_RAW"];
         Restart = "always";
         RestartSec = 10;
         RuntimeDirectory = "AdGuardHome";
@@ -146,7 +148,6 @@ in
       };
     };
 
-    networking.firewall.allowedTCPPorts = mkIf cfg.openFirewall [ cfg.port ];
+    networking.firewall.allowedTCPPorts = mkIf cfg.openFirewall [cfg.port];
   };
 }
-

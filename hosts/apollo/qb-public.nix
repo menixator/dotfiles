@@ -1,5 +1,8 @@
-{ pkgs, config, ... }:
-  let 
+{
+  pkgs,
+  config,
+  ...
+}: let
   sld = config.hush.secondarySLD;
   fqdn = "qb-public.${sld}";
   host = "127.0.0.1";
@@ -8,11 +11,9 @@
   addr = "${host}:${toString port}";
 
   alias = "qbittorrent.${sld}";
-  in
-
-{
+in {
   # TODO: move this
-  users.groups.media = { };
+  users.groups.media = {};
   users.users.qbittorrent = {
     isSystemUser = true;
     home = "/mnt/data/config/qbittorrent/";
@@ -21,9 +22,9 @@
 
   systemd.services.qbittorrent-public = {
     description = "qBittorrent Public Service";
-    after = [ "network.target" ];
+    after = ["network.target"];
     enable = true;
-    path = [ pkgs.qbittorrent-nox ];
+    path = [pkgs.qbittorrent-nox];
     script = ''
       qbittorrent-nox --configuration=public --webui-port=${toString port}
     '';
@@ -34,46 +35,48 @@
       User = "qbittorrent";
       Group = "media";
     };
-    wantedBy = [ "multi-user.target" ];
+    wantedBy = ["multi-user.target"];
   };
 
   # qb-public is not open to the internet
-  security.acme.secondaryEntries = [{ inherit fqdn; publicized = false; }];
+  security.acme.secondaryEntries = [
+    {
+      inherit fqdn;
+      publicized = false;
+    }
+  ];
 
   # adding an alias
   security.acme.certs."${fqdn}".extraDomainNames = [alias];
 
-  services.nginx.virtualHosts."${fqdn}" =
-    {
-      serverAliases = [alias];
-      listenAddresses = [ "10.42.42.1" ];
-      forceSSL = true;
-      useACMEHost = fqdn;
+  services.nginx.virtualHosts."${fqdn}" = {
+    serverAliases = [alias];
+    listenAddresses = ["10.42.42.1"];
+    forceSSL = true;
+    useACMEHost = fqdn;
 
-      locations."/" = {
-        proxyPass = "http://${addr}";
+    locations."/" = {
+      proxyPass = "http://${addr}";
 
-        extraConfig = ''
-            # https://redd.it/6pxd18
-            proxy_set_header Host $host;
+      extraConfig = ''
+          # https://redd.it/6pxd18
+          proxy_set_header Host $host;
 
-            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-            proxy_set_header X-Forwarded-Proto $scheme;
-            proxy_hide_header   Referer;
-            proxy_hide_header   Origin;
-            proxy_set_header    Referer                 ''';
-            proxy_set_header    Origin                  ''';
+          proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+          proxy_set_header X-Forwarded-Proto $scheme;
+          proxy_hide_header   Referer;
+          proxy_hide_header   Origin;
+          proxy_set_header    Referer                 ''';
+          proxy_set_header    Origin                  ''';
 
-            # themepark settings
-            #proxy_set_header Accept-Encoding "";
-            #sub_filter
-            #'</body>'
-            #'<link rel="stylesheet" type="text/css" href="https://theme-park.dev/css/base/qbittorrent/nord.css">
-            #</body>';
-            #sub_filter_once on;
-          #'';
-
-      };
+          # themepark settings
+          #proxy_set_header Accept-Encoding "";
+          #sub_filter
+          #'</body>'
+          #'<link rel="stylesheet" type="text/css" href="https://theme-park.dev/css/base/qbittorrent/nord.css">
+          #</body>';
+          #sub_filter_once on;
+        #'';
     };
-
+  };
 }

@@ -1,4 +1,9 @@
-{ config, lib, pkgs, ... }: {
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}: {
   imports = [
     ../common/modules/xserver.nix
     #../common/modules/neovim
@@ -8,7 +13,7 @@
     ./xdg.nix
   ];
 
-  sops.age.sshKeyPaths = [ "${config.home.homeDirectory}/.ssh/id_ed25519" ];
+  sops.age.sshKeyPaths = ["${config.home.homeDirectory}/.ssh/id_ed25519"];
 
   #xsession = {
   #  enable = true;
@@ -46,16 +51,17 @@
       init.defaultBranch = "main";
       push.autoSetupRemote = true;
     };
-
   };
   programs.gh.enable = true;
 
-  # 
+  #
   programs.fish = {
     enable = true;
     plugins = with pkgs.fishPlugins; [
-
-      { name = "fzf-fish"; src = fzf-fish.src; }
+      {
+        name = "fzf-fish";
+        src = fzf-fish.src;
+      }
 
       # this is a completions framework but it needs tweaking
 
@@ -73,7 +79,9 @@
     # color testing repo: https://github.com/termstandard/colors
 
     shellInit =
-      /*fish*/
+      /*
+      fish
+      */
       ''
         # Hide the welcome message
         set fish_greeting
@@ -115,8 +123,7 @@
     (nodePackages.pnpm.override {
       src = pkgs.fetchurl {
         url = "https://registry.npmjs.org/pnpm/-/pnpm-7.33.0.tgz";
-        hash =
-          "sha512-Mx97pT+pbYWesDFARX3YbBADaXHQ8G5uZALx4WsbQVprGWFfTM+eSCygWUrhJ/KX6Qr51S7SwB6DTjFPx+8YHw==";
+        hash = "sha512-Mx97pT+pbYWesDFARX3YbBADaXHQ8G5uZALx4WsbQVprGWFfTM+eSCygWUrhJ/KX6Qr51S7SwB6DTjFPx+8YHw==";
       };
     })
 
@@ -141,7 +148,6 @@
     findutils
     dig
 
-
     # Download managers
     wget
     aria2
@@ -164,7 +170,9 @@
   home.file."startwm.sh" = {
     executable = true;
     text =
-      /*bash*/
+      /*
+      bash
+      */
       ''
         #!/usr/bin/env bash
         # setting up the user's dbus daemon
@@ -189,7 +197,9 @@
 
   home.sessionVariables.EDITOR = "nvim";
   home.sessionVariablesExtra =
-    /*bash*/
+    /*
+    bash
+    */
     ''
       export PATH="$PATH:/home/menixator/.cargo/bin"
 
@@ -223,9 +233,10 @@
     '';
 
   home.file.".xinitrc" = {
-
     text =
-      /*bash*/
+      /*
+      bash
+      */
       ''
 
         # setting up the user's dbus daemon
@@ -245,7 +256,7 @@
 
   programs.gpg = {
     enable = true;
-    settings = { use-agent = true; };
+    settings = {use-agent = true;};
   };
 
   services.gpg-agent = {
@@ -258,4 +269,3 @@
   # changes in each release.
   home.stateVersion = "22.05";
 }
-

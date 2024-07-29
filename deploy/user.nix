@@ -1,5 +1,4 @@
-{ ... }: {
-
+{...}: {
   users.users.deploy = {
     isNormalUser = true;
     group = "deployers";
@@ -9,18 +8,21 @@
     ];
   };
 
-  # trust user deploy to add binary caches 
-  nix.settings.trusted-users = [ "deploy" ];
+  # trust user deploy to add binary caches
+  nix.settings.trusted-users = ["deploy"];
 
   # create the deployers user
-  users.groups.deployers = { };
+  users.groups.deployers = {};
 
-  security.sudo.extraRules = [{
-    groups = [ "deployers" ];
-    commands = [{
-      command = "ALL";
-      options = [ "NOPASSWD" ];
-    }];
-  }];
-
+  security.sudo.extraRules = [
+    {
+      groups = ["deployers"];
+      commands = [
+        {
+          command = "ALL";
+          options = ["NOPASSWD"];
+        }
+      ];
+    }
+  ];
 }

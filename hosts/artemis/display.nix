@@ -1,9 +1,15 @@
-{ config, pkgs, nixpkgs, lib, ... }: {
+{
+  config,
+  pkgs,
+  nixpkgs,
+  lib,
+  ...
+}: {
   services.xserver = {
     enable = true;
     autorun = true;
-    modules = [ pkgs.xorg.xf86videofbdev ];
-    videoDrivers = [ "hyperv_fb" ];
+    modules = [pkgs.xorg.xf86videofbdev];
+    videoDrivers = ["hyperv_fb"];
 
     displayManager.sddm.enable = true;
 
@@ -12,7 +18,7 @@
     desktopManager.xterm.enable = false;
     windowManager.i3 = {
       enable = true;
-      extraPackages = with pkgs; [ dmenu i3status i3lock i3blocks feh ];
+      extraPackages = with pkgs; [dmenu i3status i3lock i3blocks feh];
     };
   };
 
@@ -31,7 +37,7 @@
         securityLayer = "negotiate";
         cryptLevel = "high";
         rsaKeysIniPath = "/run/xrdp/rsakeys.ini";
-        sslProtocols = [ "TLSv1.2" "TLSv1.3" ];
+        sslProtocols = ["TLSv1.2" "TLSv1.3"];
         autorun = "";
 
         allowChannels = true;
@@ -72,7 +78,6 @@
         port = -1;
         code = 20;
       };
-
     };
 
     sessionManager = {
@@ -113,8 +118,7 @@
 
       environment = {
         LANG = config.i18n.defaultLocale;
-        LOCALE_ARCHIVE =
-          "${config.i18n.glibcLocales}/lib/locale/locale-archive";
+        LOCALE_ARCHIVE = "${config.i18n.glibcLocales}/lib/locale/locale-archive";
       };
 
       channelServer = {
@@ -130,51 +134,48 @@
           consoleLevel = "info";
           enableProcessId = false;
         };
-
       };
 
-      xorg =
+      xorg = let
+        xorgxrdp = pkgs.stdenv.mkDerivation rec {
+          pname = "xorgxrdp";
+          version = "0.9.19";
 
-        let
-          xorgxrdp = pkgs.stdenv.mkDerivation rec {
-            pname = "xorgxrdp";
-            version = "0.9.19";
-
-            src = pkgs.fetchFromGitHub {
-              owner = "neutrinolabs";
-              repo = "xorgxrdp";
-              rev = "v${version}";
-              hash = "sha256-WI1KyJDQkmNHwweZMbNd2KUfawaieoGMDMQfeD12cZs=";
-            };
-
-            nativeBuildInputs = with pkgs; [
-              pkg-config
-              autoconf
-              automake
-              which
-              libtool
-              nasm
-            ];
-
-            buildInputs = with pkgs; [ xorg.xorgserver ];
-
-            postPatch = ''
-              # patch from Debian, allows to run xrdp daemon under unprivileged user
-              substituteInPlace module/rdpClientCon.c \
-                --replace 'g_sck_listen(dev->listen_sck);' 'g_sck_listen(dev->listen_sck); g_chmod_hex(dev->uds_data, 0x0660);'
-
-              substituteInPlace configure.ac \
-                --replace 'moduledir=`pkg-config xorg-server --variable=moduledir`' "moduledir=$out/lib/xorg/modules" \
-                --replace 'sysconfdir="/etc"' "sysconfdir=$out/etc"
-            '';
-
-            preConfigure = "./bootstrap";
-
-            configureFlags = with pkgs; [ "XRDP_CFLAGS=-I${xrdp.src}/common" ];
-
-            enableParallelBuilding = true;
+          src = pkgs.fetchFromGitHub {
+            owner = "neutrinolabs";
+            repo = "xorgxrdp";
+            rev = "v${version}";
+            hash = "sha256-WI1KyJDQkmNHwweZMbNd2KUfawaieoGMDMQfeD12cZs=";
           };
-        in
+
+          nativeBuildInputs = with pkgs; [
+            pkg-config
+            autoconf
+            automake
+            which
+            libtool
+            nasm
+          ];
+
+          buildInputs = with pkgs; [xorg.xorgserver];
+
+          postPatch = ''
+            # patch from Debian, allows to run xrdp daemon under unprivileged user
+            substituteInPlace module/rdpClientCon.c \
+              --replace 'g_sck_listen(dev->listen_sck);' 'g_sck_listen(dev->listen_sck); g_chmod_hex(dev->uds_data, 0x0660);'
+
+            substituteInPlace configure.ac \
+              --replace 'moduledir=`pkg-config xorg-server --variable=moduledir`' "moduledir=$out/lib/xorg/modules" \
+              --replace 'sysconfdir="/etc"' "sysconfdir=$out/etc"
+          '';
+
+          preConfigure = "./bootstrap";
+
+          configureFlags = with pkgs; ["XRDP_CFLAGS=-I${xrdp.src}/common"];
+
+          enableParallelBuilding = true;
+        };
+      in
         with pkgs; [
           "${xorg.xorgserver}/bin/Xorg"
           "-modulepath"

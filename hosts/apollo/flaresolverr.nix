@@ -1,11 +1,15 @@
 # Auto-generated using compose2nix v0.2.1-pre.
-{ pkgs, lib, ... }:
-
 {
-  /*networking.firewall.preRefuseRules = ''
+  pkgs,
+  lib,
+  ...
+}: {
+  /*
+    networking.firewall.preRefuseRules = ''
     # accept podman connections through firewall
     iifname "podman4" counter accept
-  '';*/
+  '';
+  */
 
   # Runtime
   virtualisation.podman = {
@@ -32,7 +36,8 @@
     ];
   };
 
-  /*systemd.services."podman-flaresolverr" = {
+  /*
+    systemd.services."podman-flaresolverr" = {
     serviceConfig = {
       Restart = lib.mkOverride 500 "always";
     };

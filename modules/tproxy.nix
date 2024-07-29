@@ -1,28 +1,28 @@
 # This module allows redirecting tcp/udp traffic to an arbitrary port
 # without relying on redirect which requires you to turn on ip forwarding
 # TODO: ipv6
-
-{ config, lib, pkgs, ... }:
-
-with lib;
-
-let
-  ipv4Address = types.str // {
-    description = "ipv4 address";
-    check = (str:
-      let
-        match = builtins.match
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+with lib; let
+  ipv4Address =
+    types.str
+    // {
+      description = "ipv4 address";
+      check = str: let
+        match =
+          builtins.match
           "([0-9]{1,3})\\.([0-9]{1,3})\\.([0-9]{1,3})\\.([0-9]{1,3})"
           str;
       in
-      if match == null then
-        false
-      else
-        builtins.all (x: x >= 0 && x <= 255) (map lib.toInt match));
-  };
-
-in
-{
+        if match == null
+        then false
+        else builtins.all (x: x >= 0 && x <= 255) (map lib.toInt match);
+    };
+in {
   options = {
     services.tproxy = {
       enable = mkOption {
@@ -90,8 +90,7 @@ in
       # TODO: ipv6
       # TODO: make this into a list to give the ability to chain transparent proxies
       tcp = mkOption {
-        description =
-          "The ipv4 address and the port of the host to tproxy the tcp traffic to";
+        description = "The ipv4 address and the port of the host to tproxy the tcp traffic to";
         type = with types;
           submodule {
             options = {
@@ -109,8 +108,7 @@ in
       };
 
       udp = mkOption {
-        description =
-          "The ipv4 address and the port of the host to tproxy the udp traffic to";
+        description = "The ipv4 address and the port of the host to tproxy the udp traffic to";
         type = with types;
           submodule {
             options = {
@@ -126,22 +124,23 @@ in
             };
           };
       };
-
     };
   };
 
-  config =
-    let cfg = config.services.tproxy;
-    in mkIf cfg.enable {
+  config = let
+    cfg = config.services.tproxy;
+  in
+    mkIf cfg.enable {
       #https://nixos.org/manual/nixos/stable/index.html#sec-assertions
       warnings =
-        if !cfg.excludePrivateTraffic then [
+        if !cfg.excludePrivateTraffic
+        then [
           ''
             You have disabled `excludePrivateTraffic`.
             Make sure you have added proper rules to exclude traffic to your gateway as this might prevent you from reaching it
           ''
-        ] else
-          [ ];
+        ]
+        else [];
       assertions = [
         {
           assertion = cfg.excludeMark != null;
@@ -177,138 +176,133 @@ in
         }
         # TODO: port assertions
       ];
-      systemd.services.tproxy =
-        let
-          preRules = cfg.preRules;
-          excludeMark = builtins.toString cfg.excludeMark;
-          dummyMark = builtins.toString cfg.dummyMark;
-          dummyTableId = builtins.toString cfg.dummyTableId;
+      systemd.services.tproxy = let
+        preRules = cfg.preRules;
+        excludeMark = builtins.toString cfg.excludeMark;
+        dummyMark = builtins.toString cfg.dummyMark;
+        dummyTableId = builtins.toString cfg.dummyTableId;
 
-          stopRules = pkgs.writeText "tproxy-stop-rules.nft" ''
-            # A little trick to make sure that we are overriding the tproxy table if the
-            # table exists, nft will do nothing. deleting it when it doesnt exist will
-            # make nft kill the script
-            table ip nixos-tproxy
-            delete table ip nixos-tproxy
-          '';
+        stopRules = pkgs.writeText "tproxy-stop-rules.nft" ''
+          # A little trick to make sure that we are overriding the tproxy table if the
+          # table exists, nft will do nothing. deleting it when it doesnt exist will
+          # make nft kill the script
+          table ip nixos-tproxy
+          delete table ip nixos-tproxy
+        '';
 
-          startRules = pkgs.writeText "tproxy-start-rules.nft" ''
-            include "${stopRules}"
-            ${lib.optionalString cfg.excludePrivateTraffic ''
-              define TPROXY_PRIVATE_IP_RANGES = {
-                10.0.0.0/8,
-                100.64.0.0/10,
-                127.0.0.0/8,
-                169.254.0.0/16,
-                172.16.0.0/12,
-                192.168.0.0/16,
-                224.0.0.0/4,
-                240.0.0.0/4,
-                255.255.255.255/32
-              }
-            ''}
-
-
-            table ip nixos-tproxy {
-                chain prerouting {
-                  type filter hook prerouting priority mangle; policy accept;
-
-                  ${
-                    lib.optionalString cfg.excludePrivateTraffic
-                    "ip daddr $TPROXY_PRIVATE_IP_RANGES counter return"
-                  }
-                  meta mark ${excludeMark}  counter return
-                  # preRules
-                  ${preRules}
-
-                  ${
-                    let
-
-                      hostPort = builtins.toString cfg.tcp.port;
-                    in "ip protocol tcp tproxy to ${cfg.tcp.host}:${hostPort} meta mark set ${dummyMark} counter"
-                  }
-                  ${
-                    let
-
-                      hostPort = builtins.toString cfg.udp.port;
-                    in "ip protocol udp tproxy to ${cfg.udp.host}:${hostPort} meta mark set ${dummyMark} counter"
-                  }
-                }
-
-                chain output {
-                  type route hook output priority mangle; policy accept;
-                  ${
-                    lib.optionalString cfg.excludePrivateTraffic
-                    "ip daddr $TPROXY_PRIVATE_IP_RANGES counter return"
-                  }
-
-                  # preRules
-                  ${preRules}
-
-                  # do not let any packets that tproxy processed get mangled
-                  meta mark ${excludeMark} counter return
-
-                   # tproxy only works in the prerouting hook? I think?
-                   # setting the fwmark to ${dummyMark} so that the packet will
-                   # hit prerouting hook when mark is set to ${dummyMark}, since
-                   # we have added an `ip rule` to route any packets marked with
-                   # `${dummyMark}` using the routing table ${dummyTableId}(which is empty). Since this packet is hitting a
-                  # routing table, netfilter will trigger the pre-routing hook for it.
-
-                  ip protocol tcp meta mark set ${dummyMark} counter
-                  ip protocol udp meta mark set ${dummyMark} counter
-                }
+        startRules = pkgs.writeText "tproxy-start-rules.nft" ''
+          include "${stopRules}"
+          ${lib.optionalString cfg.excludePrivateTraffic ''
+            define TPROXY_PRIVATE_IP_RANGES = {
+              10.0.0.0/8,
+              100.64.0.0/10,
+              127.0.0.0/8,
+              169.254.0.0/16,
+              172.16.0.0/12,
+              192.168.0.0/16,
+              224.0.0.0/4,
+              240.0.0.0/4,
+              255.255.255.255/32
             }
+          ''}
 
-          '';
-        in
-        {
-          description = "Transparent Proxying Setup";
-          # NOTE: this is aliased
-          after = [ "x.service" ];
-          wantedBy = [ "multi-user.target" ];
 
-          path = [ pkgs.nftables pkgs.iproute2 ];
+          table ip nixos-tproxy {
+              chain prerouting {
+                type filter hook prerouting priority mangle; policy accept;
 
-          # FIXME: this module may also try to load kernel modules, but
-          # containers don't have CAP_SYS_MODULE.  So the host system had
-          # better have all necessary modules already loaded.
-          unitConfig.ConditionCapability = "CAP_NET_ADMIN";
-          unitConfig.DefaultDependencies = false;
+                ${
+            lib.optionalString cfg.excludePrivateTraffic
+            "ip daddr $TPROXY_PRIVATE_IP_RANGES counter return"
+          }
+                meta mark ${excludeMark}  counter return
+                # preRules
+                ${preRules}
 
-          reloadIfChanged = true;
-          preStart = ''
-            ip route add local default dev lo table ${dummyTableId}
-            ip rule add fwmark ${dummyMark} table ${dummyTableId}
-          '';
+                ${
+            let
+              hostPort = builtins.toString cfg.tcp.port;
+            in "ip protocol tcp tproxy to ${cfg.tcp.host}:${hostPort} meta mark set ${dummyMark} counter"
+          }
+                ${
+            let
+              hostPort = builtins.toString cfg.udp.port;
+            in "ip protocol udp tproxy to ${cfg.udp.host}:${hostPort} meta mark set ${dummyMark} counter"
+          }
+              }
 
-          script = ''
-            nft -f "${startRules}"
-          '';
+              chain output {
+                type route hook output priority mangle; policy accept;
+                ${
+            lib.optionalString cfg.excludePrivateTraffic
+            "ip daddr $TPROXY_PRIVATE_IP_RANGES counter return"
+          }
 
-          reload = ''
-            ip route delete local default dev lo table ${dummyTableId}
-            ip rule del table ${dummyTableId}
+                # preRules
+                ${preRules}
 
-            nft -f "${startRules}"
+                # do not let any packets that tproxy processed get mangled
+                meta mark ${excludeMark} counter return
 
-            ip route add local default dev lo table ${dummyTableId}
-            ip rule add fwmark ${dummyMark} table ${dummyTableId}
+                 # tproxy only works in the prerouting hook? I think?
+                 # setting the fwmark to ${dummyMark} so that the packet will
+                 # hit prerouting hook when mark is set to ${dummyMark}, since
+                 # we have added an `ip rule` to route any packets marked with
+                 # `${dummyMark}` using the routing table ${dummyTableId}(which is empty). Since this packet is hitting a
+                # routing table, netfilter will trigger the pre-routing hook for it.
 
-          '';
+                ip protocol tcp meta mark set ${dummyMark} counter
+                ip protocol udp meta mark set ${dummyMark} counter
+              }
+          }
 
-          preStop = ''
-            nft -f "${stopRules}"
+        '';
+      in {
+        description = "Transparent Proxying Setup";
+        # NOTE: this is aliased
+        after = ["x.service"];
+        wantedBy = ["multi-user.target"];
 
-            ip route delete local default dev lo table ${dummyTableId}
-            ip rule del table ${dummyTableId}
-          '';
+        path = [pkgs.nftables pkgs.iproute2];
 
-          serviceConfig = {
-            Type = "oneshot";
-            RemainAfterExit = true;
-          };
+        # FIXME: this module may also try to load kernel modules, but
+        # containers don't have CAP_SYS_MODULE.  So the host system had
+        # better have all necessary modules already loaded.
+        unitConfig.ConditionCapability = "CAP_NET_ADMIN";
+        unitConfig.DefaultDependencies = false;
+
+        reloadIfChanged = true;
+        preStart = ''
+          ip route add local default dev lo table ${dummyTableId}
+          ip rule add fwmark ${dummyMark} table ${dummyTableId}
+        '';
+
+        script = ''
+          nft -f "${startRules}"
+        '';
+
+        reload = ''
+          ip route delete local default dev lo table ${dummyTableId}
+          ip rule del table ${dummyTableId}
+
+          nft -f "${startRules}"
+
+          ip route add local default dev lo table ${dummyTableId}
+          ip rule add fwmark ${dummyMark} table ${dummyTableId}
+
+        '';
+
+        preStop = ''
+          nft -f "${stopRules}"
+
+          ip route delete local default dev lo table ${dummyTableId}
+          ip rule del table ${dummyTableId}
+        '';
+
+        serviceConfig = {
+          Type = "oneshot";
+          RemainAfterExit = true;
         };
-
+      };
     };
 }

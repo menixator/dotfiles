@@ -1,4 +1,9 @@
-{ config, lib, pkgs, ... }: {
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}: {
   # enable xdg base directories
   # this just adds a bunch of XDG_* variables to the environment and creates the directories as well.
   xdg = {

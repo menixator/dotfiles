@@ -1,18 +1,19 @@
-{ config, ... }:
-let
+{config, ...}: let
   fqdn = "sonarr.${config.hush.secondarySLD}";
   host = "127.0.0.1";
   # cant be changed through the module
   port = 8989;
   addr = "${host}:${toString port}";
 
-
-
   dataDir = "/mnt/data/config";
-in
-{
+in {
   # sonarr is not public
-  security.acme.secondaryEntries = [{ inherit fqdn; publicized = false; }];
+  security.acme.secondaryEntries = [
+    {
+      inherit fqdn;
+      publicized = false;
+    }
+  ];
 
   services.sonarr = {
     enable = true;
@@ -21,10 +22,10 @@ in
   };
 
   services.nginx.virtualHosts."${fqdn}" = {
-    listenAddresses = [ "10.42.42.1" ];
+    listenAddresses = ["10.42.42.1"];
     forceSSL = true;
     useACMEHost = fqdn;
-    locations."/" = { proxyPass = "http://${addr}"; };
+    locations."/" = {proxyPass = "http://${addr}";};
 
     extraConfig = ''
        proxy_set_header Accept-Encoding "";

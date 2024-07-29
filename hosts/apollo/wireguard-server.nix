@@ -1,18 +1,19 @@
-{ self, config, ... }:
-
-let
+{
+  self,
+  config,
+  ...
+}: let
   listenPort = 51820;
   interfaceName = "wg-admin";
-in
-{
+in {
   # enable NAT
   # TODO: review NATting
   networking.nat.enable = true;
   networking.nat.externalInterface = "eth";
-  networking.nat.internalInterfaces = [ interfaceName ];
+  networking.nat.internalInterfaces = [interfaceName];
 
   # opens the udp port on public interfaces. PLURAL
-  networking.firewall.allowedUDPPorts = [ listenPort ];
+  networking.firewall.allowedUDPPorts = [listenPort];
 
   sops.secrets."wg_server/apollo_privkey" = {
     format = "yaml";
@@ -37,7 +38,7 @@ in
   networking.wireguard.interfaces = {
     "${interfaceName}" = {
       # Determines the IP address and subnet of the server's end of the tunnel interface.
-      ips = [ "10.42.42.1/24" ];
+      ips = ["10.42.42.1/24"];
 
       # The port that WireGuard listens to. Must be accessible by the client.
       inherit listenPort;
@@ -51,19 +52,19 @@ in
           name = "titan";
           publicKey = "Zb2CUcOtrRpRTxj1KFbH2ZZNGhh2Y93wDvPKsrfgCGE=";
           presharedKeyFile = config.sops.secrets."wg_server/titan_psk".path;
-          allowedIPs = [ "10.42.42.2/32" ];
+          allowedIPs = ["10.42.42.2/32"];
         }
         {
           name = "cronus";
           publicKey = "RwTMC6esfjnrrr5ObRfSihEuymYKSm2eglRa+/xTSkk=";
           presharedKeyFile = config.sops.secrets."wg_server/cronus_psk".path;
-          allowedIPs = [ "10.42.42.3/32" ];
+          allowedIPs = ["10.42.42.3/32"];
         }
         {
           name = "yasha";
           publicKey = "MixzdGHhNq0PJKlUgOVauHUj9l8uSZUn3q/ot1GSgAc=";
           presharedKeyFile = config.sops.secrets."wg_server/yasha_psk".path;
-          allowedIPs = [ "10.42.42.4/32" ];
+          allowedIPs = ["10.42.42.4/32"];
         }
       ];
     };
