@@ -162,7 +162,14 @@
     nixosConfigurations.artemis = nixpkgs.lib.nixosSystem {
       system = x86;
       specialArgs = attrs // {inputs = attrs;};
-      modules = commonSysModules ++ [./hosts/artemis/configuration.nix];
+      modules =
+        commonSysModules
+        ++ [
+          {
+            system.extraDependencies = [alejandra.defaultPackage.${x86}];
+          }
+        ]
+        ++ [./hosts/artemis/configuration.nix];
     };
 
     nixosConfigurations.badalchemy = nixpkgs.lib.nixosSystem {
