@@ -30,12 +30,6 @@
     fsType = "ext4";
   };
 
-  fileSystems."/mnt/hestia" = {
-    device = "/dev/disk/by-label/HESTIA";
-    fsType = "ext4";
-    options = ["defaults" "nofail"];
-  };
-
   swapDevices = [];
 
   # Enables DHCP on each ethernet and wireless interface. In case of scripted networking

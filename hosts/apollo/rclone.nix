@@ -8,11 +8,15 @@
   sops.secrets."hestia/password" = {
     format = "yaml";
     sopsFile = "${self}/secrets/hestia.yaml";
+    owner = config.users.users.jellyfin.name;
+    group = config.users.groups.media.name;
   };
 
   sops.secrets."hestia/salt" = {
     format = "yaml";
     sopsFile = "${self}/secrets/hestia.yaml";
+    owner = config.users.users.jellyfin.name;
+    group = config.users.groups.media.name;
   };
 
   # enable rclone
@@ -129,9 +133,14 @@
       localtest
     '';
   in {
-    serviceConfig.Type = "simple";
     description = "Moves non-media files from hestia";
     path = [pkgs.bash pkgs.rclone pkgs.curl];
+    serviceConfig = {
+      Type = "simple";
+      User = "jellyfin";
+      Group = "media";
+      UMask = "0002";
+    };
     script = ''
       echo "Will start Rclone Moving now."
 
@@ -144,7 +153,7 @@
           "move"
 
           # src
-          "hestia-crypt:"
+          "/mnt/rclone/hestia"
 
           # dst
           "/mnt/data/rclone/local"
