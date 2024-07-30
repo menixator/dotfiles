@@ -6,10 +6,6 @@
   ...
 }: {
   programs.neovim.extraPackages = with pkgs; [
-    rust-analyzer
-    ccls
-    cargo
-    clippy
     # disabled cause of CVE
     # rnix-lsp
     # rust needs a linker
