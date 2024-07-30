@@ -163,6 +163,8 @@ in {
   };
 
   users.users.jellyfin.extraGroups = ["media"];
+  users.users.jellyfin.uid = 999;
+
   services.jellyfin = {
     enable = true;
     package =

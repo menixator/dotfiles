@@ -15,6 +15,7 @@
     #./container-config.nix
     ./fail2ban.nix
     #./jellyfin.nix
+    ./hestia.nix
     ./jellyfin-baremetal.nix
     ./jellyfin-backup.nix
     #./jfa.nix

@@ -12,8 +12,6 @@
 
   alias = "qbittorrent.${sld}";
 in {
-  # TODO: move this
-  users.groups.media = {};
   users.users.qbittorrent = {
     isSystemUser = true;
     home = "/mnt/data/config/qbittorrent/";
