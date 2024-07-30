@@ -9,7 +9,7 @@
     #../common/modules/neovim
     ./nvim
     ./ssh.nix
-    ./starship.nix
+    #./starship.nix
     ./xdg.nix
   ];
 
