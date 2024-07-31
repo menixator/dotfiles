@@ -47,6 +47,8 @@
     userEmail = config.hush.primaryEmail;
     userName = "menixator";
 
+    difftastic.enable = true;
+
     extraConfig = {
       init.defaultBranch = "main";
       push.autoSetupRemote = true;
@@ -160,6 +162,11 @@
     # sqlite package doesnt have readline enable
     sqlite-interactive
     deploy-rs
+
+    # GIT_EXTERNAL_DIFF=difft git diff
+    # GIT_EXTERNAL_DIFF=difft git show HEAD --ext-diff
+    # GIT_EXTERNAL_DIFF=difft git log -p --ext-diff
+    difftastic
   ];
 
   home.file."startwm.sh" = {
