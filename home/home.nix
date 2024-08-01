@@ -108,6 +108,9 @@
             command ip -br -color=always $argv[1..-1]
         end
 
+        alias d="git diff"
+        alias s="git status"
+
         alias gc="git checkout"
         alias gd="git diff"
         alias gs="git status"
