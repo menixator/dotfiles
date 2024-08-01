@@ -9,11 +9,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1722277059,
-        "narHash": "sha256-frw1+DzNoSPM3Pxd6Nlbhbbyc47yo92bjyideIlNShM=",
+        "lastModified": 1722472079,
+        "narHash": "sha256-FtYOo+rc+qbrt8dmbgKopvVsI20DrtDLbDcFwavnOFM=",
         "owner": "menixator",
         "repo": "alejandra",
-        "rev": "c76e0fb6993b5d739fdb88bb99941af5fd631269",
+        "rev": "cf187c85a10520909659dfa9b3bdb69c92334af5",
         "type": "github"
       },
       "original": {
