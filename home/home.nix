@@ -122,12 +122,6 @@
   home.packages = with pkgs; [
     comma
     nodePackages.prettier
-    (nodePackages.pnpm.override {
-      src = pkgs.fetchurl {
-        url = "https://registry.npmjs.org/pnpm/-/pnpm-7.33.0.tgz";
-        hash = "sha512-Mx97pT+pbYWesDFARX3YbBADaXHQ8G5uZALx4WsbQVprGWFfTM+eSCygWUrhJ/KX6Qr51S7SwB6DTjFPx+8YHw==";
-      };
-    })
 
     nixpkgs-fmt
     gcc
@@ -153,6 +147,7 @@
     just
 
     zip
+    unzip
     # Interactively browse dependency graphs of Nix derivations.
     nix-tree
     sops
