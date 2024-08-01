@@ -206,7 +206,6 @@
     bash
     */
     ''
-      export PATH="$PATH:/home/menixator/.cargo/bin"
 
       ## TODO: move them to less config
       ## TODO: convert these to proper variables
