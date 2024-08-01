@@ -56,6 +56,11 @@
   };
   programs.gh.enable = true;
 
+  programs.direnv = {
+    enable = true;
+    config.global.hide_env_diff = true;
+  };
+
   #
   programs.fish = {
     enable = true;
