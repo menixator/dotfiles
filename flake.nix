@@ -1,7 +1,10 @@
 {
   description = "My NixOS config";
   inputs = {
-    jellyfin-nixpkgs-pin.url = "github:nixos/nixpkgs/9b10b8f00cb5494795e5f51b39210fed4d2b0748";
+    # use this for inconsequential stuff
+    # no guarantee on when it will change.
+    bleeding.url = "github:nixos/nixpkgs/nixpkgs-unstable";
+
 
     nixpkgs.url = "github:nixos/nixpkgs/nixos-24.05";
 
@@ -42,6 +45,11 @@
 
     rust-overlay.url = "github:oxalica/rust-overlay";
     rust-overlay.inputs.nixpkgs.follows = "nixpkgs";
+
+
+    # Package specific nixpkgs pins
+    jellyfin-nixpkgs-pin.url = "github:nixos/nixpkgs/9b10b8f00cb5494795e5f51b39210fed4d2b0748";
+
   };
 
   outputs = {
