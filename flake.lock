@@ -22,6 +22,22 @@
         "type": "github"
       }
     },
+    "bleeding": {
+      "locked": {
+        "lastModified": 1722415718,
+        "narHash": "sha256-5US0/pgxbMksF92k1+eOa8arJTJiPvsdZj9Dl+vJkM4=",
+        "owner": "nixos",
+        "repo": "nixpkgs",
+        "rev": "c3392ad349a5227f4a3464dce87bcc5046692fce",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nixos",
+        "ref": "nixpkgs-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
     "composer2nix-src": {
       "flake": false,
       "locked": {
@@ -280,6 +296,7 @@
     "root": {
       "inputs": {
         "alejandra": "alejandra",
+        "bleeding": "bleeding",
         "deploy-rs": "deploy-rs",
         "firefly": "firefly",
         "home-manager": "home-manager",
