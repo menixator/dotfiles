@@ -44,7 +44,7 @@
 
   programs.git = {
     enable = true;
-    userEmail = config.hush.primaryEmail;
+    userEmail = "3684951+menixator@users.noreply.github.com";
     userName = "menixator";
 
     difftastic.enable = true;
@@ -54,6 +54,7 @@
       push.autoSetupRemote = true;
     };
   };
+
   programs.gh.enable = true;
 
   programs.direnv = {
