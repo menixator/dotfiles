@@ -1,17 +1,9 @@
 {
-  description = "My nixpkg config";
+  description = "My NixOS config";
   inputs = {
-    #nixpkgs.url = "github:nixos/nixpkgs/nixos-22.05";
-    #nixpkgs.url = "github:nixos/nixpkgs/nixpkgs-unstable";
-    #nixpkgs.url = "github:nixos/nixpkgs/nixos-22.11";
-    #nixpkgs.url = "github:nixos/nixpkgs/nixos-23.05";
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixpkgs-unstable";
     nixpkgs.url = "github:nixos/nixpkgs/nixos-23.11";
 
-    #neovim-nightly-overlay = {
-    #  url = "github:nix-community/neovim-nightly-overlay";
-    #  inputs.nixpkgs.follows = "nixpkgs";
-    #};
     nixos-hardware = {url = "github:nixos/nixos-hardware/master";};
 
     home-manager = {
@@ -39,10 +31,6 @@
 
     private = {
       url = "git+ssh://git@github.com/menixator/private.git?ref=main";
-      #type = "github";
-      #host = "github.com";
-      #owner = "menixator";
-      #repo = "private";
     };
 
     firefly.url = "github:timhae/firefly";
