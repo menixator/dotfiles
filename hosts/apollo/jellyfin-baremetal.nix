@@ -20,7 +20,7 @@
       };
     };
   };
-  unstable = import inputs.nixpkgs-unstable {
+  unstable = import inputs.jellyfin-nixpkgs-pin {
     system = "x86_64-linux";
     config.allowUnfree = true;
     overlays = [jellyfin-ffmpeg-overlay];
@@ -167,16 +167,6 @@ in {
 
   services.jellyfin = {
     enable = true;
-    package =
-      unstable.jellyfin;
-    # bring jellyfin from nixpkgs-unstable
-    /*
-     let
-      pkgs = import inputs.nixpkgs-unstable {
-        system = "x86_64-linux";
-      };
-    in
-    pkgs.jellyfin;
-    */
+    package = unstable.jellyfin;
   };
 }

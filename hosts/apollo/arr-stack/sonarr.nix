@@ -1,4 +1,8 @@
-{config, ...}: let
+{
+  config,
+  lib,
+  ...
+}: let
   fqdn = "sonarr.${config.hush.secondarySLD}";
   host = "127.0.0.1";
   # cant be changed through the module

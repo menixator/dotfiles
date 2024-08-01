@@ -7,6 +7,16 @@
   # start nginx after wireguard
   systemd.services.nginx.after = ["wireguard-wg-admin.service"];
 
+  # Otherwise nginx cannot bind to nonlocal addresses
+  # Without it, nginx will give you error logs with '(99: Cannot assign requested address)'
+  # very weird since its a wireguard interface?
+
+  # unrelated but interesting read
+  # https://oswalt.dev/2022/02/non-local-address-binds-in-linux/
+  boot.kernel.sysctl = {
+    "net.ipv4.ip_nonlocal_bind" = true;
+  };
+
   services.nginx = {
     # Reload nginx when configuration file changes (instead of restart). The
     # configuration file is exposed at /etc/nginx/nginx.conf. See also

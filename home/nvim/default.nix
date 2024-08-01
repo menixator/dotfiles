@@ -43,7 +43,7 @@
           vim.cmd[[ colorscheme tokyonight ]]
         '';
     }
-    suda-vim
+    vim-suda
     vim-repeat
     vim-surround
     vim-fugitive

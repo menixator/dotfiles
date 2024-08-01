@@ -14,7 +14,6 @@
     text = ''
       flake revision: ${self.rev or self.dirtyRev}
       flast last commit date: ${iso8601Timestamp}
-      ${builtins.readFile "${self}/.meta"}
     '';
   };
 }
