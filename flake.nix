@@ -1,14 +1,14 @@
 {
   description = "My NixOS config";
   inputs = {
-    nixpkgs-unstable.url = "github:nixos/nixpkgs/nixpkgs-unstable";
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-23.11";
+    jellyfin-nixpkgs-pin.url = "github:nixos/nixpkgs/9b10b8f00cb5494795e5f51b39210fed4d2b0748";
+
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-24.05";
 
     nixos-hardware = {url = "github:nixos/nixos-hardware/master";};
 
     home-manager = {
-      #url = "github:nix-community/home-manager/release-23.05";
-      url = "github:nix-community/home-manager/release-23.11";
+      url = "github:nix-community/home-manager/release-24.05";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -101,8 +101,8 @@
       ./common/sys/configuration.nix
       ./modules/acme-ext.nix
       sops.nixosModules.sops
-      firefly.nixosModules.firefly-iii
-      {nixpkgs.overlays = [firefly.overlays.default];}
+      #firefly.nixosModules.firefly-iii
+      #{nixpkgs.overlays = [firefly.overlays.default];}
     ];
 
     extraArgs =

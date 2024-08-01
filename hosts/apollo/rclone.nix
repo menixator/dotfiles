@@ -61,7 +61,7 @@
 
           "--cache-dir=/var/cache/rclone/hestia"
           "--vfs-cache-mode=full"
-          "--vfs-cache-max-size=100G"
+          "--vfs-cache-max-size=20G"
           "--vfs-cache-max-age=72h"
 
           "hestia-crypt:"

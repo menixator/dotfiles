@@ -12,15 +12,12 @@
 
   services.nginx.ext.mapCloudflareIps = true;
 
-  systemd.services.cloudflared = let
-    pkgs = import inputs.nixpkgs-unstable {
-      system = "x86_64-linux";
-    };
-    cloudflared = pkgs.cloudflared;
-  in {
+  # FIXME: run after DNS is working ONLY
+  # otherwise this service will fail
+  systemd.services.cloudflared = {
     description = "cloudflared";
-    after = ["jellyfin.service" "network.target"];
-    path = [cloudflared];
+    after = ["network.target"];
+    path = [pkgs.cloudflared];
     # FIXME:
     # do this properly
     # https://github.com/cloudflare/cloudflared/issues/645
@@ -34,6 +31,5 @@
       Restart = "on-failure";
       RestartSec = 5;
     };
-    wantedBy = ["multi-user.target"];
   };
 }
