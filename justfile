@@ -7,6 +7,18 @@ build what:
 
 build-all: build-sys build-home
 
+generate-meta:
+      #!/usr/bin/env sh
+
+      echo deployed at: $(TZ=Indian/Maldives date +%Y-%m-%dT%H:%M:%S%:z) > .meta
+      echo branch name: $(git rev-parse --abbrev-ref HEAD) >> .meta
+      echo deployed by: $USER >> .meta
+      echo deployed from: $HOSTNAME >> .meta
+      echo ------------------------ >> .meta
+      echo "uncommited changes in the following file(s):" >> .meta
+      echo ------------------------- >> .meta
+      git status --porcelain=v1 >> .meta
+
 
 
 build-sys:
