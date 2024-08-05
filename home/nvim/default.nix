@@ -14,7 +14,6 @@
   lua' = nixvim.lib.${pkgs.system}.helpers;
 in {
   # TODO: alt based mappings
-  # TODO: nvim-surround
   # TODO: https://github.com/folke/todo-comments.nvim
   # TODO: https://github.com/folke/trouble.nvim/tree/main
   imports = [
@@ -300,7 +299,9 @@ in {
         enable = true;
       };
       # TODO: maybe replace with a tree-sitter supported plugin?
+      # nvim-surround
       surround.enable = true;
+      # TODO: maybe neogit?
       fugitive.enable = true;
 
       # Shows some indication of the lsp server's status when it is starting up
@@ -312,7 +313,6 @@ in {
       nvim-web-devicons
       vim-suda
       vim-repeat
-      vim-surround
     ];
   };
 }
