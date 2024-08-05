@@ -174,8 +174,6 @@ in {
       tabstop = 2;
       # copy indentation from current line to next
       autoindent = true;
-      # automatically add indentation
-      smartindent = true;
     };
 
     # TODO: descriptions on these
@@ -296,7 +294,9 @@ in {
       comment.enable = true;
       treesitter = {
         enable = true;
+        indent = true;
       };
+
       # TODO: maybe replace with a tree-sitter supported plugin?
       # nvim-surround
       surround.enable = true;
