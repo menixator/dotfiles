@@ -78,6 +78,19 @@
       experimental-features = "nix-command flakes repl-flake";
       # Deduplicate and optimize nix store
       auto-optimise-store = true;
+
+      #nix-community.cachix.org is for nix community gh repos
+      substituters = [
+        "https://nix-community.cachix.org"
+      ];
+
+      trusted-substituters = [
+        "https://nix-community.cachix.org"
+      ];
+
+      trusted-public-keys = [
+        "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
+      ];
     };
   };
 

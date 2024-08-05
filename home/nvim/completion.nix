@@ -3,6 +3,7 @@
   lib,
   pkgs,
   tokyonight,
+  bleeding,
   ...
 }: {
   programs.neovim.plugins = with pkgs.vimPlugins; [
@@ -10,7 +11,7 @@
     cmp-buffer
     cmp-path
     cmp-cmdline
-    nvim-cmp
+    bleeding.legacyPackages.${pkgs.system}.vimPlugins.nvim-cmp
     cmp-nvim-lua
     # For vsnip users.
     cmp-vsnip
