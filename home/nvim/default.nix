@@ -294,7 +294,6 @@ in {
 
     plugins = {
       comment.enable = true;
-      telescope.enable = true;
       treesitter = {
         enable = true;
       };
