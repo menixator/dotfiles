@@ -3,6 +3,8 @@
   lib,
   pkgs,
   tokyonight,
+  bleeding,
+  neovim-nightly-overlay,
   ...
 }: {
   imports = [
@@ -18,8 +20,10 @@
     ./lualine.nix
     ./noice.nix
     ./copilot.nix
+    ./neorg.nix
   ];
 
+  programs.neovim.package = neovim-nightly-overlay.packages.${pkgs.system}.default;
   programs.neovim.plugins = with pkgs.vimPlugins; [
     {
       plugin = comment-nvim;
@@ -59,34 +63,6 @@
     #    require('fidget').setup({})
     #  '';
     #}
-    {
-      plugin = neorg;
-      #requires = [ nvim-treesitter nvim-cmp ];
-      type = "lua";
-      config =
-        /*
-        lua
-        */
-        ''
-
-          require("neorg").setup({
-            load = {
-              ["core.concealer"] = {
-                config = {
-                },
-              },
-              ["core.completion"] = {
-                config = {
-                  engine = "nvim-cmp", -- We current support nvim-compe and nvim-cmp only
-                },
-              },
-              ["core.qol.toc"] = {},
-              ["core.export.markdown"] = {},
-              ["core.export"] = {},
-            },
-          })
-        '';
-    }
   ];
 
   programs.neovim.extraLuaConfig =
@@ -333,26 +309,26 @@
   programs.neovim.withRuby = false;
   programs.neovim.withPython3 = false;
 
-  programs.neovim.package = pkgs.neovim-unwrapped.overrideAttrs {
-    checkPhase = ''
-      errlog=$(mktemp)
-      stdlog=$(mktemp)
+  # programs.neovim.package = pkgs.neovim-unwrapped.overrideAttrs {
+  #   checkPhase = ''
+  #     errlog=$(mktemp)
+  #     stdlog=$(mktemp)
 
-      ./bin/nvim --headless +q! 1>> "$stdlog" 2> "$errlog"
-      if [[ -s "$errlog" ]]; then
-          # File exists and has a size greater than zero
-          err=$(cat $errlog)
-          rm -f "$errlog"
-          rm -f "$stdlog"
-          echo $err >&2
-          exit 1
-      else
-        echo "ok"
-      fi
-      rm -f "$errlog"
-      rm -f "$stdlog"
-    '';
-  };
+  #     ./bin/nvim --headless +q! 1>> "$stdlog" 2> "$errlog"
+  #     if [[ -s "$errlog" ]]; then
+  #         # File exists and has a size greater than zero
+  #         err=$(cat $errlog)
+  #         rm -f "$errlog"
+  #         rm -f "$stdlog"
+  #         echo $err >&2
+  #         exit 1
+  #     else
+  #       echo "ok"
+  #     fi
+  #     rm -f "$errlog"
+  #     rm -f "$stdlog"
+  #   '';
+  # };
 
   #systemd.user.startServices = true;
   #systemd.user.services.neovim-config-test = {

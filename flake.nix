@@ -23,7 +23,10 @@
     alejandra = {
       url = "github:menixator/alejandra";
       #url = "github:menixator/nixos-nftables";
-      inputs.nixpkgs.follows = "nixpkgs";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        flakeCompat.follows = "flake-compat";
+      };
     };
 
     sops = {
@@ -39,14 +42,57 @@
     firefly.url = "github:timhae/firefly";
     firefly.inputs.nixpkgs.follows = "nixpkgs";
 
-    deploy-rs.url = "github:serokell/deploy-rs";
-    deploy-rs.inputs.nixpkgs.follows = "nixpkgs";
+    deploy-rs = {
+      url = "github:serokell/deploy-rs";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        utils.follows = "flake-utils";
+        flake-compat.follows = "flake-compat";
+      };
+    };
 
-    rust-overlay.url = "github:oxalica/rust-overlay";
-    rust-overlay.inputs.nixpkgs.follows = "nixpkgs";
+    rust-overlay = {
+      url = "github:oxalica/rust-overlay";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        flake-utils.follows = "flake-utils";
+      };
+    };
 
     # Package specific nixpkgs pins
     jellyfin-nixpkgs-pin.url = "github:nixos/nixpkgs/9b10b8f00cb5494795e5f51b39210fed4d2b0748";
+
+    nixvim = {
+      url = "github:nix-community/nixvim/nixos-24.05";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        flake-compat.follows = "flake-compat";
+        home-manager.follows = "home-manager";
+        git-hooks.follows = "git-hooks";
+      };
+    };
+
+    git-hooks = {
+      url = "github:cachix/git-hooks.nix";
+      inputs = {
+        flake-compat.follows = "flake-compat";
+        nixpkgs.follows = "nixpkgs";
+        nixpkgs-stable.follows = "nixpkgs";
+      };
+    };
+
+    flake-utils = {
+      url = "github:numtide/flake-utils";
+      inputs = {
+        systems.follows = "systems";
+      };
+    };
+
+    # not a flake. its for compatiblity when you dont have flakes
+    flake-compat.url = "github:edolstra/flake-compat";
+    flake-compat.flake = false;
+
+    systems.url = "github:nix-systems/default";
   };
 
   outputs = {
