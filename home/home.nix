@@ -7,7 +7,7 @@
   imports = [
     ../common/modules/xserver.nix
     #../common/modules/neovim
-    ./nixvim
+    ./nvim
     ./ssh.nix
     ./starship.nix
     ./xdg.nix
