@@ -39,9 +39,6 @@
       url = "git+ssh://git@github.com/menixator/private.git?ref=main";
     };
 
-    firefly.url = "github:timhae/firefly";
-    firefly.inputs.nixpkgs.follows = "nixpkgs";
-
     deploy-rs = {
       url = "github:serokell/deploy-rs";
       inputs = {
@@ -104,7 +101,6 @@
     nixos-hardware,
     private,
     deploy-rs,
-    firefly,
     rust-overlay,
     alejandra,
     ...
@@ -153,8 +149,6 @@
       ./common/sys/configuration.nix
       ./modules/acme-ext.nix
       sops.nixosModules.sops
-      #firefly.nixosModules.firefly-iii
-      #{nixpkgs.overlays = [firefly.overlays.default];}
     ];
 
     extraArgs =

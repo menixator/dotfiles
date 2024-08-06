@@ -32,29 +32,25 @@ in {
     sopsFile = "${self}/secrets/firefly.yaml";
   };
 
+  services.nginx.virtualHosts."${fqdn}" = {
+    forceSSL = true;
+    useACMEHost = fqdn;
+  };
+
   services.firefly-iii = {
     enable = true;
-    appURL = fqdn;
-    appKeyFile = config.sops.secrets."firefly/app_key".path;
-    hostname = fqdn;
-    config = {
-      # use UTC time for the server
-      TZ = "UTC";
+    dataDir = "/var/lib/firefly-iii";
+    enableNginx = true;
+    virtualHost = fqdn;
+    settings = {
+      APP_ENV = "local";
+      APP_KEY_FILE = config.sops.secrets."firefly/app_key".path;
+      DB_CONNECTION = "pgsql";
+      DB_HOST = "localhost";
+      DB_PORT = 5432;
+      DB_DATABASE = "firefly";
+      DB_USERNAME = "firefly";
+      DB_PASSWORD_FILE = config.sops.secrets."firefly/database_key".path;
     };
-    nginx = {
-      forceSSL = true;
-      useACMEHost = fqdn;
-    };
-    #database.type = "sqlite";
-    #database.createLocally = false;
-    ## needs to be touched
-    #database.name = "/var/lib/firefly-iii/firefly.db";
-
-    database.type = "pgsql";
-    database.name = "firefly";
-    database.user = "firefly";
-    database.port = 5432;
-    database.passwordFile = config.sops.secrets."firefly/database_key".path;
-    group = "nginx";
   };
 }
