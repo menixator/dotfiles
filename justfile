@@ -36,7 +36,7 @@ clean what:
 clean-all: clean-sys clean-home
 
 clean-sys:
-      nix-env --delete-generations +1
+      sudo nix-env --delete-generations +1 --profile /nix/var/nix/profiles/system
       sudo nix store gc -vvv
 
 
