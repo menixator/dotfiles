@@ -21,7 +21,7 @@
   #};
 
   #programs.xserver.enable = true;
-  
+
   #programs.beets.package = pkgs.beets.override { enableCheck = true; };
   #programs.neovim.package = pkgs.
   home.username = "menixator";
