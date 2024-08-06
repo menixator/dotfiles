@@ -7,7 +7,7 @@
   imports = [
     ../common/modules/xserver.nix
     #../common/modules/neovim
-    ./nvim
+    ./nvim/nvim.nix
     ./ssh.nix
     ./starship.nix
     ./xdg.nix
@@ -21,7 +21,7 @@
   #};
 
   #programs.xserver.enable = true;
-
+  
   #programs.beets.package = pkgs.beets.override { enableCheck = true; };
   #programs.neovim.package = pkgs.
   home.username = "menixator";
