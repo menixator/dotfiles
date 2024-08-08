@@ -22,6 +22,12 @@
   virtualisation.oci-containers.backend = "podman";
 
   # Containers
+
+  # FIXME: get the containers to spawn under the systemd service cgroup
+  # https://docs.podman.io/en/v4.4/markdown/options/cgroupns.html
+  # https://docs.podman.io/en/v4.4/markdown/options/cgroups.html
+  # https://docs.podman.io/en/v4.4/markdown/options/cgroup-parent.html
+  # currently nixos starts the container with --cgroups=no-conom option which disables a new sgroup only for conmon process.
   virtualisation.oci-containers.containers."flaresolverr" = {
     image = "ghcr.io/flaresolverr/flaresolverr:latest";
     environment = {
@@ -31,6 +37,7 @@
       "8191:8191/tcp"
     ];
     log-driver = "journald";
+
     extraOptions = [
       "--network=host"
     ];
