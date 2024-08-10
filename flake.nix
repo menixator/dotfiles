@@ -95,6 +95,8 @@
 
     };
 
+    nix-index-database.url = "github:nix-community/nix-index-database";
+    nix-index-database.inputs.nixpkgs.follows = "nixpkgs";
   };
 
   outputs =
@@ -109,6 +111,7 @@
       deploy-rs,
       git-hooks,
       treefmt-nix,
+      nix-index-database,
       ...
     }@attrs:
     let
@@ -134,6 +137,7 @@
       commonHomeModules = [
         private.nixosModules.hush
         sops.homeManagerModules.sops
+        nix-index-database.hmModules.nix-index
       ];
 
       extraArgs = attrs // {
