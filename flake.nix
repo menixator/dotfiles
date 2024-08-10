@@ -85,6 +85,8 @@
       };
     };
 
+    treefmt-nix.url = "github:numtide/treefmt-nix";
+
   };
 
   outputs =
@@ -98,6 +100,7 @@
       private,
       deploy-rs,
       git-hooks,
+      treefmt-nix,
       ...
     }@attrs:
     let
@@ -210,12 +213,34 @@
             inherit meta;
           };
         };
+      treefmtEval = builtins.listToAttrs (
+        map (
+          system:
+
+          let
+            pkgs = nixpkgs.legacyPackages."${system}";
+            treefmtEval = treefmt-nix.lib.evalModule pkgs {
+              # Used to find the project root
+              projectRootFile = "flake.nix";
+              # This uses the version from Nixpkgs instead of the local one,
+              # which would require building the package to get a development shell
+              programs.nixfmt.enable = true;
+              programs.nixfmt.package = pkgs.nixfmt-rfc-style;
+            };
+          in
+          {
+            name = system;
+            value = treefmtEval;
+          }
+        ) relevantSystems
+      );
+
     in
     rec {
       formatter = builtins.listToAttrs (
         map (system: {
           name = system;
-          value = nixpkgs.legacyPackages."${system}".nixfmt-rfc-style;
+          value = treefmtEval.${system}.config.build.wrapper;
         }) relevantSystems
       );
 
@@ -423,8 +448,8 @@
             src = ./.;
             hooks = {
               convco.enable = true;
-              nixfmt.enable = true;
-              nixfmt.package = nixpkgs.legacyPackages."${system}".nixfmt-rfc-style;
+              treefmt.enable = true;
+              treefmt.package = treefmtEval.${system}.config.build.wrapper;
             };
           };
 
