@@ -1,4 +1,5 @@
-{...}: {
+{ ... }:
+{
   # https://github.com/raspberrypi/linux/blob/rpi-6.1.y/arch/arm/boot/dts/overlays/gpio-fan-overlay.dts
   hardware.deviceTree = {
     overlays = [

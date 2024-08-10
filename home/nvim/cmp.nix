@@ -1,10 +1,8 @@
-{
-  nixvim,
-  pkgs,
-  ...
-}: let
+{ nixvim, pkgs, ... }:
+let
   lua' = nixvim.lib.${pkgs.system}.helpers;
-in {
+in
+{
   programs.nixvim.plugins.lspkind = {
     enable = true;
     cmp = {
@@ -31,41 +29,29 @@ in {
     settings = {
       mapping =
         lua'.mkRaw
-        /*
-        lua
-        */
-        ''
-          cmp.mapping.preset.insert({
-              ['<C-b>'] = cmp.mapping.scroll_docs(-4),
-              ['<C-f>'] = cmp.mapping.scroll_docs(4),
-              ['<C-Space>'] = cmp.mapping.complete(),
-              ['<C-e>'] = cmp.mapping.abort(),
-              ['<CR>'] = cmp.mapping.confirm({ select = true }),
-              })
-        '';
+          # lua
+          ''
+            cmp.mapping.preset.insert({
+                ['<C-b>'] = cmp.mapping.scroll_docs(-4),
+                ['<C-f>'] = cmp.mapping.scroll_docs(4),
+                ['<C-Space>'] = cmp.mapping.complete(),
+                ['<C-e>'] = cmp.mapping.abort(),
+                ['<CR>'] = cmp.mapping.confirm({ select = true }),
+                })
+          '';
 
       snippet.expand =
-        /*
-        lua
-        */
+        # lua
         ''
           (function (args)
             require('luasnip').lsp_expand(args.body)
           end)
         '';
       sources = [
-        {
-          name = "nvim_lsp";
-        }
-        {
-          name = "luasnip";
-        }
-        {
-          name = "path";
-        }
-        {
-          name = "buffer";
-        }
+        { name = "nvim_lsp"; }
+        { name = "luasnip"; }
+        { name = "path"; }
+        { name = "buffer"; }
       ];
     };
   };

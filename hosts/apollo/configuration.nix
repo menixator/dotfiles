@@ -7,7 +7,8 @@
   lib,
   self,
   ...
-}: {
+}:
+{
   imports = [
     "${self}/common/fallenbagel.nix"
     # Include the results of the hardware scan.
@@ -40,7 +41,7 @@
     ./flaresolverr.nix
   ];
 
-  networking.nameservers = ["1.1.1.1"];
+  networking.nameservers = [ "1.1.1.1" ];
   # Use the systemd-boot EFI boot loader.
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;

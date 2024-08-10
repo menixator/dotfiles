@@ -1,4 +1,5 @@
-{config, ...}: let
+{ config, ... }:
+let
   hush = config.hush.apollo;
 
   ip = hush.ip;
@@ -11,7 +12,8 @@
 
   mac = "08:bf:b8:15:71:76";
   iface = "eth";
-in {
+in
+{
   # rename the external iface based on the MAC of the iface
 
   services.udev.extraRules = ''SUBSYSTEM=="net", ATTR{address}=="${mac}", NAME="${iface}"'';

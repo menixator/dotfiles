@@ -4,9 +4,11 @@
   pkgs,
   ...
 }:
-with lib; let
+with lib;
+let
   cfg = config.programs.xserver;
-in {
+in
+{
   options = {
     programs.xserver = {
       enable = mkEnableOption "xserver";

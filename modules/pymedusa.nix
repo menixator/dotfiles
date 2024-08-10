@@ -4,15 +4,17 @@
   lib,
   ...
 }:
-with lib; let
+with lib;
+let
   cfg = config.services.pymedusa;
-in {
-  meta.maintainers = [maintainers.fallenbagel];
+in
+{
+  meta.maintainers = [ maintainers.fallenbagel ];
 
   options.services.pymedusa = {
-    enable =
-      mkEnableOption (mdDoc
-        "Automatic Video Library Manager for TV Shows. It watches for new episodes of your favorite shows, and when they are posted it does its magic.");
+    enable = mkEnableOption (
+      mdDoc "Automatic Video Library Manager for TV Shows. It watches for new episodes of your favorite shows, and when they are posted it does its magic."
+    );
 
     pidfile = mkOption {
       type = types.str;
@@ -23,8 +25,7 @@ in {
     dataDir = mkOption {
       type = types.str;
       default = "/var/lib/pymedusa";
-      description =
-        mdDoc "Data directory where sickbeard.db, cache and logs are stored";
+      description = mdDoc "Data directory where sickbeard.db, cache and logs are stored";
     };
 
     openFirewall = mkOption {
@@ -47,17 +48,15 @@ in {
       description = lib.mdDoc "Group under which Pymedusa runs.";
     };
 
-    package = mkPackageOption pkgs "pymedusa" {};
+    package = mkPackageOption pkgs "pymedusa" { };
   };
 
   config = mkIf cfg.enable {
-    systemd.tmpfiles.rules = [
-      "d '${cfg.dataDir}' 0700 ${cfg.user} ${cfg.group} - -"
-    ];
+    systemd.tmpfiles.rules = [ "d '${cfg.dataDir}' 0700 ${cfg.user} ${cfg.group} - -" ];
 
     systemd.services.pymedusa = {
       description = "Pymedusa Daemon Service";
-      wantedBy = ["multi-user.target"];
+      wantedBy = [ "multi-user.target" ];
       serviceConfig = {
         Type = "simple";
         User = cfg.user;
@@ -71,9 +70,7 @@ in {
       };
     };
 
-    networking.firewall = mkIf cfg.openFirewall {
-      allowedTCPPorts = [8081];
-    };
+    networking.firewall = mkIf cfg.openFirewall { allowedTCPPorts = [ 8081 ]; };
 
     users.users = mkIf (cfg.user == "pymedusa") {
       pymedusa = {
@@ -84,8 +81,6 @@ in {
       };
     };
 
-    users.groups = mkIf (cfg.group == "pymedusa") {
-      pymedusa.gid = 1003;
-    };
+    users.groups = mkIf (cfg.group == "pymedusa") { pymedusa.gid = 1003; };
   };
 }

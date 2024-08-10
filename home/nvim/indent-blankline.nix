@@ -1,4 +1,5 @@
-{...}: {
+{ ... }:
+{
   # TODO: check out mini.nvim's indent-blankline.
   # I very much like the minimalism
   programs.nixvim.plugins.indent-blankline = {

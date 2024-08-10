@@ -1,15 +1,13 @@
-{
-  pkgs,
-  config,
-  ...
-}: let
+{ pkgs, config, ... }:
+let
   sld = config.hush.secondarySLD;
   fqdn = "qb-private.${sld}";
   host = "127.0.0.1";
   # cant be changed through the module
   port = 10001;
   addr = "${host}:${toString port}";
-in {
+in
+{
   # qb-private is not open to the internet
   security.acme.secondaryEntries = [
     {
@@ -20,9 +18,9 @@ in {
 
   systemd.services.qbittorrent-private = {
     description = "qBittorrent Private Service";
-    after = ["network.target"];
+    after = [ "network.target" ];
     enable = true;
-    path = [pkgs.qbittorrent-nox];
+    path = [ pkgs.qbittorrent-nox ];
     script = ''
       qbittorrent-nox --configuration=private --webui-port=${toString port}
     '';
@@ -33,10 +31,10 @@ in {
       User = "qbittorrent";
       Group = "media";
     };
-    wantedBy = ["multi-user.target"];
+    wantedBy = [ "multi-user.target" ];
   };
   services.nginx.virtualHosts."${fqdn}" = {
-    listenAddresses = ["10.42.42.1"];
+    listenAddresses = [ "10.42.42.1" ];
 
     forceSSL = true;
     useACMEHost = fqdn;

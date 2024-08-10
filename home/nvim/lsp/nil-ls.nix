@@ -1,4 +1,5 @@
-{...}: {
+{ ... }:
+{
   # TODO: prevent nil-ls from starting for binary scripts using nix-shell that aren't nix
   # It has single_file_support = true by default
 
@@ -7,9 +8,7 @@
     package = null;
     enable = true;
     rootDir =
-      /*
-      lua
-      */
+      # lua
       ''
         function()
           local nil_ls = require("lspconfig/server_configurations/nil_ls")

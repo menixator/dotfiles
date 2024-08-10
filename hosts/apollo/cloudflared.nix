@@ -4,7 +4,8 @@
   self,
   config,
   ...
-}: {
+}:
+{
   sops.secrets."cloudflared/apollo_token" = {
     format = "yaml";
     sopsFile = "${self}/secrets/cloudflared.yaml";
@@ -16,8 +17,8 @@
   # otherwise this service will fail
   systemd.services.cloudflared = {
     description = "cloudflared";
-    after = ["network.target"];
-    path = [pkgs.cloudflared];
+    after = [ "network.target" ];
+    path = [ pkgs.cloudflared ];
     # FIXME:
     # do this properly
     # https://github.com/cloudflare/cloudflared/issues/645

@@ -1,8 +1,5 @@
+{ config, pkgs, ... }:
 {
-  config,
-  pkgs,
-  ...
-}: {
   # to test:
   # sudo fail2ban-client set "jellyfin-incorrect-password" banip "192.0.2.123"
   services.fail2ban = {
@@ -38,7 +35,8 @@
         bantime = 27 * 60 * 60;
         findtime = 3 * 60;
         logpath = "/var/lib/jellyfin/log/log_*.log";
-        action = ''          nftables[port=443]
+        action = ''
+          nftables[port=443]
         '';
       };
     };
@@ -46,15 +44,19 @@
 
   environment.etc = {
     # Defines a filter that detects URL probing by reading the Nginx access log
-    "fail2ban/filter.d/nginx-url-probe.conf".text = pkgs.lib.mkDefault (pkgs.lib.mkAfter ''
-      [Definition]
-      failregex = ^<HOST>.*(GET /(wp-|admin|boaform|phpmyadmin|\.env|\.git)|\.(dll|so|cfm|asp)|(\?|&)(=PHPB8B5F2A0-3C92-11d3-A3A9-4C7B08C10000|=PHPE9568F36-D428-11d2-A769-00AA001ACF42|=PHPE9568F35-D428-11d2-A769-00AA001ACF42|=PHPE9568F34-D428-11d2-A769-00AA001ACF42)|\\x[0-9a-zA-Z]{2})
-    '');
+    "fail2ban/filter.d/nginx-url-probe.conf".text = pkgs.lib.mkDefault (
+      pkgs.lib.mkAfter ''
+        [Definition]
+        failregex = ^<HOST>.*(GET /(wp-|admin|boaform|phpmyadmin|\.env|\.git)|\.(dll|so|cfm|asp)|(\?|&)(=PHPB8B5F2A0-3C92-11d3-A3A9-4C7B08C10000|=PHPE9568F36-D428-11d2-A769-00AA001ACF42|=PHPE9568F35-D428-11d2-A769-00AA001ACF42|=PHPE9568F34-D428-11d2-A769-00AA001ACF42)|\\x[0-9a-zA-Z]{2})
+      ''
+    );
 
     # Detect failed jellyfin logins
-    "fail2ban/filter.d/jellyfin.conf".text = pkgs.lib.mkDefault (pkgs.lib.mkAfter ''
-      [Definition]
-      failregex = ^.*Authentication request for "<F-USER>[^"]+</F-USER>" has been denied \(IP: "<ADDR>"\)\.
-    '');
+    "fail2ban/filter.d/jellyfin.conf".text = pkgs.lib.mkDefault (
+      pkgs.lib.mkAfter ''
+        [Definition]
+        failregex = ^.*Authentication request for "<F-USER>[^"]+</F-USER>" has been denied \(IP: "<ADDR>"\)\.
+      ''
+    );
   };
 }

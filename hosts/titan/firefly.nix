@@ -4,10 +4,12 @@
   config,
   self,
   ...
-}: let
+}:
+let
   fqdn = "firefly.${config.hush.primarySLD}";
-in {
-  imports = [];
+in
+{
+  imports = [ ];
 
   security.acme.primaryEntries = [
     {

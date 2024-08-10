@@ -4,12 +4,13 @@
   pkgs,
   ...
 }:
-with lib; let
+with lib;
+let
   peek = value: lib.traceSeq value value;
   inspect = value: ret: (lib.traceSeq) value ret;
   cfg = config.services.xrdp;
 
-  confDir = pkgs.runCommand "xrdp.conf" {preferLocalBuild = true;} ''
+  confDir = pkgs.runCommand "xrdp.conf" { preferLocalBuild = true; } ''
     mkdir $out
 
     cp ${cfg.package}/etc/xrdp/{km-*,xrdp,sesman,xrdp_keyboard}.ini $out
@@ -47,14 +48,14 @@ with lib; let
     inherit lib;
     inherit pkgs;
   };
-in {
+in
+{
   ###### interface
 
-  disabledModules = ["services/networking/xrdp.nix"];
+  disabledModules = [ "services/networking/xrdp.nix" ];
   options = {
     services.xrdp = {
-      enable =
-        mkEnableOption (lib.mdDoc "xrdp, the Remote Desktop Protocol server");
+      enable = mkEnableOption (lib.mdDoc "xrdp, the Remote Desktop Protocol server");
 
       config = settings.config;
 
@@ -78,8 +79,7 @@ in {
       openFirewall = mkOption {
         default = false;
         type = types.bool;
-        description =
-          lib.mdDoc "Whether to open the firewall for the specified RDP port.";
+        description = lib.mdDoc "Whether to open the firewall for the specified RDP port.";
       };
 
       sslKey = mkOption {
@@ -124,7 +124,7 @@ in {
   ###### implementation
 
   config = mkIf cfg.enable {
-    networking.firewall.allowedTCPPorts = mkIf cfg.openFirewall [cfg.port];
+    networking.firewall.allowedTCPPorts = mkIf cfg.openFirewall [ cfg.port ];
 
     # xrdp can run X11 program even if "services.xserver.enable = false"
     xdg = {
@@ -138,10 +138,10 @@ in {
 
     systemd = {
       services.xrdp = {
-        wantedBy = ["multi-user.target"];
-        after = ["network.target"];
+        wantedBy = [ "multi-user.target" ];
+        after = [ "network.target" ];
         description = "xrdp daemon";
-        requires = ["xrdp-sesman.service"];
+        requires = [ "xrdp-sesman.service" ];
         preStart = ''
           # prepare directory for unix sockets (the sockets will be owned by loggedinuser:xrdp)
           mkdir -p /tmp/.xrdp || true
@@ -168,18 +168,15 @@ in {
           User = "xrdp";
           Group = "xrdp";
           PermissionsStartOnly = true;
-          ExecStart = "${cfg.package}/bin/xrdp --nodaemon --port ${
-            toString cfg.port
-          } --config ${cfg.confDir}/xrdp.ini";
+          ExecStart = "${cfg.package}/bin/xrdp --nodaemon --port ${toString cfg.port} --config ${cfg.confDir}/xrdp.ini";
         };
       };
 
       services.xrdp-sesman = {
-        wantedBy = ["multi-user.target"];
-        after = ["network.target"];
+        wantedBy = [ "multi-user.target" ];
+        after = [ "network.target" ];
         description = "xrdp session manager";
-        restartIfChanged =
-          false; # do not restart on "nixos-rebuild switch". like "display-manager", it can have many interactive programs as children
+        restartIfChanged = false; # do not restart on "nixos-rebuild switch". like "display-manager", it can have many interactive programs as children
         serviceConfig = {
           ExecStart = "${cfg.package}/bin/xrdp-sesman --nodaemon --config ${cfg.confDir}/sesman.ini";
           ExecStop = "${pkgs.coreutils}/bin/kill -INT $MAINPID";
@@ -192,21 +189,23 @@ in {
       isSystemUser = true;
       group = "xrdp";
     };
-    users.groups.xrdp = {};
+    users.groups.xrdp = { };
 
-    environment.etc."xrdp/sesman.ini" = {source = "${confDir}/sesman.ini";};
+    environment.etc."xrdp/sesman.ini" = {
+      source = "${confDir}/sesman.ini";
+    };
 
-    environment.etc."xrdp/xrdp.ini" = {source = "${confDir}/xrdp.ini";};
+    environment.etc."xrdp/xrdp.ini" = {
+      source = "${confDir}/xrdp.ini";
+    };
 
     environment.etc."xrdp/_sesman.ini" = {
-      text =
-        lib.generators.toINI {listsAsDuplicateKeys = true;}
-        (settings.transformSessionManagerConfig cfg.config.sessionManager);
+      text = lib.generators.toINI { listsAsDuplicateKeys = true; } (
+        settings.transformSessionManagerConfig cfg.config.sessionManager
+      );
     };
     environment.etc."xrdp/_xrdp.ini" = {
-      text =
-        lib.generators.toINI {}
-        (settings.transformXrdpConfig cfg.config.xrdp);
+      text = lib.generators.toINI { } (settings.transformXrdpConfig cfg.config.xrdp);
     };
 
     security.pam.services.xrdp-sesman = {
