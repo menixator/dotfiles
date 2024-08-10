@@ -41,14 +41,6 @@
       };
     };
 
-    rust-overlay = {
-      url = "github:oxalica/rust-overlay";
-      inputs = {
-        nixpkgs.follows = "nixpkgs";
-        flake-utils.follows = "flake-utils";
-      };
-    };
-
     # Package specific nixpkgs pins
     jellyfin-nixpkgs-pin.url = "github:nixos/nixpkgs/9b10b8f00cb5494795e5f51b39210fed4d2b0748";
 
@@ -59,6 +51,7 @@
         flake-compat.follows = "flake-compat";
         home-manager.follows = "home-manager";
         git-hooks.follows = "git-hooks";
+
       };
     };
 
@@ -68,6 +61,7 @@
         flake-compat.follows = "flake-compat";
         nixpkgs.follows = "nixpkgs";
         nixpkgs-stable.follows = "nixpkgs";
+        gitignore.follows = "gitignore";
       };
     };
 
@@ -83,6 +77,21 @@
     flake-compat.flake = false;
 
     systems.url = "github:nix-systems/default";
+    pre-commit-hooks = {
+      url = "github:cachix/pre-commit-hooks.nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.nixpkgs-stable.follows = "nixpkgs";
+      inputs.flake-compat.follows = "flake-compat";
+      inputs.gitignore.follows = "gitignore";
+    };
+
+    gitignore = {
+      url = "github:hercules-ci/gitignore.nix";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+      };
+    };
+
   };
 
   outputs =
@@ -95,7 +104,7 @@
       nixos-hardware,
       private,
       deploy-rs,
-      rust-overlay,
+      pre-commit-hooks,
       ...
     }@attrs:
     let
@@ -414,6 +423,32 @@
           (builtins.mapAttrs mkDeployNode self.nixosConfigurations);
       };
 
-      checks = builtins.mapAttrs (system: deployLib: deployLib.deployChecks self.deploy) deploy-rs.lib;
+      checks = (
+        builtins.mapAttrs (system: deployLib: {
+          deployChecks = deployLib.deployChecks self.deploy;
+          pre-commit-check = pre-commit-hooks.lib.${system}.run {
+            src = ./.;
+            hooks = {
+              convco.enable = true;
+            };
+          };
+
+        }) deploy-rs.lib
+      );
+      devShell = builtins.listToAttrs (
+        map (system: {
+          name = system;
+          value =
+            let
+              pkgs = nixpkgs.legacyPackages."${system}";
+            in
+            pkgs.mkShell {
+              name = "dotfiles";
+              buildInputs = with pkgs; [ nil ];
+              shellHook = self.checks.${system}.pre-commit-check.shellHook;
+            };
+        }) relevantSystems
+      );
+
     };
 }
