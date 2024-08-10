@@ -14,6 +14,11 @@
 
   sops.age.sshKeyPaths = [ "${config.home.homeDirectory}/.ssh/id_ed25519" ];
 
+  # maybe install this at the system level?
+  programs.nix-index = {
+    enable = true;
+  };
+
   #xsession = {
   #  enable = true;
   #  windowManager.i3.enable = true;
