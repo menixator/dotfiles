@@ -10,16 +10,21 @@
     rootDir =
       # lua
       ''
-        function()
+        function(p)
           local nil_ls = require("lspconfig/server_configurations/nil_ls")
 
           -- fetch the binary name from default config
           local binary_name = nil_ls.default_config.cmd[1];
+
+          if binary_name == nil then
+            binary_name = "nil"
+          end
+
           -- if there isnt a nil-ls in the path, then we do not launch an lsp
-          if vim.fn.executable(binary_name) ~= 0 then
+          if not vim.fn.executable(binary_name) then
             return false
           end
-          return nil_ls.default_config.root_dir()
+          return (require("lspconfig.util").root_pattern("flake.nix"))(p)
         end
       '';
     extraOptions = {
