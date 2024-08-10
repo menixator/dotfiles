@@ -201,8 +201,7 @@
         extraSpecialArgs = extraArgs // {inherit meta;};
       };
   in rec {
-    formatter.x86_64-linux = alejandra.defaultPackage.x86_64-linux;
-    formatter.aarch64-linux = alejandra.defaultPackage.aarch64-linux;
+    formatter = builtins.listToAttrs (map (system: { name = system; value = nixpkgs.legacyPackages."${system}"; } ) relevantSystems); 
 
     images.titan = nixosConfigurations.titan.config.system.build.sdImage;
 
