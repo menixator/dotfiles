@@ -7,7 +7,9 @@
 
     nixpkgs.url = "github:nixos/nixpkgs/nixos-24.05";
 
-    nixos-hardware = {url = "github:nixos/nixos-hardware/master";};
+    nixos-hardware = {
+      url = "github:nixos/nixos-hardware/master";
+    };
 
     home-manager = {
       url = "github:nix-community/home-manager/release-24.05";
@@ -92,308 +94,336 @@
     systems.url = "github:nix-systems/default";
   };
 
-  outputs = {
-    self,
-    nixpkgs,
-    home-manager,
-    nft-firewall,
-    sops,
-    nixos-hardware,
-    private,
-    deploy-rs,
-    rust-overlay,
-    alejandra,
-    ...
-  } @ attrs: let
-    summarize = import ./summarize;
+  outputs =
+    {
+      self,
+      nixpkgs,
+      home-manager,
+      nft-firewall,
+      sops,
+      nixos-hardware,
+      private,
+      deploy-rs,
+      rust-overlay,
+      alejandra,
+      ...
+    }@attrs:
+    let
+      summarize = import ./summarize;
 
-    mkPkgsFor = system:
-      import nixpkgs {
-        inherit system;
-        config = {allowUnfree = true;};
-      };
+      mkPkgsFor =
+        system:
+        import nixpkgs {
+          inherit system;
+          config = {
+            allowUnfree = true;
+          };
+        };
 
-    commonSystemModules = [
-      ./common/sys/configuration.nix
-      ./modules/acme-ext.nix
-      ./deploy/user.nix
-      sops.nixosModules.sops
-      private.nixosModules.hush
-    ];
+      commonSystemModules = [
+        ./common/sys/configuration.nix
+        ./modules/acme-ext.nix
+        ./deploy/user.nix
+        sops.nixosModules.sops
+        private.nixosModules.hush
+      ];
 
-    commonHomeModules = [
-      private.nixosModules.hush
-      sops.homeManagerModules.sops
-    ];
+      commonHomeModules = [
+        private.nixosModules.hush
+        sops.homeManagerModules.sops
+      ];
 
-    extraArgs =
-      attrs
-      // {
+      extraArgs = attrs // {
         inputs = attrs;
       };
 
-    # NOTE: system.extraDependencies adds stuff to the derivation without adding it
-    # to the path anywhere
+      # NOTE: system.extraDependencies adds stuff to the derivation without adding it
+      # to the path anywhere
 
-    relevantSystems = ["x86_64-linux" "aarch64-linux"];
+      relevantSystems = [
+        "x86_64-linux"
+        "aarch64-linux"
+      ];
 
-    nixpkgsMap = builtins.listToAttrs (map (system: {
-        name = system;
-        value = mkPkgsFor system;
-      })
-      relevantSystems);
+      nixpkgsMap = builtins.listToAttrs (
+        map (system: {
+          name = system;
+          value = mkPkgsFor system;
+        }) relevantSystems
+      );
 
-    deploypkgsMap = builtins.listToAttrs (map (system: let
-        pkgs = nixpkgsMap."${system}";
+      deploypkgsMap = builtins.listToAttrs (
+        map (
+          system:
+          let
+            pkgs = nixpkgsMap."${system}";
 
-        deployLibOverlay = self: super: {
-          deploy-rs = {
-            inherit (pkgs) deploy-rs;
-            lib = super.deploy-rs.lib;
-          };
-        };
-      in {
-        name = system;
-        value = import nixpkgs {
-          system = system;
-
-          overlays = [
-            deploy-rs.overlay
-            deployLibOverlay
-          ];
-        };
-      })
-      relevantSystems);
-
-    #meta = {
-    #  remote = false;
-    #  arm = false;
-    #  graphical = false;
-    #};
-    mkSystem = {
-      # the system architecture
-      system,
-      meta,
-      extraModules,
-    }:
-      nixpkgs.lib.nixosSystem {
-        inherit system;
-        specialArgs = extraArgs // {inherit meta;};
-        modules = commonSystemModules ++ extraModules;
-      };
-
-    mkHome = {
-      # the system architecture
-      system,
-      meta,
-      extraModules,
-    }:
-      home-manager.lib.homeManagerConfiguration {
-        pkgs = nixpkgsMap."${system}";
-        # Specify your home configuration modules here, for example,
-        # the path to your home.nix.
-        modules =
-          commonHomeModules
-          ++ extraModules;
-
-        # Optionally use extraSpecialArgs
-        # to pass through arguments to home.nix
-        extraSpecialArgs = extraArgs // {inherit meta;};
-      };
-  in rec {
-    formatter = builtins.listToAttrs (map (system: { name = system; value = nixpkgs.legacyPackages."${system}"; } ) relevantSystems); 
-
-    images.titan = nixosConfigurations.titan.config.system.build.sdImage;
-
-    nixosSummary.titan = summarize self.nixosConfigurations.titan;
-    nixosSummary.apollo = summarize self.nixosConfigurations.apollo;
-    nixosSummary.artemis = summarize self.nixosConfigurations.artemis;
-
-    nixosConfigurations = {
-      artemis = mkSystem {
-        system = "x86_64-linux";
-
-        meta = {
-          isRemote = false;
-          isGraphical = true;
-        };
-        extraModules = [./hosts/artemis/configuration.nix];
-      };
-
-      badalchemy = mkSystem {
-        system = "x86_64-linux";
-
-        meta = {
-          isRemote = true;
-          isGraphical = false;
-        };
-        extraModules = [
-          private.nixosModules.x-server
-          ./hosts/badalchemy/configuration.nix
-        ];
-      };
-
-      apollo = mkSystem {
-        system = "x86_64-linux";
-
-        meta = {
-          isRemote = true;
-          isGraphical = false;
-        };
-
-        extraModules = [
-          nixos-hardware.nixosModules.common-gpu-intel
-          ./hosts/apollo/configuration.nix
-        ];
-      };
-
-      titan = mkSystem {
-        system = "aarch64-linux";
-        meta = {
-          isRemote = true;
-          isGraphical = false;
-        };
-        extraModules = [
-          #"${nixpkgs}/nixos/modules/installer/sd-card/sd-image-aarch64.nix"
-          nixos-hardware.nixosModules.raspberry-pi-4
-          private.nixosModules.x-client
-          ./hosts/titan/configuration.nix
-          # sun4i-drm kernel module is not supposed to be added
-          #https://github.com/NixOS/nixpkgs/issues/126755
-          ({pkgs, ...}: {
-            nixpkgs.overlays = [
-              (final: super: {
-                makeModulesClosure = x:
-                  super.makeModulesClosure (x // {allowMissing = true;});
-              })
-            ];
-          })
-        ];
-      };
-    };
-
-    homeConfigurations = {
-      "menixator@artemis" = mkHome {
-        system = "x86_64-linux";
-
-        meta = {
-          isRemote = false;
-          isGraphical = true;
-        };
-
-        extraModules = [
-          ./home/home.nix
-          ./home/fonts.nix
-          ./home/kitty.nix
-          ./home/xorg-utils.nix
-          ./home/ssh.nix
-        ];
-      };
-
-      "menixator@titan" = mkHome {
-        system = "aarch64-linux";
-
-        meta = {
-          isRemote = true;
-          isGraphical = false;
-        };
-
-        extraModules = [
-          ./home/home.nix
-        ];
-      };
-
-      # non-remote, non-graphical default config
-      "menixator" = mkHome {
-        system = "x86_64-linux";
-
-        meta = {
-          isRemote = false;
-          isGraphical = false;
-        };
-
-        extraModules = [
-          ./home/home.nix
-        ];
-      };
-
-      "menixator@badalchemy" = mkHome {
-        system = "x86_64-linux";
-
-        meta = {
-          isRemote = true;
-          isGraphical = false;
-        };
-
-        extraModules = [
-          ./home/home.nix
-        ];
-      };
-
-      "menixator@apollo" = mkHome {
-        system = "x86_64-linux";
-
-        meta = {
-          isRemote = true;
-          isGraphical = false;
-        };
-
-        extraModules = [
-          ./home/home.nix
-        ];
-      };
-    };
-
-    deploy = {
-      nodes = let
-        deployConfig = {
-          primaryUser = "menixator";
-        };
-
-        findHomeForSystem = systemName: user: let
-          warningMessage = ''
-            could not find homeConfigurations.'${user}@${systemName}'.
-            falling back to homeConfigurations."${user}" for '${systemName}'
-          '';
-        in
-          if self.homeConfigurations ? "${user}@${systemName}"
-          then self.homeConfigurations."${user}@${systemName}"
-          else if self.homeConfigurations ? "${user}"
-          then (nixpkgs.lib.info warningMessage self.homeConfigurations."${user}")
-          else throw "could not find an appropriate home for '${systemName}' for user '${user}'";
-
-        mkDeployNode = systemName: config: let
-          system = config.pkgs.system;
-          deploy = deploypkgsMap."${system}".deploy-rs;
-          meta = config._module.specialArgs.meta;
-          nodeConfig = nixpkgs.lib.attrsets.filterAttrs (k: v: v != null) config.config.deploy.nodeConfig;
-        in
-          nodeConfig
-          // {
-            hostname = systemName;
-            # always system first then home-manager
-            profilesOrder = ["system" "home-manager"];
-            profiles = {
-              system = {
-                path = deploy.lib.activate.nixos config;
-              };
-
-              home-manager = let
-                foundHome = findHomeForSystem systemName deployConfig.primaryUser;
-              in {
-                user = foundHome.config.home.username;
-                # This is the local profile for the user
-                # $XDG_STATE_HOME/nix/profiles
-                # https://nix.dev/manual/nix/2.22/command-ref/files/profiles#profiles
-                profilePath = "${foundHome.config.xdg.stateHome}/nix/profiles/deployable-home";
-                path = deploy.lib.activate.home-manager foundHome;
-                tempPath = foundHome.config.home.homeDirectory;
+            deployLibOverlay = self: super: {
+              deploy-rs = {
+                inherit (pkgs) deploy-rs;
+                lib = super.deploy-rs.lib;
               };
             };
-          };
-      in (builtins.mapAttrs mkDeployNode self.nixosConfigurations);
-    };
+          in
+          {
+            name = system;
+            value = import nixpkgs {
+              system = system;
 
-    checks = builtins.mapAttrs (system: deployLib: deployLib.deployChecks self.deploy) deploy-rs.lib;
-  };
+              overlays = [
+                deploy-rs.overlay
+                deployLibOverlay
+              ];
+            };
+          }
+        ) relevantSystems
+      );
+
+      #meta = {
+      #  remote = false;
+      #  arm = false;
+      #  graphical = false;
+      #};
+      mkSystem =
+        {
+          # the system architecture
+          system,
+          meta,
+          extraModules,
+        }:
+        nixpkgs.lib.nixosSystem {
+          inherit system;
+          specialArgs = extraArgs // {
+            inherit meta;
+          };
+          modules = commonSystemModules ++ extraModules;
+        };
+
+      mkHome =
+        {
+          # the system architecture
+          system,
+          meta,
+          extraModules,
+        }:
+        home-manager.lib.homeManagerConfiguration {
+          pkgs = nixpkgsMap."${system}";
+          # Specify your home configuration modules here, for example,
+          # the path to your home.nix.
+          modules = commonHomeModules ++ extraModules;
+
+          # Optionally use extraSpecialArgs
+          # to pass through arguments to home.nix
+          extraSpecialArgs = extraArgs // {
+            inherit meta;
+          };
+        };
+    in
+    rec {
+      formatter = builtins.listToAttrs (
+        map (system: {
+          name = system;
+          value = nixpkgs.legacyPackages."${system}".nixfmt-rfc-style;
+        }) relevantSystems
+      );
+
+      images.titan = nixosConfigurations.titan.config.system.build.sdImage;
+
+      nixosSummary.titan = summarize self.nixosConfigurations.titan;
+      nixosSummary.apollo = summarize self.nixosConfigurations.apollo;
+      nixosSummary.artemis = summarize self.nixosConfigurations.artemis;
+
+      nixosConfigurations = {
+        artemis = mkSystem {
+          system = "x86_64-linux";
+
+          meta = {
+            isRemote = false;
+            isGraphical = true;
+          };
+          extraModules = [ ./hosts/artemis/configuration.nix ];
+        };
+
+        badalchemy = mkSystem {
+          system = "x86_64-linux";
+
+          meta = {
+            isRemote = true;
+            isGraphical = false;
+          };
+          extraModules = [
+            private.nixosModules.x-server
+            ./hosts/badalchemy/configuration.nix
+          ];
+        };
+
+        apollo = mkSystem {
+          system = "x86_64-linux";
+
+          meta = {
+            isRemote = true;
+            isGraphical = false;
+          };
+
+          extraModules = [
+            nixos-hardware.nixosModules.common-gpu-intel
+            ./hosts/apollo/configuration.nix
+          ];
+        };
+
+        titan = mkSystem {
+          system = "aarch64-linux";
+          meta = {
+            isRemote = true;
+            isGraphical = false;
+          };
+          extraModules = [
+            #"${nixpkgs}/nixos/modules/installer/sd-card/sd-image-aarch64.nix"
+            nixos-hardware.nixosModules.raspberry-pi-4
+            private.nixosModules.x-client
+            ./hosts/titan/configuration.nix
+            # sun4i-drm kernel module is not supposed to be added
+            #https://github.com/NixOS/nixpkgs/issues/126755
+            (
+              { pkgs, ... }:
+              {
+                nixpkgs.overlays = [
+                  (final: super: {
+                    makeModulesClosure = x: super.makeModulesClosure (x // { allowMissing = true; });
+                  })
+                ];
+              }
+            )
+          ];
+        };
+      };
+
+      homeConfigurations = {
+        "menixator@artemis" = mkHome {
+          system = "x86_64-linux";
+
+          meta = {
+            isRemote = false;
+            isGraphical = true;
+          };
+
+          extraModules = [
+            ./home/home.nix
+            ./home/fonts.nix
+            ./home/kitty.nix
+            ./home/xorg-utils.nix
+            ./home/ssh.nix
+          ];
+        };
+
+        "menixator@titan" = mkHome {
+          system = "aarch64-linux";
+
+          meta = {
+            isRemote = true;
+            isGraphical = false;
+          };
+
+          extraModules = [ ./home/home.nix ];
+        };
+
+        # non-remote, non-graphical default config
+        "menixator" = mkHome {
+          system = "x86_64-linux";
+
+          meta = {
+            isRemote = false;
+            isGraphical = false;
+          };
+
+          extraModules = [ ./home/home.nix ];
+        };
+
+        "menixator@badalchemy" = mkHome {
+          system = "x86_64-linux";
+
+          meta = {
+            isRemote = true;
+            isGraphical = false;
+          };
+
+          extraModules = [ ./home/home.nix ];
+        };
+
+        "menixator@apollo" = mkHome {
+          system = "x86_64-linux";
+
+          meta = {
+            isRemote = true;
+            isGraphical = false;
+          };
+
+          extraModules = [ ./home/home.nix ];
+        };
+      };
+
+      deploy = {
+        nodes =
+          let
+            deployConfig = {
+              primaryUser = "menixator";
+            };
+
+            findHomeForSystem =
+              systemName: user:
+              let
+                warningMessage = ''
+                  could not find homeConfigurations.'${user}@${systemName}'.
+                  falling back to homeConfigurations."${user}" for '${systemName}'
+                '';
+              in
+              if self.homeConfigurations ? "${user}@${systemName}" then
+                self.homeConfigurations."${user}@${systemName}"
+              else if self.homeConfigurations ? "${user}" then
+                (nixpkgs.lib.info warningMessage self.homeConfigurations."${user}")
+              else
+                throw "could not find an appropriate home for '${systemName}' for user '${user}'";
+
+            mkDeployNode =
+              systemName: config:
+              let
+                system = config.pkgs.system;
+                deploy = deploypkgsMap."${system}".deploy-rs;
+                meta = config._module.specialArgs.meta;
+                nodeConfig = nixpkgs.lib.attrsets.filterAttrs (k: v: v != null) config.config.deploy.nodeConfig;
+              in
+              nodeConfig
+              // {
+                hostname = systemName;
+                # always system first then home-manager
+                profilesOrder = [
+                  "system"
+                  "home-manager"
+                ];
+                profiles = {
+                  system = {
+                    path = deploy.lib.activate.nixos config;
+                  };
+
+                  home-manager =
+                    let
+                      foundHome = findHomeForSystem systemName deployConfig.primaryUser;
+                    in
+                    {
+                      user = foundHome.config.home.username;
+                      # This is the local profile for the user
+                      # $XDG_STATE_HOME/nix/profiles
+                      # https://nix.dev/manual/nix/2.22/command-ref/files/profiles#profiles
+                      profilePath = "${foundHome.config.xdg.stateHome}/nix/profiles/deployable-home";
+                      path = deploy.lib.activate.home-manager foundHome;
+                      tempPath = foundHome.config.home.homeDirectory;
+                    };
+                };
+              };
+          in
+          (builtins.mapAttrs mkDeployNode self.nixosConfigurations);
+      };
+
+      checks = builtins.mapAttrs (system: deployLib: deployLib.deployChecks self.deploy) deploy-rs.lib;
+    };
 }

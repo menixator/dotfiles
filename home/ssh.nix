@@ -4,8 +4,9 @@
   self,
   lib,
   ...
-}: {
-  imports = [./deploy-ssh.nix];
+}:
+{
+  imports = [ ./deploy-ssh.nix ];
   # TODO: gpg-agent
 
   programs.ssh = {
@@ -89,7 +90,9 @@
   home.sessionVariables.SSH_AUTH_SOCK = "$XDG_RUNTIME_DIR/ssh-agent.socket";
 
   systemd.user.services.ssh-agent = {
-    Unit = {Description = "SSH key agent";};
+    Unit = {
+      Description = "SSH key agent";
+    };
 
     Service = {
       Environment = [
@@ -102,6 +105,8 @@
       ExecStart = "${pkgs.openssh}/bin/ssh-agent -D -a $SSH_AUTH_SOCK";
     };
 
-    Install = {WantedBy = ["default.target"];};
+    Install = {
+      WantedBy = [ "default.target" ];
+    };
   };
 }

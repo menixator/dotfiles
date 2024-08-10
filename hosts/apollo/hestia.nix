@@ -1,6 +1,8 @@
-{config, ...}: let
+{ config, ... }:
+let
   mediaGid = 992;
-in {
+in
+{
   users.groups.media = {
     gid = mediaGid;
   };
@@ -8,6 +10,9 @@ in {
   fileSystems."/mnt/hestia" = {
     device = "/dev/disk/by-label/HESTIA";
     fsType = "ext4";
-    options = ["defaults" "nofail"];
+    options = [
+      "defaults"
+      "nofail"
+    ];
   };
 }

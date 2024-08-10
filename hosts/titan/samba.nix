@@ -1,6 +1,6 @@
-{...}: {
-  services.samba-wsdd.enable =
-    true; # make shares visible for windows 10 clients
+{ ... }:
+{
+  services.samba-wsdd.enable = true; # make shares visible for windows 10 clients
   networking.firewall.allowedTCPPorts = [
     5357 # wsdd
   ];

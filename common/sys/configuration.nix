@@ -10,7 +10,8 @@
   nft-firewall,
   self,
   ...
-}: {
+}:
+{
   imports = [
     # Include the results of the hardware scan.
     #../modules/networking/firewall.nix
@@ -28,9 +29,7 @@
   # Use noto monochrome emoji as the default emoji font
   # TODO: maybe try out openmoji
 
-  fonts.fontconfig.defaultFonts.emoji = [
-    "Noto Emoji"
-  ];
+  fonts.fontconfig.defaultFonts.emoji = [ "Noto Emoji" ];
 
   fonts.enableDefaultPackages = false;
   fonts.packages = with pkgs; [
@@ -46,7 +45,7 @@
   sops = {
     #defaultSopsFile = ../../secrets.yaml;
     #age.keyFile = /home/menixator/.config/sops/age/key.txt;
-    age.sshKeyPaths = ["/etc/ssh/ssh_host_ed25519_key"];
+    age.sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
   };
 
   #boot.tmp.useTmpfs = true;
@@ -61,17 +60,14 @@
   i18n.defaultLocale = "en_US.UTF-8";
 
   nix = {
-    package =
-      pkgs.nixVersions.stable; # or versioned attributes like nixVersions.nix_2_8
+    package = pkgs.nixVersions.stable; # or versioned attributes like nixVersions.nix_2_8
     # This will add each flake input as a registry
     # To make nix3 commands consistent with your flake
-    registry = lib.mapAttrs (_: value: {flake = value;}) inputs;
+    registry = lib.mapAttrs (_: value: { flake = value; }) inputs;
 
     # This will additionally add your inputs to the system's legacy channels
     # Making legacy nix commands consistent as well, awesome!
-    nixPath =
-      lib.mapAttrsToList (key: value: "${key}=${value.to.path}")
-      config.nix.registry;
+    nixPath = lib.mapAttrsToList (key: value: "${key}=${value.to.path}") config.nix.registry;
 
     settings = {
       # Enable flakes and new 'nix' command
@@ -83,17 +79,11 @@
       use-xdg-base-directories = true;
 
       #nix-community.cachix.org is for nix community gh repos
-      substituters = [
-        "https://nix-community.cachix.org"
-      ];
+      substituters = [ "https://nix-community.cachix.org" ];
 
-      trusted-substituters = [
-        "https://nix-community.cachix.org"
-      ];
+      trusted-substituters = [ "https://nix-community.cachix.org" ];
 
-      trusted-public-keys = [
-        "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
-      ];
+      trusted-public-keys = [ "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs=" ];
     };
   };
 
@@ -121,8 +111,11 @@
     isNormalUser = true;
     shell = with pkgs; fish;
     # TODO: move wireshark to separate file
-    extraGroups = ["wheel" "wireshark"]; # Enable ‘sudo’ for the user.
-    packages = with pkgs; [];
+    extraGroups = [
+      "wheel"
+      "wireshark"
+    ]; # Enable ‘sudo’ for the user.
+    packages = with pkgs; [ ];
     openssh.authorizedKeys.keys = [
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIB60KiQOL+YTfcM6OVEV5ycbJrmhhWhwrbtVeg5qLX6M menixator@artemis"
     ];

@@ -1,24 +1,21 @@
-{
-  nixvim,
-  pkgs,
-  ...
-}: let
+{ nixvim, pkgs, ... }:
+let
   lua' = nixvim.lib.${pkgs.system}.helpers;
-in {
+in
+{
   # diagnostic reporting
-  programs.nixvim.extraConfigLuaPre = let
-    config = {
-      virtual_lines.only_current_line = true;
-      virtual_text = false;
-      signs = true;
-      update_in_insert = false;
-      underline = false;
-    };
-    configLua = lua'.toLuaObject config;
-  in
-    /*
-    lua
-    */
+  programs.nixvim.extraConfigLuaPre =
+    let
+      config = {
+        virtual_lines.only_current_line = true;
+        virtual_text = false;
+        signs = true;
+        update_in_insert = false;
+        underline = false;
+      };
+      configLua = lua'.toLuaObject config;
+    in
+    # lua
     ''
       vim.diagnostic.config(${configLua})
 

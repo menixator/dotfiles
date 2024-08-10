@@ -7,12 +7,14 @@
   bleeding,
   self,
   ...
-}: let
+}:
+let
   # the docs suggested using config.lib.nixvim?
   # but that did not work?
   # just gonna use the flake output
   lua' = nixvim.lib.${pkgs.system}.helpers;
-in {
+in
+{
   # TODO: alt based mappings
   # TODO: https://github.com/folke/todo-comments.nvim
   # TODO: https://github.com/folke/trouble.nvim/tree/main
@@ -49,9 +51,7 @@ in {
     };
 
     extraConfigLuaPre =
-      /*
-      lua
-      */
+      # lua
       ''
         -- intelligent filetype detection
         vim.cmd([[ filetype indent plugin on ]])
@@ -185,7 +185,7 @@ in {
         options = {
           desc = "Jump out of insert mode";
         };
-        mode = ["i"];
+        mode = [ "i" ];
       }
       {
         key = "Y";
@@ -236,7 +236,10 @@ in {
           noremap = true;
         };
         # for normal and visual mode only
-        mode = ["n" "v"];
+        mode = [
+          "n"
+          "v"
+        ];
       }
 
       # turn on very magic mode by default for backward searching
@@ -248,7 +251,10 @@ in {
           noremap = true;
         };
         # for normal and visual mode only
-        mode = ["n" "v"];
+        mode = [
+          "n"
+          "v"
+        ];
       }
 
       # defaults to :edit ./ if no file is opened
@@ -256,25 +262,26 @@ in {
         key = "<leader>e";
         action =
           lua'.mkRaw
-          /*
-          lua
-          */
-          ''
-            (function()
-              local current_file_path = vim.fn.expand('%:h')
-              if current_file_path == "" then
-                return vim.api.nvim_feedkeys(":edit ./", "m", true)
-              end
-              return vim.api.nvim_feedkeys(":edit " .. current_file_path .. "/", "m", true)
-            end)
-          '';
+            # lua
+            ''
+              (function()
+                local current_file_path = vim.fn.expand('%:h')
+                if current_file_path == "" then
+                  return vim.api.nvim_feedkeys(":edit ./", "m", true)
+                end
+                return vim.api.nvim_feedkeys(":edit " .. current_file_path .. "/", "m", true)
+              end)
+            '';
 
         options = {
           desc = "New file next to current";
           noremap = true;
         };
         # for normal and visual mode only
-        mode = ["n" "v"];
+        mode = [
+          "n"
+          "v"
+        ];
       }
 
       # turn on very magic mode by default for backward searching
@@ -286,7 +293,7 @@ in {
           noremap = true;
         };
         # for normal and visual mode only
-        mode = ["i"];
+        mode = [ "i" ];
       }
     ];
 

@@ -4,27 +4,26 @@
   config,
   self,
   ...
-}: let
+}:
+let
   linodeTokenFile = config.sops.secrets."acme/linode_token".path;
   cloudflareTokenFile = config.sops.secrets."acme/cloudflare_token".path;
 
   linodeCertOptions = {
     dnsProvider = "linode";
     email = config.hush.primaryEmail;
-    environmentFile = "${pkgs.writeText "acme-linode-env"
-      ''
-        LINODE_TOKEN_FILE=${linodeTokenFile}
-      ''}";
+    environmentFile = "${pkgs.writeText "acme-linode-env" ''
+      LINODE_TOKEN_FILE=${linodeTokenFile}
+    ''}";
     webroot = null;
   };
 
   cloudflareCertOptions = {
     dnsProvider = "cloudflare";
     email = config.hush.secondaryEmail;
-    environmentFile = "${pkgs.writeText "acme-cloudflare-env"
-      ''
-        CLOUDFLARE_DNS_API_TOKEN_FILE=${cloudflareTokenFile}
-      ''}";
+    environmentFile = "${pkgs.writeText "acme-cloudflare-env" ''
+      CLOUDFLARE_DNS_API_TOKEN_FILE=${cloudflareTokenFile}
+    ''}";
     webroot = null;
   };
   acmeEntry = lib.types.submodule {
@@ -40,27 +39,29 @@
       };
     };
   };
-in {
+in
+{
   options = {
     security.acme = {
       primaryEntries = lib.mkOption {
-        default = [];
+        default = [ ];
         type = lib.types.listOf acmeEntry;
         description = "Primary entries for ACME.";
       };
 
       secondaryEntries = lib.mkOption {
-        default = [];
+        default = [ ];
         type = lib.types.listOf acmeEntry;
         description = "Secondary entries for ACME.";
       };
     };
   };
 
-  config = let
-    cfg = config;
-    acme = cfg.security.acme;
-  in
+  config =
+    let
+      cfg = config;
+      acme = cfg.security.acme;
+    in
     lib.mkIf (((builtins.length acme.primaryEntries) + (builtins.length acme.secondaryEntries)) > 0) {
       sops.secrets."acme/linode_token" = lib.mkIf ((builtins.length acme.primaryEntries) > 0) {
         format = "yaml";
@@ -85,19 +86,19 @@ in {
         config.security.acme.defaults.group
       ];
 
-      security.acme = let
-        entriesToCertOptions = certOptions: entry: {
-          name = entry.fqdn;
-          value = certOptions;
-        };
-      in {
-        acceptTerms = true;
-        certs =
-          builtins.listToAttrs
-          (
+      security.acme =
+        let
+          entriesToCertOptions = certOptions: entry: {
+            name = entry.fqdn;
+            value = certOptions;
+          };
+        in
+        {
+          acceptTerms = true;
+          certs = builtins.listToAttrs (
             (map (entriesToCertOptions linodeCertOptions) acme.primaryEntries)
             ++ (map (entriesToCertOptions cloudflareCertOptions) acme.secondaryEntries)
           );
-      };
+        };
     };
 }

@@ -7,13 +7,14 @@
   pkgs,
   modulesPath,
   ...
-}: {
+}:
+{
   hardware.enableRedistributableFirmware = true;
 
-  boot.initrd.availableKernelModules = [];
-  boot.initrd.kernelModules = [];
-  boot.kernelModules = [];
-  boot.extraModulePackages = [];
+  boot.initrd.availableKernelModules = [ ];
+  boot.initrd.kernelModules = [ ];
+  boot.kernelModules = [ ];
+  boot.extraModulePackages = [ ];
   #boot.kernelPackages = pkgs.linuxKernel.packages.linux_rpi4;
 
   fileSystems."/" = {
@@ -30,7 +31,10 @@
     device = "/dev/disk/by-uuid/FE0048E90048AB0B";
     fsType = "ntfs";
     # allow it to boot even if it fails
-    options = ["defaults" "nofail"];
+    options = [
+      "defaults"
+      "nofail"
+    ];
   };
 
   swapDevices = [

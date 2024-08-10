@@ -4,7 +4,8 @@
   nixpkgs,
   lib,
   ...
-}: {
+}:
+{
   imports = [
     ./hardware.nix
     ./mkcert.nix
@@ -19,7 +20,7 @@
   nix.extraOptions = ''
     extra-platforms = aarch64-linux
   '';
-  boot.binfmt.emulatedSystems = ["aarch64-linux"];
+  boot.binfmt.emulatedSystems = [ "aarch64-linux" ];
 
   # renaming the primary ethernet interface to eth
   # I didn't want to turn predictable naming off
@@ -28,7 +29,7 @@
   '';
 
   hardware.opengl.enable = true;
-  hardware.opengl.extraPackages = [pkgs.mesa.drivers];
+  hardware.opengl.extraPackages = [ pkgs.mesa.drivers ];
 
   # Use latest kernel and packages
   #boot.kernelPackages = pkgs.linuxPackages_latest;
@@ -36,7 +37,7 @@
   # https://github.com/NixOS/nixpkgs/blob/53b33eee255deecc35cdb5ee452dfc460ac2a0f1/nixos/modules/profiles/all-hardware.nix#L49-L51
   # https://www.linux-kvm.org/page/Nested_Guests
   # To enable nested virt
-  boot.kernelModules = ["kvm-amd"];
+  boot.kernelModules = [ "kvm-amd" ];
   boot.extraModprobeConfig = "options kvm_amd nested=1";
 
   # Use the systemd-boot EFI boot loader.
@@ -72,7 +73,10 @@
   #networking.networkmanager.enable = true;
   networking.dhcpcd = {
     enable = true;
-    allowInterfaces = ["eth" "eth0"];
+    allowInterfaces = [
+      "eth"
+      "eth0"
+    ];
   };
 
   # Configure network proxy if necessary
@@ -84,7 +88,7 @@
     #font = "Lat2-Terminus16";
     earlySetup = true;
     font = "${terminus_font}/share/consolefonts/ter-132n.psf.gz";
-    packages = [terminus_font];
+    packages = [ terminus_font ];
     #keyMap = "us";
     useXkbConfig = true; # use xkbOptions in tty.
   };
@@ -127,9 +131,9 @@
 
   # Define a user account. Don't forget to set a password with ‘passwd’.
   users.users.menixator = {
-    packages = with pkgs; [];
+    packages = with pkgs; [ ];
     # TODO: is video even needed?
-    extraGroups = ["video"];
+    extraGroups = [ "video" ];
   };
 
   programs.fish.enable = true;
@@ -151,7 +155,11 @@
   #   enableSSHSupport = true;
   # };
 
-  services.openssh = {settings = {PasswordAuthentication = true;};};
+  services.openssh = {
+    settings = {
+      PasswordAuthentication = true;
+    };
+  };
 
   # Disable firewall
   networking.firewall.enable = false;

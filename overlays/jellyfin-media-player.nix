@@ -1,18 +1,14 @@
-{pkgs, ...}: {
+{ pkgs, ... }:
+{
   # Fixes an issue with jmp where using
   # https://github.com/jellyfin/jellyfin-media-player/issues/405#issuecomment-1606572053
   nixpkgs.overlays = [
     (final: prev: {
-      jellyfin-media-player = prev.jellyfin-media-player.overrideAttrs (finalAttrs: prevAttrs: {
-        patches =
-          (prevAttrs.patches or [])
-          ++ [
-            (
-              final.pkgs.writeText
-              "jellyfin-media-player-skip-intro.patch"
-              /*
-              diff
-              */
+      jellyfin-media-player = prev.jellyfin-media-player.overrideAttrs (
+        finalAttrs: prevAttrs: {
+          patches = (prevAttrs.patches or [ ]) ++ [
+            (final.pkgs.writeText "jellyfin-media-player-skip-intro.patch"
+              # diff
               ''
                 --- a/native/skipIntroPlugin.js	1970-01-01 05:00:01.000000000 +0500
                 +++ b/native/skipIntroPlugin.js	2024-01-16 10:34:09.215694918 +0500
@@ -46,7 +42,8 @@
               ''
             )
           ];
-      });
+        }
+      );
     })
   ];
 }

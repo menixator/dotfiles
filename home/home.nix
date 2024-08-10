@@ -3,7 +3,8 @@
   lib,
   pkgs,
   ...
-}: {
+}:
+{
   imports = [
     ../common/modules/xserver.nix
     ./nvim/nvim.nix
@@ -11,7 +12,7 @@
     ./xdg.nix
   ];
 
-  sops.age.sshKeyPaths = ["${config.home.homeDirectory}/.ssh/id_ed25519"];
+  sops.age.sshKeyPaths = [ "${config.home.homeDirectory}/.ssh/id_ed25519" ];
 
   #xsession = {
   #  enable = true;
@@ -85,9 +86,7 @@
     # color testing repo: https://github.com/termstandard/colors
 
     shellInit =
-      /*
-      fish
-      */
+      # fish
       ''
         # Hide the welcome message
         set fish_greeting
@@ -174,9 +173,7 @@
   home.file."startwm.sh" = {
     executable = true;
     text =
-      /*
-      bash
-      */
+      # bash
       ''
         #!/usr/bin/env bash
         # setting up the user's dbus daemon
@@ -201,9 +198,7 @@
 
   home.sessionVariables.EDITOR = "nvim";
   home.sessionVariablesExtra =
-    /*
-    bash
-    */
+    # bash
     ''
 
       ## TODO: move them to less config
@@ -237,9 +232,7 @@
 
   home.file.".xinitrc" = {
     text =
-      /*
-      bash
-      */
+      # bash
       ''
 
         # setting up the user's dbus daemon
@@ -259,7 +252,9 @@
 
   programs.gpg = {
     enable = true;
-    settings = {use-agent = true;};
+    settings = {
+      use-agent = true;
+    };
   };
 
   services.gpg-agent = {

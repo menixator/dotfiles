@@ -6,13 +6,17 @@
   lib,
   self,
   ...
-}: {
-  imports = [];
+}:
+{
+  imports = [ ];
 
-  boot.initrd.availableKernelModules = ["sd_mod" "sr_mod"];
-  boot.initrd.kernelModules = [];
-  boot.kernelModules = [];
-  boot.extraModulePackages = [];
+  boot.initrd.availableKernelModules = [
+    "sd_mod"
+    "sr_mod"
+  ];
+  boot.initrd.kernelModules = [ ];
+  boot.kernelModules = [ ];
+  boot.extraModulePackages = [ ];
 
   fileSystems."/" = {
     device = "/dev/disk/by-uuid/e7ba77c6-0e75-470b-9db2-e10258d4a348";
@@ -32,22 +36,24 @@
   fileSystems."/mnt/data" = {
     device = "//othello.finolhu/data";
     fsType = "cifs";
-    options = let
-      # this line prevents hanging on network split
-      automountOpts = lib.concatStringsSep "," [
-        "x-systemd.automount"
-        "noauto"
-        "x-systemd.idle-timeout=60"
-        "x-systemd.device-timeout=5s"
-        "x-systemd.mount-timeout=5s"
-        "file_mode=0770"
-        "dir_mode=0770"
-        "gid=100"
-      ];
-    in ["${automountOpts},credentials=${config.sops.secrets."cifs_credentials.txt".path}"];
+    options =
+      let
+        # this line prevents hanging on network split
+        automountOpts = lib.concatStringsSep "," [
+          "x-systemd.automount"
+          "noauto"
+          "x-systemd.idle-timeout=60"
+          "x-systemd.device-timeout=5s"
+          "x-systemd.mount-timeout=5s"
+          "file_mode=0770"
+          "dir_mode=0770"
+          "gid=100"
+        ];
+      in
+      [ "${automountOpts},credentials=${config.sops.secrets."cifs_credentials.txt".path}" ];
   };
 
-  swapDevices = [{device = "/dev/disk/by-uuid/d4e87924-8a27-4245-9885-827c5a3300b0";}];
+  swapDevices = [ { device = "/dev/disk/by-uuid/d4e87924-8a27-4245-9885-827c5a3300b0"; } ];
 
   # Enables DHCP on each ethernet and wireless interface. In case of scripted networking
   # (the default) this is the recommended approach. When using systemd-networkd it's

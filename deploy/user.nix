@@ -16,18 +16,18 @@ lib.mkIf meta.isRemote {
   };
 
   # trust user deploy to add binary caches
-  nix.settings.trusted-users = ["deploy"];
+  nix.settings.trusted-users = [ "deploy" ];
 
   # create the deployers user
-  users.groups.deployers = {};
+  users.groups.deployers = { };
 
   security.sudo.extraRules = [
     {
-      users = ["deploy"];
+      users = [ "deploy" ];
       commands = [
         {
           command = "ALL";
-          options = ["NOPASSWD"];
+          options = [ "NOPASSWD" ];
         }
       ];
     }
@@ -42,6 +42,6 @@ lib.mkIf meta.isRemote {
     fastConnection = lib.mkDefault true;
     # TODO: extract this out to a "tag" option?
     # and prevent adding tags to this?
-    sshOpts = lib.mkDefault [];
+    sshOpts = lib.mkDefault [ ];
   };
 }

@@ -3,11 +3,13 @@
   pkgs,
   config,
   ...
-}: let
+}:
+let
   fqdn = "vault.${config.hush.primarySLD}";
   host = "127.0.0.1";
   port = 10001;
-in {
+in
+{
   security.acme.primaryEntries = [
     {
       inherit fqdn;
@@ -18,7 +20,9 @@ in {
   services.nginx.virtualHosts."${fqdn}" = {
     forceSSL = true;
     useACMEHost = fqdn;
-    locations."/" = {proxyPass = "http://${host}:${toString port}";};
+    locations."/" = {
+      proxyPass = "http://${host}:${toString port}";
+    };
   };
 
   services.vaultwarden = {

@@ -5,7 +5,8 @@
   config,
   inputs,
   ...
-}: let
+}:
+let
   fqdn = "jellyfin.${config.hush.secondarySLD}";
   host = "127.0.0.1";
   # Can only be changed through UI.
@@ -23,14 +24,15 @@
   unstable = import inputs.jellyfin-nixpkgs-pin {
     system = "x86_64-linux";
     config.allowUnfree = true;
-    overlays = [jellyfin-ffmpeg-overlay];
+    overlays = [ jellyfin-ffmpeg-overlay ];
   };
-in {
+in
+{
   # TODO: organize this
   /*
-    imports = [
-    (import "${self}/overlays/jellyfin.nix")
-  ];
+      imports = [
+      (import "${self}/overlays/jellyfin.nix")
+    ];
   */
 
   nixpkgs.config.allowUnfree = true;
@@ -80,17 +82,17 @@ in {
       '';
     };
     /*
-    locations."/web/" = {
-          proxyPass = "http://${addr}";
-          extraConfig = ''
-            proxy_set_header Host $host;
-            proxy_set_header X-Real-IP $remote_addr;
-            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-            proxy_set_header X-Forwarded-Proto $scheme;
-            proxy_set_header X-Forwarded-Protocol $scheme;
-            proxy_set_header X-Forwarded-Host $http_host;
-          '';
-        };
+      locations."/web/" = {
+            proxyPass = "http://${addr}";
+            extraConfig = ''
+              proxy_set_header Host $host;
+              proxy_set_header X-Real-IP $remote_addr;
+              proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+              proxy_set_header X-Forwarded-Proto $scheme;
+              proxy_set_header X-Forwarded-Protocol $scheme;
+              proxy_set_header X-Forwarded-Host $http_host;
+            '';
+          };
     */
     extraConfig = ''
       client_max_body_size 20M;
@@ -107,7 +109,7 @@ in {
   };
 
   # open port 443 publicly
-  networking.firewall.allowedTCPPorts = [443];
+  networking.firewall.allowedTCPPorts = [ 443 ];
 
   boot.kernelPackages = pkgs.linuxPackages_latest;
 
@@ -125,10 +127,10 @@ in {
     ];
   };
 
-  boot.initrd.kernelModules = ["i915"];
+  boot.initrd.kernelModules = [ "i915" ];
 
   # low power h/w acceleration
-  boot.kernelParams = ["i915.enable_guc=3"];
+  boot.kernelParams = [ "i915.enable_guc=3" ];
 
   # install GuC/HuC firmware
   hardware.enableRedistributableFirmware = true;
@@ -139,30 +141,46 @@ in {
   environment.variables = {
     LIBVA_DRIVER_NAME = "iHD";
     VDPAU_DRIVER = "va_gl";
-    ONEVPL_SEARCH_PATH = lib.strings.makeLibraryPath (with pkgs; [unstable.vpl-gpu-rt intel-media-sdk]);
+    ONEVPL_SEARCH_PATH = lib.strings.makeLibraryPath (
+      with pkgs;
+      [
+        unstable.vpl-gpu-rt
+        intel-media-sdk
+      ]
+    );
   };
 
-  systemd.services.jellyfin.environment = let
-    dataDir = "/var/lib/jellyfin";
-    configDir = "/var/lib/jellyfin/config";
-    logDir = "/var/lib/jellyfin/log";
-  in {
-    LIBVA_DRIVER_NAME = "iHD";
-    VDPAU_DRIVER = "va_gl";
-    ONEVPL_SEARCH_PATH = lib.strings.makeLibraryPath (with pkgs; [unstable.vpl-gpu-rt intel-media-sdk]);
+  systemd.services.jellyfin.environment =
+    let
+      dataDir = "/var/lib/jellyfin";
+      configDir = "/var/lib/jellyfin/config";
+      logDir = "/var/lib/jellyfin/log";
+    in
+    {
+      LIBVA_DRIVER_NAME = "iHD";
+      VDPAU_DRIVER = "va_gl";
+      ONEVPL_SEARCH_PATH = lib.strings.makeLibraryPath (
+        with pkgs;
+        [
+          unstable.vpl-gpu-rt
+          intel-media-sdk
+        ]
+      );
 
-    JELLYFIN_DATA_DIR = dataDir;
-    JELLYFIN_CONFIG_DIR = configDir;
-    JELLYFIN_CACHE_DIR = "/var/cache/jellyfin";
-    JELLYFIN_LOG_DIR = logDir;
-  };
+      JELLYFIN_DATA_DIR = dataDir;
+      JELLYFIN_CONFIG_DIR = configDir;
+      JELLYFIN_CACHE_DIR = "/var/cache/jellyfin";
+      JELLYFIN_LOG_DIR = logDir;
+    };
 
   systemd.services.jellyfin.serviceConfig = {
-    ExecStart = lib.mkOverride 1 "${config.services.jellyfin.package}/bin/jellyfin --datadir '${config.systemd.services.jellyfin.environment.JELLYFIN_DATA_DIR}' --cachedir '${config.systemd.services.jellyfin.environment.JELLYFIN_CACHE_DIR}' ";
+    ExecStart =
+      lib.mkOverride 1
+        "${config.services.jellyfin.package}/bin/jellyfin --datadir '${config.systemd.services.jellyfin.environment.JELLYFIN_DATA_DIR}' --cachedir '${config.systemd.services.jellyfin.environment.JELLYFIN_CACHE_DIR}' ";
     WorkingDirectory = lib.mkOverride 1 "/var/lib/jellyfin";
   };
 
-  users.users.jellyfin.extraGroups = ["media"];
+  users.users.jellyfin.extraGroups = [ "media" ];
   users.users.jellyfin.uid = 999;
 
   services.jellyfin = {

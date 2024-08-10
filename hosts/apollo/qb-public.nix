@@ -1,8 +1,5 @@
-{
-  pkgs,
-  config,
-  ...
-}: let
+{ pkgs, config, ... }:
+let
   sld = config.hush.secondarySLD;
   fqdn = "qb-public.${sld}";
   host = "127.0.0.1";
@@ -11,7 +8,8 @@
   addr = "${host}:${toString port}";
 
   alias = "qbittorrent.${sld}";
-in {
+in
+{
   users.users.qbittorrent = {
     isSystemUser = true;
     home = "/mnt/data/config/qbittorrent/";
@@ -20,9 +18,9 @@ in {
 
   systemd.services.qbittorrent-public = {
     description = "qBittorrent Public Service";
-    after = ["network.target"];
+    after = [ "network.target" ];
     enable = true;
-    path = [pkgs.qbittorrent-nox];
+    path = [ pkgs.qbittorrent-nox ];
     script = ''
       qbittorrent-nox --configuration=public --webui-port=${toString port}
     '';
@@ -33,7 +31,7 @@ in {
       User = "qbittorrent";
       Group = "media";
     };
-    wantedBy = ["multi-user.target"];
+    wantedBy = [ "multi-user.target" ];
   };
 
   # qb-public is not open to the internet
@@ -45,11 +43,11 @@ in {
   ];
 
   # adding an alias
-  security.acme.certs."${fqdn}".extraDomainNames = [alias];
+  security.acme.certs."${fqdn}".extraDomainNames = [ alias ];
 
   services.nginx.virtualHosts."${fqdn}" = {
-    serverAliases = [alias];
-    listenAddresses = ["10.42.42.1"];
+    serverAliases = [ alias ];
+    listenAddresses = [ "10.42.42.1" ];
     forceSSL = true;
     useACMEHost = fqdn;
 

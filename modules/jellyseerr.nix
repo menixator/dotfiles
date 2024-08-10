@@ -4,12 +4,14 @@
   lib,
   ...
 }:
-with lib; let
+with lib;
+let
   cfg = config.services.jellyseerr;
-in {
-  meta.maintainers = [maintainers.camillemndn];
+in
+{
+  meta.maintainers = [ maintainers.camillemndn ];
 
-  disabledModules = ["services/misc/jellyseerr.nix"];
+  disabledModules = [ "services/misc/jellyseerr.nix" ];
 
   options.services.jellyseerr = {
     enable = mkEnableOption (mdDoc ''Jellyseerr, a requests manager for Jellyfin'');
@@ -39,8 +41,8 @@ in {
   config = mkIf cfg.enable {
     systemd.services.jellyseerr = {
       description = "Jellyseerr, a requests manager for Jellyfin";
-      after = ["network.target"];
-      wantedBy = ["multi-user.target"];
+      after = [ "network.target" ];
+      wantedBy = [ "multi-user.target" ];
       environment.PORT = toString cfg.port;
       serviceConfig = {
         Type = "exec";
@@ -48,7 +50,7 @@ in {
         WorkingDirectory = "${cfg.package}/libexec/jellyseerr/deps/jellyseerr";
         DynamicUser = true;
         ExecStart = "${cfg.package}/bin/jellyseerr";
-        BindPaths = ["/var/lib/jellyseerr/:${cfg.package}/libexec/jellyseerr/deps/jellyseerr/config/"];
+        BindPaths = [ "/var/lib/jellyseerr/:${cfg.package}/libexec/jellyseerr/deps/jellyseerr/config/" ];
         Restart = "on-failure";
         ProtectHome = true;
         ProtectSystem = "strict";
@@ -68,8 +70,6 @@ in {
       };
     };
 
-    networking.firewall = mkIf cfg.openFirewall {
-      allowedTCPPorts = [cfg.port];
-    };
+    networking.firewall = mkIf cfg.openFirewall { allowedTCPPorts = [ cfg.port ]; };
   };
 }

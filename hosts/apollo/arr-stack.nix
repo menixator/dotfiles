@@ -3,8 +3,10 @@
   inputs,
   config,
   ...
-}: let
-in {
+}:
+let
+in
+{
   #open nginx port on wireguard interface
   networking.firewall.preRefuseRules = ''
     # TODO remove me

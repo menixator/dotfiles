@@ -3,9 +3,10 @@
   pkgs,
   lib,
   ...
-}: {
+}:
+{
   # start nginx after wireguard
-  systemd.services.nginx.after = ["wireguard-wg-admin.service"];
+  systemd.services.nginx.after = [ "wireguard-wg-admin.service" ];
 
   # Otherwise nginx cannot bind to nonlocal addresses
   # Without it, nginx will give you error logs with '(99: Cannot assign requested address)'

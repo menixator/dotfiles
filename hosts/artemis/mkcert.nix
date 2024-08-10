@@ -1,4 +1,5 @@
-{pkgs, ...}: {
+{ pkgs, ... }:
+{
   security.pki.certificates = [
     ''
       -----BEGIN CERTIFICATE-----

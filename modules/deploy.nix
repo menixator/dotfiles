@@ -3,11 +3,13 @@
   lib,
   pkgs,
   ...
-}: let
+}:
+let
   types = lib.types;
   mkOption = lib.mkOption;
   nullOr = types.nullOr;
-in {
+in
+{
   options.deploy.nodeConfig = {
     sshUser = mkOption {
       type = nullOr types.str;

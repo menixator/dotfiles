@@ -3,12 +3,14 @@
   lib,
   meta,
   ...
-}: {
-  home.packages = with pkgs; let
-    caskaydia-cove-nerd-font = nerdfonts.override {fonts = ["CascadiaCode"];};
-  in [
-    caskaydia-cove-nerd-font
-  ];
+}:
+{
+  home.packages =
+    with pkgs;
+    let
+      caskaydia-cove-nerd-font = nerdfonts.override { fonts = [ "CascadiaCode" ]; };
+    in
+    [ caskaydia-cove-nerd-font ];
 
   programs.kitty = {
     enable = true;
