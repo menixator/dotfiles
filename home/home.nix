@@ -118,7 +118,7 @@
 
         alias gc="git checkout"
         alias gd="git diff"
-        alias gd="git diff --staged"
+        alias gds="git diff --staged"
         alias gs="git status"
       '';
   };
