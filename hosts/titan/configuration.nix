@@ -18,6 +18,12 @@
     #./wstunnel.nix
   ];
 
+  # only have longer timeouts for arm devices
+  deploy.nodeConfig = {
+    activationTimeout = 65535;
+    confirmTimeout = 65535;
+  };
+
   # turn off man pages
   documentation.man.enable = false;
   # Use the extlinux boot loader. (NixOS wants to enable GRUB by default)
@@ -112,7 +118,10 @@
   ];
 
   # enable password auth
-  services.openssh.settings.PasswordAuthentication = lib.mkOverride 99 true;
+  # TODO: disable this completely
+  services.openssh.settings.PasswordAuthentication = true;
+  # TODO: test if this is required for PasswordAuthentication to be possible.
+  services.openssh.settings.KbdInteractiveAuthentication = true;
   #services.openssh.passwordAuthentication = true;
 
   # Open ports in the firewall.

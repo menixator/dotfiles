@@ -105,8 +105,6 @@
     alejandra,
     ...
   } @ attrs: let
-    aarch64 = "aarch64-linux";
-    x86 = "x86_64-linux";
     summarize = import ./summarize;
 
     mkPkgsFor = system:
@@ -115,40 +113,17 @@
         config = {allowUnfree = true;};
       };
 
-    deploy-rs-x86 = import nixpkgs {
-      system = x86;
-      overlays = let
-        pkgs = mkPkgsFor x86;
-      in [
-        deploy-rs.overlay
-        (self: super: {
-          deploy-rs = {
-            inherit (pkgs) deploy-rs;
-            lib = super.deploy-rs.lib;
-          };
-        })
-      ];
-    };
-
-    deploy-rs-aarch64 = import nixpkgs {
-      system = aarch64;
-      overlays = let
-        pkgs = mkPkgsFor aarch64;
-      in [
-        deploy-rs.overlay
-        (self: super: {
-          deploy-rs = {
-            inherit (pkgs) deploy-rs;
-            lib = super.deploy-rs.lib;
-          };
-        })
-      ];
-    };
-
-    commonSysModules = [
+    commonSystemModules = [
       ./common/sys/configuration.nix
       ./modules/acme-ext.nix
+      ./deploy/user.nix
       sops.nixosModules.sops
+      private.nixosModules.hush
+    ];
+
+    commonHomeModules = [
+      private.nixosModules.hush
+      sops.homeManagerModules.sops
     ];
 
     extraArgs =
@@ -156,23 +131,133 @@
       // {
         inputs = attrs;
       };
+
+    # NOTE: system.extraDependencies adds stuff to the derivation without adding it
+    # to the path anywhere
+
+    relevantSystems = ["x86_64-linux" "aarch64-linux"];
+
+    nixpkgsMap = builtins.listToAttrs (map (system: {
+        name = system;
+        value = mkPkgsFor system;
+      })
+      relevantSystems);
+
+    deploypkgsMap = builtins.listToAttrs (map (system: let
+        pkgs = nixpkgsMap."${system}";
+
+        deployLibOverlay = self: super: {
+          deploy-rs = {
+            inherit (pkgs) deploy-rs;
+            lib = super.deploy-rs.lib;
+          };
+        };
+      in {
+        name = system;
+        value = import nixpkgs {
+          system = system;
+
+          overlays = [
+            deploy-rs.overlay
+            deployLibOverlay
+          ];
+        };
+      })
+      relevantSystems);
+
+    #meta = {
+    #  remote = false;
+    #  arm = false;
+    #  graphical = false;
+    #};
+    mkSystem = {
+      # the system architecture
+      system,
+      meta,
+      extraModules,
+    }:
+      nixpkgs.lib.nixosSystem {
+        inherit system;
+        specialArgs = extraArgs // {inherit meta;};
+        modules = commonSystemModules ++ extraModules;
+      };
+
+    mkHome = {
+      # the system architecture
+      system,
+      meta,
+      extraModules,
+    }:
+      home-manager.lib.homeManagerConfiguration {
+        pkgs = nixpkgsMap."${system}";
+        # Specify your home configuration modules here, for example,
+        # the path to your home.nix.
+        modules =
+          commonHomeModules
+          ++ extraModules;
+
+        # Optionally use extraSpecialArgs
+        # to pass through arguments to home.nix
+        extraSpecialArgs = extraArgs // {inherit meta;};
+      };
   in rec {
     formatter.x86_64-linux = alejandra.defaultPackage.x86_64-linux;
-    formatter."${aarch64}" = alejandra.defaultPackage."${aarch64}";
+    formatter.aarch64-linux = alejandra.defaultPackage.aarch64-linux;
 
-    nixosConfigurations.titan = nixpkgs.lib.nixosSystem {
-      system = aarch64;
-      specialArgs = extraArgs;
-      modules =
-        commonSysModules
-        ++ [
+    images.titan = nixosConfigurations.titan.config.system.build.sdImage;
+
+    nixosSummary.titan = summarize self.nixosConfigurations.titan;
+    nixosSummary.apollo = summarize self.nixosConfigurations.apollo;
+    nixosSummary.artemis = summarize self.nixosConfigurations.artemis;
+
+    nixosConfigurations = {
+      artemis = mkSystem {
+        system = "x86_64-linux";
+
+        meta = {
+          isRemote = false;
+          isGraphical = true;
+        };
+        extraModules = [./hosts/artemis/configuration.nix];
+      };
+
+      badalchemy = mkSystem {
+        system = "x86_64-linux";
+
+        meta = {
+          isRemote = true;
+          isGraphical = false;
+        };
+        extraModules = [
+          private.nixosModules.x-server
+          ./hosts/badalchemy/configuration.nix
+        ];
+      };
+
+      apollo = mkSystem {
+        system = "x86_64-linux";
+
+        meta = {
+          isRemote = true;
+          isGraphical = false;
+        };
+
+        extraModules = [
+          nixos-hardware.nixosModules.common-gpu-intel
+          ./hosts/apollo/configuration.nix
+        ];
+      };
+
+      titan = mkSystem {
+        system = "aarch64-linux";
+        meta = {
+          isRemote = true;
+          isGraphical = false;
+        };
+        extraModules = [
           #"${nixpkgs}/nixos/modules/installer/sd-card/sd-image-aarch64.nix"
-          {nixpkgs.overlays = [(import rust-overlay)];}
-
-          private.nixosModules.hush
           nixos-hardware.nixosModules.raspberry-pi-4
           private.nixosModules.x-client
-          ./deploy/user.nix
           ./hosts/titan/configuration.nix
           # sun4i-drm kernel module is not supposed to be added
           #https://github.com/NixOS/nixpkgs/issues/126755
@@ -185,186 +270,131 @@
             ];
           })
         ];
+      };
     };
 
-    images.titan = nixosConfigurations.titan.config.system.build.sdImage;
+    homeConfigurations = {
+      "menixator@artemis" = mkHome {
+        system = "x86_64-linux";
 
-    nixosSummary.titan = summarize self.nixosConfigurations.titan;
-    nixosSummary.apollo = summarize self.nixosConfigurations.apollo;
-    nixosSummary.artemis = summarize self.nixosConfigurations.artemis;
+        meta = {
+          isRemote = false;
+          isGraphical = true;
+        };
 
-    nixosConfigurations.artemis = nixpkgs.lib.nixosSystem {
-      system = x86;
-      specialArgs = attrs // {inputs = attrs;};
-      modules =
-        commonSysModules
-        ++ [
-          {
-            system.extraDependencies = [alejandra.defaultPackage.${x86}];
-          }
-        ]
-        ++ [./hosts/artemis/configuration.nix];
-    };
-
-    nixosConfigurations.badalchemy = nixpkgs.lib.nixosSystem {
-      system = x86;
-      specialArgs = extraArgs;
-      modules =
-        commonSysModules
-        ++ [
-          {nixpkgs.overlays = [(import rust-overlay)];}
-          private.nixosModules.hush
-          ./deploy/user.nix
-          ./hosts/badalchemy/configuration.nix
-          private.nixosModules.x-server
+        extraModules = [
+          ./home/home.nix
+          ./home/fonts.nix
+          ./home/kitty.nix
+          ./home/xorg-utils.nix
+          ./home/ssh.nix
         ];
-    };
+      };
 
-    nixosConfigurations.apollo = nixpkgs.lib.nixosSystem {
-      system = x86;
-      specialArgs = extraArgs;
-      modules =
-        commonSysModules
-        ++ [
-          private.nixosModules.hush
-          nixos-hardware.nixosModules.common-gpu-intel
-          ./deploy/user.nix
-          ./hosts/apollo/configuration.nix
+      "menixator@titan" = mkHome {
+        system = "aarch64-linux";
+
+        meta = {
+          isRemote = true;
+          isGraphical = false;
+        };
+
+        extraModules = [
+          ./home/home.nix
         ];
-    };
+      };
 
-    homeConfigurations."menixator@artemis" = home-manager.lib.homeManagerConfiguration {
-      pkgs = mkPkgsFor x86;
-      # Specify your home configuration modules here, for example,
-      # the path to your home.nix.
-      modules = [
-        private.nixosModules.hush
-        sops.homeManagerModules.sops
-        ./home/home.nix
-        ./home/graphical.nix
-      ];
+      # non-remote, non-graphical default config
+      "menixator" = mkHome {
+        system = "x86_64-linux";
 
-      # Optionally use extraSpecialArgs
-      # to pass through arguments to home.nix
-      extraSpecialArgs = extraArgs;
-    };
-
-    homeConfigurations.menixator = home-manager.lib.homeManagerConfiguration {
-      pkgs = mkPkgsFor x86;
-      # Specify your home configuration modules here, for example,
-      # the path to your home.nix.
-      modules = [
-        private.nixosModules.hush
-        ./home/home.nix
-        sops.homeManagerModules.sops
-      ];
-
-      # Optionally use extraSpecialArgs
-      # to pass through arguments to home.nix
-      extraSpecialArgs = extraArgs;
-    };
-
-    homeConfigurations."menixator@apollo" = home-manager.lib.homeManagerConfiguration {
-      pkgs = mkPkgsFor x86;
-      # Specify your home configuration modules here, for example,
-      # the path to your home.nix.
-      modules = [
-        private.nixosModules.hush
-        ./home/home.nix
-        ./home/storage-ssh.nix
-        sops.homeManagerModules.sops
-      ];
-
-      # Optionally use extraSpecialArgs
-      # to pass through arguments to home.nix
-      extraSpecialArgs = extraArgs;
-    };
-
-    homeConfigurations."menixator@titan" = home-manager.lib.homeManagerConfiguration {
-      pkgs = mkPkgsFor aarch64;
-      # Specify your home configuration modules here, for example,
-      # the path to your home.nix.
-      modules = [./home/home.nix sops.homeManagerModules.sops];
-
-      # Optionally use extraSpecialArgs
-      # to pass through arguments to home.nix
-      extraSpecialArgs = extraArgs;
-    };
-
-    deploy.nodes.badalchemy = {
-      #sshOpts = [ "-p" "2221" ];
-      hostname = "badalchemy";
-      fastConnection = true;
-      profiles = {
-        system = {
-          sshUser = "deploy";
-          path =
-            deploy-rs-x86.deploy-rs.lib.activate.nixos
-            self.nixosConfigurations.badalchemy;
-          user = "root";
-          remoteBuild = true;
-          tempPath = "/home/deploy/.tmp";
+        meta = {
+          isRemote = false;
+          isGraphical = false;
         };
-        home-manager = {
-          sshUser = "deploy";
-          user = "menixator";
-          profilePath = "/home/menixator/.local/state/nix/profiles/home-manager";
-          path =
-            deploy-rs-x86.deploy-rs.lib.activate.home-manager
-            self.homeConfigurations.menixator;
-          remoteBuild = true;
-          tempPath = "/home/menixator/.cache/deploy-rs";
+
+        extraModules = [
+          ./home/home.nix
+        ];
+      };
+
+      "menixator@badalchemy" = mkHome {
+        system = "x86_64-linux";
+
+        meta = {
+          isRemote = true;
+          isGraphical = false;
         };
+
+        extraModules = [
+          ./home/home.nix
+        ];
+      };
+
+      "menixator@apollo" = mkHome {
+        system = "x86_64-linux";
+
+        meta = {
+          isRemote = true;
+          isGraphical = false;
+        };
+
+        extraModules = [
+          ./home/home.nix
+        ];
       };
     };
 
-    deploy.nodes.apollo = {
-      #sshOpts = [ "-p" "2221" ];
-      hostname = "apollo";
-      fastConnection = true;
-      profiles = {
-        system = {
-          sshUser = "deploy";
-          path =
-            deploy-rs-x86.deploy-rs.lib.activate.nixos
-            self.nixosConfigurations.apollo;
-          user = "root";
-          remoteBuild = true;
-          tempPath = "/home/deploy/.tmp";
+    deploy = {
+      nodes = let
+        deployConfig = {
+          primaryUser = "menixator";
         };
 
-        home-manager = {
-          sshUser = "deploy";
-          user = "menixator";
-          profilePath = "/home/menixator/.local/state/nix/profiles/home-manager";
-          path =
-            deploy-rs-x86.deploy-rs.lib.activate.home-manager
-            self.homeConfigurations."menixator@apollo";
-          remoteBuild = true;
-          tempPath = "/home/menixator/.cache/deploy-rs";
-        };
-      };
+        findHomeForSystem = systemName: user: let
+          warningMessage = ''
+            could not find homeConfigurations.'${user}@${systemName}'.
+            falling back to homeConfigurations."${user}" for '${systemName}'
+          '';
+        in
+          if self.homeConfigurations ? "${user}@${systemName}"
+          then self.homeConfigurations."${user}@${systemName}"
+          else if self.homeConfigurations ? "${user}"
+          then (nixpkgs.lib.info warningMessage self.homeConfigurations."${user}")
+          else throw "could not find an appropriate home for '${systemName}' for user '${user}'";
+
+        mkDeployNode = systemName: config: let
+          system = config.pkgs.system;
+          deploy = deploypkgsMap."${system}".deploy-rs;
+          meta = config._module.specialArgs.meta;
+          nodeConfig = nixpkgs.lib.attrsets.filterAttrs (k: v: v != null) config.config.deploy.nodeConfig;
+        in
+          nodeConfig
+          // {
+            hostname = systemName;
+            # always system first then home-manager
+            profilesOrder = ["system" "home-manager"];
+            profiles = {
+              system = {
+                path = deploy.lib.activate.nixos config;
+              };
+
+              home-manager = let
+                foundHome = findHomeForSystem systemName deployConfig.primaryUser;
+              in {
+                user = foundHome.config.home.username;
+                # This is the local profile for the user
+                # $XDG_STATE_HOME/nix/profiles
+                # https://nix.dev/manual/nix/2.22/command-ref/files/profiles#profiles
+                profilePath = "${foundHome.config.xdg.stateHome}/nix/profiles/deployable-home";
+                path = deploy.lib.activate.home-manager foundHome;
+                tempPath = foundHome.config.home.homeDirectory;
+              };
+            };
+          };
+      in (builtins.mapAttrs mkDeployNode self.nixosConfigurations);
     };
 
-    deploy.nodes.titan = {
-      #sshOpts = [ "-p" "2221" ];
-      hostname = "titan";
-      fastConnection = true;
-      profiles = {
-        system = {
-          sshUser = "deploy";
-          path =
-            deploy-rs-aarch64.deploy-rs.lib.activate.nixos
-            self.nixosConfigurations.titan;
-          user = "root";
-          tempPath = "/home/deploy/.tmp";
-        };
-      };
-    };
-
-    checks =
-      builtins.mapAttrs
-      (system: deployLib: deployLib.deployChecks self.deploy)
-      deploy-rs.lib;
+    checks = builtins.mapAttrs (system: deployLib: deployLib.deployChecks self.deploy) deploy-rs.lib;
   };
 }

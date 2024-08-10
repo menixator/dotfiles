@@ -1,8 +1,11 @@
 {
   pkgs,
   config,
+  self,
+  lib,
   ...
 }: {
+  imports = [./deploy-ssh.nix];
   # TODO: gpg-agent
 
   programs.ssh = {
@@ -32,7 +35,6 @@
       "router" = {
         hostname = "192.168.100.1";
         user = "root";
-
         extraOptions = {
           PubkeyAuthentication = "yes";
           AddKeysToAgent = "yes";
@@ -41,7 +43,7 @@
 
       "${config.hush.badalchemy.sshMatchStanza}" = {
         hostname = "${config.hush.badalchemy.ip}";
-        user = "menixator";
+        user = config.home.username;
         identityFile = "~/.ssh/id_ed25519";
         identitiesOnly = true;
         extraOptions = {

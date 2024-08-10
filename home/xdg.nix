@@ -2,6 +2,7 @@
   config,
   lib,
   pkgs,
+  meta,
   ...
 }: {
   # enable xdg base directories
@@ -9,19 +10,22 @@
   xdg = {
     enable = true;
 
-    userDirs = {
-      enable = true;
+    userDirs = let
+      home = config.home.homeDirectory;
+    in {
+      # only create/manage if it is a graphical unit userDirs
+      enable = lib.mkIf meta.isGraphical true;
       createDirectories = true;
 
       # Setting the xdg dirs to use lowercase names.
-      desktop = "$HOME/desktop";
-      documents = "$HOME/documents";
-      download = "$HOME/download";
-      music = "$HOME/music";
-      pictures = "$HOME/pictures";
-      publicShare = "$HOME/public";
-      templates = "$HOME/templates";
-      videos = "$HOME/videos";
+      desktop = "${home}/desktop";
+      documents = "${home}/documents";
+      download = "${home}/download";
+      music = "${home}/music";
+      pictures = "${home}/pictures";
+      publicShare = "${home}/public";
+      templates = "${home}/templates";
+      videos = "${home}/videos";
     };
   };
 }

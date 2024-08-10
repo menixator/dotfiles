@@ -43,13 +43,7 @@ clean-sys:
 fmt:
       nix fmt
 clean-home:
-      #!/usr/bin/env sh
-      GENERATIONS_TO_DELETE=$(home-manager generations| tail -n +2 | cut -c23- | cut -d "-" -f1  | tr -s '\n' ' ')
-      if [[ "$GENERATIONS_TO_DELETE" != "" ]]; then
-         home-manager remove-generations $GENERATIONS_TO_DELETE
-         sudo nix store gc -vvv
-      else
-         echo No other home-manager generations exist. Doing nothing.
-      fi
+      home-manager expire-generations -1sec
+      sudo nix store gc -vvv
 
 
