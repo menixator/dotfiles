@@ -465,7 +465,11 @@
             pkgs.mkShell {
               name = "dotfiles";
               buildInputs = with pkgs; [ nil ];
-              shellHook = self.checks.${system}.pre-commit-check.shellHook;
+              shellHook =
+                self.checks.${system}.pre-commit-check.shellHook
+                + ''
+                  export PRE_COMMIT_COLOR=never
+                '';
             };
         }) relevantSystems
       );
