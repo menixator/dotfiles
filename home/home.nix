@@ -6,9 +6,7 @@
 }: {
   imports = [
     ../common/modules/xserver.nix
-    #../common/modules/neovim
     ./nvim/nvim.nix
-    ./ssh.nix
     ./starship.nix
     ./xdg.nix
   ];
@@ -143,7 +141,6 @@
     #binutils
     bear
     fd
-    (tree-sitter.withPlugins (_: tree-sitter.allGrammars))
     tree
     ripgrep
     findutils

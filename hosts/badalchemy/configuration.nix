@@ -8,6 +8,7 @@
   ...
 }: {
   imports = [
+    "${self}/common/fallenbagel.nix"
     ./hardware.nix
     #./coredns.nix
     #./wireguard-dns.nix

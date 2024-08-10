@@ -18,6 +18,7 @@
     "${self}/modules/tproxy.nix"
     "${self}/modules/adguardhome.nix"
     "${self}/modules/nginx-ext.nix"
+    "${self}/modules/deploy.nix"
     ../../common/features/wireshark.nix
     ./netns.nix
     ./nginx-null.nix
@@ -79,6 +80,8 @@
       # Deduplicate and optimize nix store
       auto-optimise-store = true;
 
+      use-xdg-base-directories = true;
+
       #nix-community.cachix.org is for nix community gh repos
       substituters = [
         "https://nix-community.cachix.org"
@@ -122,7 +125,6 @@
     packages = with pkgs; [];
     openssh.authorizedKeys.keys = [
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIB60KiQOL+YTfcM6OVEV5ycbJrmhhWhwrbtVeg5qLX6M menixator@artemis"
-      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGKd0pAQ8P0DczLMSFdnUi9DqK3NSwxKJcNxHLDl3KTH menixator@titan"
     ];
   };
 
@@ -142,6 +144,7 @@
     settings = {
       PermitRootLogin = lib.mkDefault "no";
       PasswordAuthentication = lib.mkDefault false;
+      KbdInteractiveAuthentication = lib.mkDefault false;
     };
   };
 
