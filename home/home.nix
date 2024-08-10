@@ -59,6 +59,7 @@
   programs.direnv = {
     enable = true;
     config.global.hide_env_diff = true;
+    config.global.warn_timeout = 0;
     nix-direnv.enable = true;
   };
 
