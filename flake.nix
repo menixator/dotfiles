@@ -51,6 +51,7 @@
         flake-compat.follows = "flake-compat";
         home-manager.follows = "home-manager";
         git-hooks.follows = "git-hooks";
+        treefmt-nix.follows = "treefmt-nix";
 
       };
     };
@@ -85,7 +86,14 @@
       };
     };
 
-    treefmt-nix.url = "github:numtide/treefmt-nix";
+    treefmt-nix = {
+      url = "github:numtide/treefmt-nix";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+
+      };
+
+    };
 
   };
 
