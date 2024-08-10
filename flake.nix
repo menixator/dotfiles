@@ -77,13 +77,6 @@
     flake-compat.flake = false;
 
     systems.url = "github:nix-systems/default";
-    pre-commit-hooks = {
-      url = "github:cachix/pre-commit-hooks.nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-      inputs.nixpkgs-stable.follows = "nixpkgs";
-      inputs.flake-compat.follows = "flake-compat";
-      inputs.gitignore.follows = "gitignore";
-    };
 
     gitignore = {
       url = "github:hercules-ci/gitignore.nix";
@@ -104,7 +97,7 @@
       nixos-hardware,
       private,
       deploy-rs,
-      pre-commit-hooks,
+      git-hooks,
       ...
     }@attrs:
     let
@@ -426,10 +419,12 @@
       checks = (
         builtins.mapAttrs (system: deployLib: {
           deployChecks = deployLib.deployChecks self.deploy;
-          pre-commit-check = pre-commit-hooks.lib.${system}.run {
+          pre-commit-check = git-hooks.lib.${system}.run {
             src = ./.;
             hooks = {
               convco.enable = true;
+              nixfmt.enable = true;
+              nixfmt.package = nixpkgs.legacyPackages."${system}".nixfmt-rfc-style;
             };
           };
 
