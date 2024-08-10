@@ -22,15 +22,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    alejandra = {
-      url = "github:menixator/alejandra";
-      #url = "github:menixator/nixos-nftables";
-      inputs = {
-        nixpkgs.follows = "nixpkgs";
-        flakeCompat.follows = "flake-compat";
-      };
-    };
-
     sops = {
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -105,7 +96,6 @@
       private,
       deploy-rs,
       rust-overlay,
-      alejandra,
       ...
     }@attrs:
     let
