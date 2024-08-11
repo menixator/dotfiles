@@ -168,14 +168,14 @@
             deployLibOverlay = self: super: {
               deploy-rs = {
                 inherit (pkgs) deploy-rs;
-                lib = super.deploy-rs.lib;
+                inherit (super.deploy-rs) lib;
               };
             };
           in
           {
             name = system;
             value = import nixpkgs {
-              system = system;
+              inherit system;
 
               overlays = [
                 deploy-rs.overlay
@@ -238,6 +238,7 @@
               # which would require building the package to get a development shell
               programs.nixfmt.enable = true;
               programs.nixfmt.package = pkgs.nixfmt-rfc-style;
+              programs.statix.enable = true;
             };
           in
           {
@@ -406,19 +407,17 @@
                   falling back to homeConfigurations."${user}" for '${systemName}'
                 '';
               in
-              if self.homeConfigurations ? "${user}@${systemName}" then
-                self.homeConfigurations."${user}@${systemName}"
-              else if self.homeConfigurations ? "${user}" then
+              self.homeConfigurations."${user}@${systemName}" or (if self.homeConfigurations ? "${user}" then
                 (nixpkgs.lib.info warningMessage self.homeConfigurations."${user}")
               else
-                throw "could not find an appropriate home for '${systemName}' for user '${user}'";
+                throw "could not find an appropriate home for '${systemName}' for user '${user}'");
 
             mkDeployNode =
               systemName: config:
               let
-                system = config.pkgs.system;
+                inherit (config.pkgs) system;
                 deploy = deploypkgsMap."${system}".deploy-rs;
-                meta = config._module.specialArgs.meta;
+                inherit (config._module.specialArgs) meta;
                 nodeConfig = nixpkgs.lib.attrsets.filterAttrs (k: v: v != null) config.config.deploy.nodeConfig;
               in
               nodeConfig
@@ -450,11 +449,10 @@
                 };
               };
           in
-          (builtins.mapAttrs mkDeployNode self.nixosConfigurations);
+          builtins.mapAttrs mkDeployNode self.nixosConfigurations;
       };
 
-      checks = (
-        builtins.mapAttrs (system: deployLib: {
+      checks = builtins.mapAttrs (system: deployLib: {
           deployChecks = deployLib.deployChecks self.deploy;
           pre-commit-check = git-hooks.lib.${system}.run {
             src = ./.;
@@ -465,8 +463,7 @@
             };
           };
 
-        }) deploy-rs.lib
-      );
+        }) deploy-rs.lib;
       devShell = builtins.listToAttrs (
         map (system: {
           name = system;
