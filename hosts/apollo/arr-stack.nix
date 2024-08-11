@@ -4,8 +4,6 @@
   config,
   ...
 }:
-let
-in
 {
   #open nginx port on wireguard interface
   networking.firewall.preRefuseRules = ''

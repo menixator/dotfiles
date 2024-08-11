@@ -158,8 +158,8 @@ in
         refuse_any = true;
         rewrites =
           let
-            primarySLD = config.hush.primarySLD;
-            secondarySLD = config.hush.secondarySLD;
+            inherit (config.hush) primarySLD;
+            inherit (config.hush) secondarySLD;
           in
           [
             {
@@ -189,7 +189,7 @@ in
               # only the non-publicized entries
               (builtins.filter (entry: !entry.publicized))
               (map (entry: [ entry.fqdn ] ++ apolloAcme.certs."${entry.fqdn}".extraDomainNames))
-              (lib.flatten)
+              lib.flatten
               (map (fqdn: {
                 domain = fqdn;
                 answer = "10.42.42.1";

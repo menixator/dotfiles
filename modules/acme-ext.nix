@@ -60,7 +60,7 @@ in
   config =
     let
       cfg = config;
-      acme = cfg.security.acme;
+      inherit (cfg.security) acme;
     in
     lib.mkIf (((builtins.length acme.primaryEntries) + (builtins.length acme.secondaryEntries)) > 0) {
       sops.secrets."acme/linode_token" = lib.mkIf ((builtins.length acme.primaryEntries) > 0) {
@@ -69,7 +69,7 @@ in
 
         # only acme user / a user who belongs to acme group can read it
         owner = config.users.users.acme.name;
-        group = config.users.users.acme.group;
+        inherit (config.users.users.acme) group;
       };
 
       sops.secrets."acme/cloudflare_token" = lib.mkIf ((builtins.length acme.secondaryEntries) > 0) {
@@ -78,7 +78,7 @@ in
 
         # only acme user / a user who belongs to acme group can read it
         owner = config.users.users.acme.name;
-        group = config.users.users.acme.group;
+        inherit (config.users.users.acme) group;
       };
 
       # allow nginx to access certs

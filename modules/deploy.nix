@@ -5,9 +5,9 @@
   ...
 }:
 let
-  types = lib.types;
-  mkOption = lib.mkOption;
-  nullOr = types.nullOr;
+  inherit (lib) types;
+  inherit (lib) mkOption;
+  inherit (types) nullOr;
 in
 {
   options.deploy.nodeConfig = {
@@ -27,47 +27,47 @@ in
     };
 
     fastConnection = mkOption {
-      type = nullOr (types.bool);
+      type = nullOr types.bool;
       default = null;
     };
 
     autoRollback = mkOption {
-      type = nullOr (types.bool);
+      type = nullOr types.bool;
       default = null;
     };
 
     confirmTimeout = mkOption {
-      type = nullOr (types.ints.u16);
+      type = nullOr types.ints.u16;
       default = null;
     };
 
     activationTimeout = mkOption {
-      type = nullOr (types.ints.u16);
+      type = nullOr types.ints.u16;
       default = null;
     };
 
     tempPath = mkOption {
-      type = nullOr (types.str);
+      type = nullOr types.str;
       default = null;
     };
 
     magicRollback = mkOption {
-      type = nullOr (types.bool);
+      type = nullOr types.bool;
       default = null;
     };
 
     sudo = mkOption {
-      type = nullOr (types.bool);
+      type = nullOr types.bool;
       default = null;
     };
 
     remoteBuild = mkOption {
-      type = nullOr (types.bool);
+      type = nullOr types.bool;
       default = null;
     };
 
     interactiveSudo = mkOption {
-      type = nullOr (types.bool);
+      type = nullOr types.bool;
       default = null;
     };
   };

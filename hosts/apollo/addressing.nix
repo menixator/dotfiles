@@ -2,12 +2,12 @@
 let
   hush = config.hush.apollo;
 
-  ip = hush.ip;
-  netmask = hush.netmask;
+  inherit (hush) ip;
+  inherit (hush) netmask;
   gw = hush.gateway;
 
-  ip6 = hush.ip6;
-  netmask6 = hush.netmask6;
+  inherit (hush) ip6;
+  inherit (hush) netmask6;
   gw6 = hush.gateway6;
 
   mac = "08:bf:b8:15:71:76";

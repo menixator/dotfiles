@@ -8,7 +8,7 @@
 
     cfg = nixosSystem.config;
 
-    fetchProp = value: propName: if value ? "${propName}" then value."${propName}" else null;
+    fetchProp = value: propName: value."${propName}" or null;
   in
   {
     hostname = cfg.networking.hostName;
@@ -24,14 +24,14 @@
     nvidia.driverVersion = cfg.hardware.nvidia.package.version;
     nvidia.prime =
       let
-        prime = cfg.hardware.nvidia.prime;
+        inherit (cfg.hardware.nvidia) prime;
       in
       mkIf (
         prime.sync.enable || prime.offload.enable || prime.reverseSync.enable
       ) cfg.hardware.nvidia.prime;
     nvidia.inferredPrimeMode =
       let
-        prime = cfg.hardware.nvidia.prime;
+        inherit (cfg.hardware.nvidia) prime;
       in
       mkIf (prime.sync.enable || prime.offload.enable || prime.reverseSync.enable) (
         if prime.sync.enable then

@@ -13,7 +13,7 @@ let
         Channels = with options.channels; {
           cliprdr = clipboardRedirection;
           rdpsnd = soundRedirection;
-          rail = rail;
+          inherit rail;
           drdynvc = additionalDynamicVirtualChannels;
         };
 
@@ -28,25 +28,25 @@ let
         };
 
         Globals = with options.globals; {
-          autorun = autorun;
+          inherit autorun;
           bitmap_cache = bitmapCache;
           new_cursors = newCursors;
           allow_channels = allowChannels;
           allow_multimon = allowMultipleMonitors;
           bulk_compression = bulkCompression;
           bitmap_compression = bitmapCompression;
-          certificate = certificate;
+          inherit certificate;
           rsakeys_ini = rsaKeysIniPath;
           keymaps_path = keymapsPath;
 
           key_file = keyFile;
           channel_code = channelCode;
           crypt_level = cryptLevel;
-          fork = fork;
+          inherit fork;
           hide_log_window = hideLogWindow;
           max_bpp = maxBitsPerPixel;
           maperrortxt = pamErrorText;
-          port = port;
+          inherit port;
           domain_user_separator = domainUserSeparator;
           enable_token_login = enableTokenLogin;
           security_layer = securityLayer;
@@ -58,28 +58,28 @@ let
           tcp_recv_buffer_bytes = tcpRecvBufferBytes;
           tls_ciphers = tlsCiphers;
           use_fastpath = useFastPath;
-          black = black;
-          grey = grey;
+          inherit black;
+          inherit grey;
           dark_grey = darkGrey;
-          blue = blue;
-          darkBlue = darkBlue;
-          white = white;
-          red = red;
-          green = green;
-          background = background;
+          inherit blue;
+          inherit darkBlue;
+          inherit white;
+          inherit red;
+          inherit green;
+          inherit background;
         };
       };
       connections = mapAttrs (
         name: connection: with connection; {
-          name = name;
-          username = username;
-          password = password;
-          ip = ip;
-          port = port;
+          inherit name;
+          inherit username;
+          inherit password;
+          inherit ip;
+          inherit port;
           xserverbpp = xserverBitsPerPixel;
           disabled_encoding_mask = disabledEncodingMask;
-          code = code;
-          lib = connection.lib;
+          inherit code;
+          inherit (connection) lib;
           chansrvport = channelServerPort;
         }
       ) options.connections;
@@ -448,12 +448,12 @@ let
               #pamerrortxt
               # Max length: 256
               pamErrorText = mkOption {
-                type = types.nullOr (types.string);
+                type = types.nullOr types.string;
                 default = null;
               };
 
               port = mkOption {
-                type = types.nullOr (types.port);
+                type = types.nullOr types.port;
                 default = null;
               };
 

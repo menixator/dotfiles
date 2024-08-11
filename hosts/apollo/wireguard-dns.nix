@@ -14,7 +14,7 @@
 
     extraConfig =
       let
-        entries = (
+        entries =
           let
             apolloAcme = config.security.acme;
           in
@@ -24,11 +24,10 @@
             # only the non-publicized entries
             (builtins.filter (entry: !entry.publicized))
             (map (entry: [ entry.fqdn ] ++ apolloAcme.certs."${entry.fqdn}".extraDomainNames))
-            (lib.flatten)
+            lib.flatten
             (map (fqdn: "address=/${fqdn}/10.42.42.1"))
             (lib.concatStringsSep "\n")
-          ]
-        );
+          ];
       in
       ''
         interface=wg-admin

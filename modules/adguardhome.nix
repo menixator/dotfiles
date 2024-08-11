@@ -25,14 +25,13 @@ let
   };
 
   configFile =
-    let
-    in
-    (yaml.generate "AdguardHome.yaml" (recursiveUpdate cfg.settings baseConfig)).overrideAttrs (old: {
-      buildCommand = ''
-        ${old.buildCommand}
-        ${pkgs.adguardhome}/bin/adguardhome -c $out --check-config
-      '';
-    });
+    (yaml.generate "AdguardHome.yaml" (recursiveUpdate cfg.settings baseConfig)).overrideAttrs
+      (old: {
+        buildCommand = ''
+          ${old.buildCommand}
+          ${pkgs.adguardhome}/bin/adguardhome -c $out --check-config
+        '';
+      });
 in
 {
   disabledModules = [ "services/networking/adguardhome.nix" ];
@@ -74,7 +73,7 @@ in
     };
 
     settings = mkOption {
-      type = yaml.type;
+      inherit (yaml) type;
       default = { };
       description = lib.mdDoc ''
         AdGuard Home configuration. Refer to

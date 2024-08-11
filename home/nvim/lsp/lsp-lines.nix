@@ -1,4 +1,1 @@
-{ ... }:
-{
-  programs.nixvim.plugins.lsp-lines.enable = true;
-}
+_: { programs.nixvim.plugins.lsp-lines.enable = true; }
