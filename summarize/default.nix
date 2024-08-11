@@ -2,8 +2,6 @@
   nixosSystem:
   let
     mkIf = b: v: if b then v else null;
-    derivationToName = drv: drv.name;
-    derivationToVersion = drv: drv.version;
     derivationsToName = map (v: v.name);
 
     cfg = nixosSystem.config;

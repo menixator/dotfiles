@@ -2,7 +2,7 @@
   description = "Build image";
   inputs.nixpkgs.url = "github:nixos/nixpkgs/nixos-22.11";
   outputs =
-    { self, nixpkgs }:
+    { nixpkgs }:
     rec {
       nixosConfigurations.rpi4 = nixpkgs.lib.nixosSystem {
         modules = [

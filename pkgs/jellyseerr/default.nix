@@ -7,9 +7,6 @@
   fetchYarnDeps,
   python3,
 }:
-let
-  pin = lib.importJSON ./pin.json;
-in
 mkYarnPackage rec {
   pname = "jellyseerr";
   #inherit (pin) version;

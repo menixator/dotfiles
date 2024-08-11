@@ -1,10 +1,4 @@
-{
-  pkgs,
-  lib,
-  config,
-  self,
-  ...
-}:
+{ config, self, ... }:
 let
   fqdn = "firefly.${config.hush.primarySLD}";
 in

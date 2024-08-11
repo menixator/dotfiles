@@ -1,6 +1,5 @@
 # Auto-generated using compose2nix v0.2.1-pre.
-{ pkgs, lib, ... }:
-{
+_: {
   /*
       networking.firewall.preRefuseRules = ''
       # accept podman connections through firewall

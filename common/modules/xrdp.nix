@@ -6,8 +6,6 @@
 }:
 with lib;
 let
-  peek = value: lib.traceSeq value value;
-  inspect = value: ret: lib.traceSeq value ret;
   cfg = config.services.xrdp;
 
   confDir = pkgs.runCommand "xrdp.conf" { preferLocalBuild = true; } ''

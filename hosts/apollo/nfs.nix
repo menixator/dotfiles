@@ -1,5 +1,4 @@
-{ pkgs, ... }:
-{
+_: {
   #open nfs port on wireguard interface
   networking.firewall.preRefuseRules = ''
     iifname "wg-admin" tcp dport 111 counter accept

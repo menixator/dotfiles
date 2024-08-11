@@ -5,7 +5,7 @@
   nixpkgs.overlays = [
     (final: prev: {
       jellyfin-media-player = prev.jellyfin-media-player.overrideAttrs (
-        finalAttrs: prevAttrs: {
+        _finalAttrs: prevAttrs: {
           patches = (prevAttrs.patches or [ ]) ++ [
             (final.pkgs.writeText "jellyfin-media-player-skip-intro.patch"
               # diff

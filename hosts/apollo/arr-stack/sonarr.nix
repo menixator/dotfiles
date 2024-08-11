@@ -1,4 +1,4 @@
-{ config, lib, ... }:
+{ config, ... }:
 let
   fqdn = "sonarr.${config.hush.secondarySLD}";
   host = "127.0.0.1";

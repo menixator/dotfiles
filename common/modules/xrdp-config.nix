@@ -1,9 +1,4 @@
-{
-  config,
-  lib,
-  pkgs,
-  ...
-}:
+{ config, lib, ... }:
 with lib;
 let
   transformXrdpConfig =
@@ -237,12 +232,7 @@ let
       connections =
         let
           connectionsType = types.submodule (
-            {
-              name,
-              config,
-              options,
-              ...
-            }:
+            { name, options, ... }:
             {
               options = {
                 name = mkOption {

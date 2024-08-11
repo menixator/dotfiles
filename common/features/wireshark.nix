@@ -1,4 +1,4 @@
-{ config, pkgs, ... }:
+{ pkgs, ... }:
 {
   imports = [ ];
   # I wanted to install wireshark-cli/tshark only. Did not want the GUI at all.

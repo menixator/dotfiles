@@ -1,9 +1,4 @@
-{
-  lib,
-  config,
-  self,
-  ...
-}:
+{ lib, self, ... }:
 let
   # find the config option by respecting the order
   # https://github.com/serokell/deploy-rs?tab=readme-ov-file#generic-options
@@ -37,7 +32,7 @@ let
 in
 {
   programs.ssh.matchBlocks = lib.attrsets.mapAttrs' (
-    name: node:
+    name: _node:
     # TODO: if this is not defined?
     let
       sshUser = findDeployConfig name "system" "sshUser";

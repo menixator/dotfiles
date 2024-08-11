@@ -1,9 +1,4 @@
-{
-  pkgs,
-  lib,
-  meta,
-  ...
-}:
+{ pkgs, ... }:
 {
   home.packages =
     with pkgs;

@@ -1,5 +1,4 @@
 {
-  self,
   pkgs,
   lib,
   config,
@@ -13,7 +12,7 @@ let
   port = 8096;
   addr = "${host}:${toString port}";
 
-  jellyfin-ffmpeg-overlay = final: prev: {
+  jellyfin-ffmpeg-overlay = _final: prev: {
     jellyfin-ffmpeg = prev.jellyfin-ffmpeg.override {
       ffmpeg_6-full = prev.ffmpeg_6-full.override {
         withMfx = false;

@@ -7,7 +7,7 @@
     [
       (final: prev: {
         jellyfin-ffmpeg = prev.jellyfin-ffmpeg.overrideAttrs (
-          finalAttrs: prevAttrs: {
+          _finalAttrs: prevAttrs: {
             # keep the version as it is but append -with-libvpl to it
             version = prevAttrs.version + "-with-libvpl";
             buildInputs = prevAttrs.buildInputs ++ [ onevpl ];

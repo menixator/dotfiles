@@ -1,9 +1,4 @@
-{
-  pkgs,
-  self,
-  config,
-  ...
-}:
+{ self, config, ... }:
 {
   sops.secrets."wg/germany" = {
     format = "yaml";

@@ -1,4 +1,4 @@
-{ config, ... }:
+_:
 let
   mediaGid = 992;
 in
