@@ -233,12 +233,21 @@
             treefmtEval = treefmt-nix.lib.evalModule pkgs {
               # Used to find the project root
               projectRootFile = "flake.nix";
-              # This uses the version from Nixpkgs instead of the local one,
-              # which would require building the package to get a development shell
-              programs.nixfmt.enable = true;
-              programs.nixfmt.package = pkgs.nixfmt-rfc-style;
+              programs.nixfmt = {
+                # This uses the version from Nixpkgs instead of the local one,
+                # which would require building the package to get a development shell
+                enable = true;
+                package = pkgs.nixfmt-rfc-style;
+              };
               programs.statix.enable = true;
               programs.deadnix.enable = true;
+
+              settings = {
+                # global.excludes = [];
+                formatter.deadnix.priority = 1;
+                formatter.statix.priority = 2;
+                formatter.nixfmt.priority = 3;
+              };
             };
           in
           {
@@ -314,16 +323,13 @@
             ./hosts/titan/configuration.nix
             # sun4i-drm kernel module is not supposed to be added
             #https://github.com/NixOS/nixpkgs/issues/126755
-            (
-              _:
-              {
-                nixpkgs.overlays = [
-                  (_final: super: {
-                    makeModulesClosure = x: super.makeModulesClosure (x // { allowMissing = true; });
-                  })
-                ];
-              }
-            )
+            (_: {
+              nixpkgs.overlays = [
+                (_final: super: {
+                  makeModulesClosure = x: super.makeModulesClosure (x // { allowMissing = true; });
+                })
+              ];
+            })
           ];
         };
       };
