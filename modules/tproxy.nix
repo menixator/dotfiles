@@ -179,7 +179,7 @@ in
       ];
       systemd.services.tproxy =
         let
-          preRules = cfg.preRules;
+          inherit (cfg) preRules;
           excludeMark = builtins.toString cfg.excludeMark;
           dummyMark = builtins.toString cfg.dummyMark;
           dummyTableId = builtins.toString cfg.dummyTableId;

@@ -7,7 +7,7 @@
 with lib;
 let
   peek = value: lib.traceSeq value value;
-  inspect = value: ret: (lib.traceSeq) value ret;
+  inspect = value: ret: lib.traceSeq value ret;
   cfg = config.services.xrdp;
 
   confDir = pkgs.runCommand "xrdp.conf" { preferLocalBuild = true; } ''
@@ -57,7 +57,7 @@ in
     services.xrdp = {
       enable = mkEnableOption (lib.mdDoc "xrdp, the Remote Desktop Protocol server");
 
-      config = settings.config;
+      inherit (settings) config;
 
       package = mkOption {
         type = types.package;

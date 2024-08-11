@@ -75,7 +75,7 @@ in
     users.users = mkIf (cfg.user == "pymedusa") {
       pymedusa = {
         isSystemUser = true;
-        group = cfg.group;
+        inherit (cfg) group;
         home = cfg.dataDir;
         uid = 1003;
       };

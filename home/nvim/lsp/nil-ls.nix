@@ -1,5 +1,4 @@
-{ ... }:
-{
+_: {
   # TODO: prevent nil-ls from starting for binary scripts using nix-shell that aren't nix
   # It has single_file_support = true by default
 
