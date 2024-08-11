@@ -1,9 +1,4 @@
-{
-  lib,
-  meta,
-  config,
-  ...
-}:
+{ lib, meta, ... }:
 lib.mkIf meta.isRemote {
   users.users.deploy = {
     isNormalUser = true;

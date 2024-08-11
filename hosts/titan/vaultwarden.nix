@@ -1,9 +1,4 @@
-{
-  lib,
-  pkgs,
-  config,
-  ...
-}:
+{ config, ... }:
 let
   fqdn = "vault.${config.hush.primarySLD}";
   host = "127.0.0.1";

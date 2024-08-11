@@ -1,9 +1,4 @@
-{
-  pkgs,
-  lib,
-  self,
-  ...
-}:
+{ pkgs, lib, ... }:
 {
   imports = [
     ./hardware.nix

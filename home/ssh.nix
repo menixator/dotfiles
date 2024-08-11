@@ -1,10 +1,4 @@
-{
-  pkgs,
-  config,
-  self,
-  lib,
-  ...
-}:
+{ pkgs, config, ... }:
 {
   imports = [ ./deploy-ssh.nix ];
   # TODO: gpg-agent

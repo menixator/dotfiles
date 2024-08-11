@@ -1,5 +1,4 @@
-{ pkgs, ... }:
-{
+_: {
   security.pki.certificates = [
     ''
       -----BEGIN CERTIFICATE-----

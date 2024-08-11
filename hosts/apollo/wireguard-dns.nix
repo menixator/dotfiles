@@ -1,9 +1,4 @@
-{
-  lib,
-  self,
-  config,
-  ...
-}:
+{ lib, config, ... }:
 {
   # allow dns requests through
   networking.firewall.preRefuseRules = ''

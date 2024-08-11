@@ -1,11 +1,8 @@
 {
   nixvim,
-  nvim,
   #neovim-nightly-overlay,
   pkgs,
-  config,
   bleeding,
-  self,
   ...
 }:
 let

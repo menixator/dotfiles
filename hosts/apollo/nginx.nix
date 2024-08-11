@@ -1,9 +1,4 @@
-{
-  config,
-  pkgs,
-  lib,
-  ...
-}:
+{ config, ... }:
 {
   # start nginx after wireguard
   systemd.services.nginx.after = [ "wireguard-wg-admin.service" ];

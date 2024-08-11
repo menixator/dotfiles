@@ -1,9 +1,4 @@
-{
-  config,
-  pkgs,
-  lib,
-  ...
-}:
+{ pkgs, lib, ... }:
 {
   boot = {
     kernelPackages = lib.mkOverride 99 pkgs.linuxPackages_rpi4;

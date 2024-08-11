@@ -104,7 +104,6 @@
       self,
       nixpkgs,
       home-manager,
-      nft-firewall,
       sops,
       nixos-hardware,
       private,
@@ -165,7 +164,7 @@
           let
             pkgs = nixpkgsMap."${system}";
 
-            deployLibOverlay = self: super: {
+            deployLibOverlay = _self: super: {
               deploy-rs = {
                 inherit (pkgs) deploy-rs;
                 inherit (super.deploy-rs) lib;
@@ -239,6 +238,7 @@
               programs.nixfmt.enable = true;
               programs.nixfmt.package = pkgs.nixfmt-rfc-style;
               programs.statix.enable = true;
+              programs.deadnix.enable = true;
             };
           in
           {
@@ -315,10 +315,10 @@
             # sun4i-drm kernel module is not supposed to be added
             #https://github.com/NixOS/nixpkgs/issues/126755
             (
-              { pkgs, ... }:
+              _:
               {
                 nixpkgs.overlays = [
-                  (final: super: {
+                  (_final: super: {
                     makeModulesClosure = x: super.makeModulesClosure (x // { allowMissing = true; });
                   })
                 ];
@@ -407,18 +407,19 @@
                   falling back to homeConfigurations."${user}" for '${systemName}'
                 '';
               in
-              self.homeConfigurations."${user}@${systemName}" or (if self.homeConfigurations ? "${user}" then
-                (nixpkgs.lib.info warningMessage self.homeConfigurations."${user}")
-              else
-                throw "could not find an appropriate home for '${systemName}' for user '${user}'");
+              self.homeConfigurations."${user}@${systemName}" or (
+                if self.homeConfigurations ? "${user}" then
+                  (nixpkgs.lib.info warningMessage self.homeConfigurations."${user}")
+                else
+                  throw "could not find an appropriate home for '${systemName}' for user '${user}'"
+              );
 
             mkDeployNode =
               systemName: config:
               let
                 inherit (config.pkgs) system;
                 deploy = deploypkgsMap."${system}".deploy-rs;
-                inherit (config._module.specialArgs) meta;
-                nodeConfig = nixpkgs.lib.attrsets.filterAttrs (k: v: v != null) config.config.deploy.nodeConfig;
+                nodeConfig = nixpkgs.lib.attrsets.filterAttrs (_k: v: v != null) config.config.deploy.nodeConfig;
               in
               nodeConfig
               // {
@@ -453,17 +454,17 @@
       };
 
       checks = builtins.mapAttrs (system: deployLib: {
-          deployChecks = deployLib.deployChecks self.deploy;
-          pre-commit-check = git-hooks.lib.${system}.run {
-            src = ./.;
-            hooks = {
-              convco.enable = true;
-              treefmt.enable = true;
-              treefmt.package = treefmtEval.${system}.config.build.wrapper;
-            };
+        deployChecks = deployLib.deployChecks self.deploy;
+        pre-commit-check = git-hooks.lib.${system}.run {
+          src = ./.;
+          hooks = {
+            convco.enable = true;
+            treefmt.enable = true;
+            treefmt.package = treefmtEval.${system}.config.build.wrapper;
           };
+        };
 
-        }) deploy-rs.lib;
+      }) deploy-rs.lib;
       devShell = builtins.listToAttrs (
         map (system: {
           name = system;

@@ -1,6 +1,5 @@
 {
   lib,
-  pkgs,
   config,
   private,
   self,
@@ -157,10 +156,6 @@ in
         ratelimit_whitelist = [ ];
         refuse_any = true;
         rewrites =
-          let
-            inherit (config.hush) primarySLD;
-            inherit (config.hush) secondarySLD;
-          in
           [
             {
               answer = "192.168.100.2";

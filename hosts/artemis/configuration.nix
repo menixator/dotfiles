@@ -1,10 +1,4 @@
-{
-  config,
-  pkgs,
-  nixpkgs,
-  lib,
-  ...
-}:
+{ pkgs, ... }:
 {
   imports = [
     ./hardware.nix

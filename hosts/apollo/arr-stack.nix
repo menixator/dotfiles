@@ -1,10 +1,4 @@
-{
-  pkgs,
-  inputs,
-  config,
-  ...
-}:
-{
+_: {
   #open nginx port on wireguard interface
   networking.firewall.preRefuseRules = ''
     # TODO remove me
