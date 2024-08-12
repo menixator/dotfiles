@@ -111,6 +111,7 @@
       git-hooks,
       treefmt-nix,
       nix-index-database,
+      bleeding,
       ...
     }@attrs:
     let
@@ -242,6 +243,8 @@
               programs.statix.enable = true;
               programs.deadnix.enable = true;
 
+              package = bleeding.legacyPackages.${system}.treefmt2;
+
               settings = {
                 # global.excludes = [];
                 formatter.deadnix.priority = 1;
@@ -259,6 +262,7 @@
 
     in
     rec {
+
       formatter = builtins.listToAttrs (
         map (system: {
           name = system;
