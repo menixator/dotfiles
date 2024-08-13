@@ -20,6 +20,7 @@
       gnutar
     ];
     script = ''
+      trap 'echo "Error occurred on line $LINENO: $BASH_COMMAND (exit code: $?)" && exit 1' ERR
       TIME=$(date +"%Y-%m-%dT%H:%M:%S%z")
       DEST="/mnt/rclone/hestia/backups/jellyseerr"
       FILENAME="jellyseerr-backup-$TIME.tgz"
@@ -99,6 +100,7 @@
       in
       # bash
       ''
+        trap 'echo "Error occurred on line $LINENO: $BASH_COMMAND (exit code: $?)" && exit 1' ERR
         TIME=$(date +"%Y-%m-%dT%H:%M:%S%z")
         FILENAME="jellyfin-backup-$TIME.tgz"
         CONFIGDIR="/var/lib/jellyfin"
