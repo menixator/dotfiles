@@ -19,60 +19,64 @@
       curl
       gnutar
     ];
-    script = ''
-      trap 'echo "Error occurred on line $LINENO: $BASH_COMMAND (exit code: $?)" && exit 1' ERR
-      TIME=$(date +"%Y-%m-%dT%H:%M:%S%z")
-      DEST="/mnt/rclone/hestia/backups/jellyseerr"
-      FILENAME="jellyseerr-backup-$TIME.tgz"
-      SRC="/var/lib/private/jellyseerr"
+    script =
+      let
+        jellyseerr-backup-script = pkgs.writeText "jellyseerr-backup-script" ''
+          use std log
+          $env.NU_LOG_FORMAT = "%ANSI_START%|%LEVEL%|%MSG%%ANSI_STOP%"
 
-      mkdir -p $DEST
+          let time = date now | format date "%Y-%m-%dT%H:%M:%S%z"
+          let filename = $"jellyseerr-backup-($time).tgz"
+          let config_dir = "/var/lib/private/jellyseerr"
+          let dest = "/mnt/rclone/hestia/backups/jellyseerr"
 
-      echot(){
-        echo $(date +"%Y-%m-%d %T") $@
-      }
+          mkdir $dest
 
-      stop_service() {
-          service_name="$1"
-          echot "Stopping $service_name Service"
-          systemctl stop "$service_name"
-          if [ $? -ne 0 ]; then
-              echot "Failed to stop $service_name service. Backup EXITED."
-              exit
-          else
-              echot "Successfully stopped $service_name service"
-          fi
-      }
+          def stop_service [service_name:string] {
+             log info $"Stopping ($service_name) Service"   
+             systemctl stop $service_name
+             
+             if ($env.LAST_EXIT_CODE != 0) {
+               log error $"Failed to stop ($service_name) service. Backup Exitting"
+               exit
+             } else {
+               log info $"Successfully stopped ($service_name) service"
+             }
+          }
 
-      start_service() {
-          service_name="$1"
-          echot "Starting $service_name Service"
-          systemctl start "$service_name"
-          if [ $? -ne 0 ]; then
-              echot "Failed to start $service_name service. Please start it manually"
-              systemctl start jellyseerr
-              exit
-          else
-              echot "Successfully started $service_name service"
-          fi
-      }
+          def start_service [service_name:string] {
+             log info $"Starting ($service_name) Service"   
+             systemctl start $service_name
+             
+             if ($env.LAST_EXIT_CODE != 0) {
+               log error $"Failed to start ($service_name) service. Please start it manually"
+               exit
+             } else {
+               log info $"Successfully started ($service_name) service"
+             }
+          }
 
-      stop_service "jellyseerr"
+          stop_service "jellyseerr"
 
-      # Compress jellyseerr config
-      echot "Compressing jellyseerr to tar"
-      tar czf "$DEST/$FILENAME" "$SRC"
-      if [ $? -ne 0 ]; then
-          echot "Failed to compress jellyseerr to tar"
+          # Compress Jellyfin folder
+          log info "Compressing jellyfin to tar"
+
+          tar czf $"($dest)/($filename)" $"($config_dir)"
+
+          if ($env.LAST_EXIT_CODE != 0 ) {
+             log error "Failed to compress jellyfin to tar"
+             start_service "jellyseerr"
+             exit
+          } else {
+             log info $"Successfully compressed jellyfin to tar"
+          }
+
           start_service "jellyseerr"
-          exit
-      else
-          echot "Successfully compressed jellyseerr to tar"
-      fi
-
-      start_service "jellyseerr"
-
-    '';
+        '';
+      in
+      ''
+        nu ${jellyseerr-backup-script}
+      '';
   };
 
   systemd.timers.jellyseerr-backup = {
@@ -88,95 +92,112 @@
   systemd.services.jellyfin-backup = {
     serviceConfig.Type = "simple";
     path = with pkgs; [
-      bash
       gzip
-      jq
-      curl
       gnutar
+      nushell
     ];
     script =
       let
         apiKeyPath = config.sops.secrets."jellyfin/backup_script_api_key".path;
-      in
-      # bash
-      ''
-        trap 'echo "Error occurred on line $LINENO: $BASH_COMMAND (exit code: $?)" && exit 1' ERR
-        TIME=$(date +"%Y-%m-%dT%H:%M:%S%z")
-        FILENAME="jellyfin-backup-$TIME.tgz"
-        CONFIGDIR="/var/lib/jellyfin"
-        DEST="/mnt/rclone/hestia/backups/jellyfin"
-        JELLYFIN_ENDPOINT="http://127.0.0.1:8096"
-        API_KEY_PATH="${apiKeyPath}"
+        jellyfin-backup-script = pkgs.writeText "jellyfin-backup-script" ''
+          use std log
+          $env.NU_LOG_FORMAT = "%ANSI_START%|%LEVEL%|%MSG%%ANSI_STOP%"
 
-        mkdir -p $DEST
+          let time = date now | format date "%Y-%m-%dT%H:%M:%S%z"
+          let filename = $"jellyfin-backup-($time).tgz"
+          let config_dir = "/var/lib/jellyfin"
+          let dest = "/mnt/rclone/hestia/backups/jellyfin"
+          let jellyfin_endpoint = "http://127.0.0.1:8096"
+          let api_key_path = "${apiKeyPath}"
 
-        API_KEY=$(cat $API_KEY_PATH)
-        # active SESSION_COUNT count and usernames
-        SESSION_COUNT=$(curl -s "$JELLYFIN_ENDPOINT/Sessions?activeWithinSeconds=960&apikey=$API_KEY" | jq '.[] | select(.Client!="Overseerr") | .UserName' | grep -v "null" | wc -l)
-        USERNAMES=$(curl -s "$JELLYFIN_ENDPOINT/Sessions?activeWithinSeconds=960&apikey=$API_KEY" | jq '.[] | select(.Client!="Overseerr") | .UserName' | grep -v "null")
-        echo
+          mkdir $dest
 
-        # last active SESSION_COUNT time
-        ACTIVE_SESSIONS=("$(curl -s "$JELLYFIN_ENDPOINT/Sessions?activeWithinSeconds=960&apikey=$API_KEY" | jq '.[] | .LastPlaybackCheckIn' | sed 's|.*T\(.*\)|\1|' | sed -r 's/(.*\.).*/\1/' | sed -e 's/\.//' | sed -r 's/(.*:).*/\1/' | sed -e 's/..$//')")
-        NOW_UTC=$(date -u +"%T" | sed -e 's/....$//')
-        LAST_ACTIVE=$(echo "$ACTIVE_SESSIONS" | { read a _; echo "$a"; })
-        UTC=$(echo "$NOW_UTC" | { read a _; echo "$a"; })
+          # TODO: Pass this from systemd
+          let api_key = open $api_key_path
+           
+          let response = try {
+            http get $"($jellyfin_endpoint)/Sessions?activeWithinSeconds=960" --headers [Authorization $'MediaBrowser Token="($api_key)"']
+          } catch {
+            |err| log error $"Request failed. Error: ($err.msg)"
 
-        echot(){
-          echo $(date +"%Y-%m-%d %T") $@
-        }
+            exit  
+          }
 
-        stop_service() {
-            service_name="$1"
-            echot "Stopping $service_name Service"
-            systemctl stop "$service_name"
-            if [ $? -ne 0 ]; then
-                echot "Failed to stop $service_name service. Backup EXITED."
-                exit
-            else
-                echot "Successfully stopped $service_name service"
-            fi
-        }
+          if ($response == null) {
+             log error "response returned was null"
+             exit
+          }
 
-        start_service() {
-            service_name="$1"
-            echot "Starting $service_name Service"
-            systemctl start "$service_name"
-            if [ $? -ne 0 ]; then
-                echot "Failed to start $service_name service. Please start it manually"
-                systemctl start jellyfin
-                exit
-            else
-                echot "Successfully started $service_name service"
-            fi
-        }
+          # get active session count and the usernames
+          let filtered_response = $response | where Client != "Overseerr"
+          let session_count = $filtered_response | length
+          #let usernames = $filtered_response | get UserName
 
+          # last active session time
+          #let active_session = $filtered_response | get LastPlaybackCheckIn | each {into datetime} | sort --reverse | get 0
 
-        # Stop jellyfin if there are connected users and they are inactive
-        echot "Attempting to stop jellyfin service"
-        if [[ "$SESSION_COUNT" -gt 0 && "$LAST_ACTIVE" == "$UTC" ]]; then
-            echot "Users: $USERNAMES are connected"
-            echot "FAILURE: Jellyfin Backup EXITED"
-            exit
-        else
-            echot "Users: $USERNAMES are connected but inactive"
+          let usernames = ""
+          let active_session = (date now) - 11min
+
+          if $session_count > 0 {
+            let usernames = $filtered_response | get UserName
+            let active_session = $filtered_response | get LastPlaybackCheckIn | each { into datetime } | sort --reverse | get 0
+          }
+
+          def stop_service [service_name:string] {
+             log info $"Stopping ($service_name) Service"   
+             systemctl stop $service_name
+             
+             if ($env.LAST_EXIT_CODE != 0) {
+               log error $"Failed to stop ($service_name) service. Backup Exitting"
+               exit
+             } else {
+               log info $"Successfully stopped ($service_name) service"
+             }
+          }
+
+          def start_service [service_name:string] {
+             log info $"Starting ($service_name) Service"   
+             systemctl start $service_name
+             
+             if ($env.LAST_EXIT_CODE != 0) {
+               log error $"Failed to start ($service_name) service. Please start it manually"
+               exit
+             } else {
+               log info $"Successfully started ($service_name) service"
+             }
+          }
+
+          # Stop jellyfin if there are no connected users
+          log info "Attempting to stop jellyfin service"
+          if (((date now) - $active_session) > 10min) {
+            log info $"Users: ($usernames) are connected but inactive"
+
             stop_service "jellyfin"
-        fi
-
-        # Compress Jellyfin folder
-        echot "Compressing jellyfin to tar"
-        tar czf "$DEST/$FILENAME" --exclude='*/trickplay' --exclude="*/data/introskipper" "$CONFIGDIR"
-        if [ $? -ne 0 ]; then
-            echot "Failed to compress jellyfin to tar"
-            start_service "jellyfin"
+          } else {
+            log warning $"Users: ($usernames) are connected"
+            log error "FAILURE: Jellyfin Backup EXITED"
             exit
-        else
-            echot "Successfully compressed jellyfin to tar"
-        fi
+          }
 
-        start_service "jellyfin"
+          # Compress Jellyfin folder
+          log info "Compressing jellyfin to tar"
 
+          tar czf $"($dest)/($filename)" --exclude='*/trickplay' --exclude="*/data/introskipper" $"($config_dir)"
 
+          if ($env.LAST_EXIT_CODE != 0 ) {
+             log error "Failed to compress jellyfin to tar"
+             start_service "jellyfin"
+             exit
+          } else {
+             log info $"Successfully compressed jellyfin to tar"
+          }
+
+          start_service "jellyfin"
+        '';
+      in
+      ''
+        nu ${jellyfin-backup-script}
       '';
   };
 
