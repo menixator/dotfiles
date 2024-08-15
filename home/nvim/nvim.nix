@@ -296,10 +296,6 @@ in
 
     plugins = {
       comment.enable = true;
-      treesitter = {
-        enable = true;
-        indent = true;
-      };
 
       # TODO: maybe replace with a tree-sitter supported plugin?
       # nvim-surround
