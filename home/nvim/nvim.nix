@@ -23,7 +23,7 @@ in
     ./indent-blankline.nix
     ./lualine.nix
     ./lsp/lsp.nix
-    ./cmp.nix
+    ./treesitter.nix
   ];
 
   # TODO: implement parts of noice
