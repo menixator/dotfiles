@@ -123,6 +123,9 @@
           inherit system;
           config = {
             allowUnfree = true;
+            packageOverrides = _pkgs: {
+              # overrides go here
+            };
           };
         };
 
