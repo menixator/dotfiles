@@ -1,19 +1,19 @@
 { pkgs, ... }:
 let
-  # example of adding your own grammar:
-  # treesitter-nu-grammar = pkgs.tree-sitter.buildGrammar {
-  #  language = "nu";
-  #  version = "0.0.0+rev=a5851327";
-  #  src = pkgs.fetchFromGitHub {
-  #    owner = "nushell";
-  #    repo = "tree-sitter-nu";
-  #    rev = "a58513279e98dc3ff9ed149e3b4310cbb7e11068";
-  #    hash = "sha256-LCY/DM0GqWpJJgwjZEPOadEElrFc+nsKX2eSqBTidwM=";
-  #  };
-  #  meta.homepage = "https://github.com/nushell/tree-sitter-nu";
-  #};
-  treesitter-nu-grammar = pkgs.tree-sitter-grammars.tree-sitter-nu;
+  #example of adding your own grammar:
+  treesitter-nu-grammar = pkgs.tree-sitter.buildGrammar {
+    language = "nu";
+    version = "0.0.0+rev=0bb9a60";
+    src = pkgs.fetchFromGitHub {
+      owner = "nushell";
+      repo = "tree-sitter-nu";
+      rev = "0bb9a602d9bc94b66fab96ce51d46a5a227ab76c";
+      hash = "sha256-A5GiOpITOv3H0wytCv6t43buQ8IzxEXrk3gTlOrO0K0=";
+    };
+    meta.homepage = "https://github.com/nushell/tree-sitter-nu";
+  };
 in
+#treesitter-nu-grammar = pkgs.tree-sitter-grammars.tree-sitter-nu;
 {
 
   programs.nixvim.plugins = {
