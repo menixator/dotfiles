@@ -478,24 +478,19 @@
         };
 
       }) deploy-rs.lib;
-      devShell = builtins.listToAttrs (
-        map (system: {
-          name = system;
-          value =
-            let
-              pkgs = nixpkgs.legacyPackages."${system}";
-            in
-            pkgs.mkShell {
-              name = "dotfiles";
-              buildInputs = with pkgs; [ nil ];
-              shellHook =
-                self.checks.${system}.pre-commit-check.shellHook
-                + ''
-                  export PRE_COMMIT_COLOR=never
-                '';
-            };
-        }) relevantSystems
-      );
+
+      devShells = builtins.mapAttrs (system: pkgs: {
+        default = pkgs.mkShell {
+          name = "dotfiles";
+          buildInputs = with pkgs; [ nil ];
+          shellHook =
+            self.checks.${system}.pre-commit-check.shellHook
+            + ''
+              export PRE_COMMIT_COLOR=never
+            '';
+
+        };
+      }) nixpkgsMap;
 
     };
 }
