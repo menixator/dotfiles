@@ -19,6 +19,9 @@
   #  windowManager.i3.enable = true;
   #};
 
+  programs.less.enable = true;
+  programs.lesspipe.enable = true;
+
   #programs.xserver.enable = true;
 
   #programs.beets.package = pkgs.beets.override { enableCheck = true; };
@@ -203,24 +206,27 @@
     # bash
     ''
 
-      ## TODO: move them to less config
-      ## TODO: convert these to proper variables
-      ### begin blinking
+      # https://man.freebsd.org/cgi/man.cgi?query=termcap&sektion=5&format=html
+      # https://github.com/decors/fish-colored-man/blob/master/functions/man.fish
+      # https://wiki.archlinux.org/title/Color_output_in_console#man
+      ### TODO: move them to less config
+      ### TODO: convert these to proper variables
+      #### begin blinking
       #export LESS_TERMCAP_mb=$'\E[0;103m'
-      ## begin bold
+      ### begin bold
       #export LESS_TERMCAP_md=$'\E[0;93m'
-      ##turn off bold, blink and underline
+      ###turn off bold, blink and underline
       #export LESS_TERMCAP_me=$'\E[0m'
 
-      ##stop standout
+      ###stop standout
       #export LESS_TERMCAP_se=$'\E[0m'
 
-      ## begin standout-mode - info box
+      ### begin standout-mode - info box
       #export LESS_TERMCAP_so="$(tput setaf 0; tput setab 3)"
 
-      ## begin underline
+      ### begin underline
       #export LESS_TERMCAP_us=$'\E[04;32m'
-      ## end underline
+      ### end underline
       #export LESS_TERMCAP_ue=$'\E[0m'
 
       #export LESS_TERMCAP_mr="$(tput rev)"
