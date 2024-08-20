@@ -15,7 +15,7 @@ in
   meta.maintainers = [ maintainers.fallenbagel ];
 
   options.services.jfa-go = {
-    enable = mkEnableOption (mdDoc "Go binary for Jfa-go (Jellyfin Accounts Management Software");
+    enable = mkEnableOption "Go binary for Jfa-go (Jellyfin Accounts Management Software";
 
     user = mkOption {
       type = types.str;

@@ -808,7 +808,7 @@ let
               PATH = "/foo/bar/bin";
               LANG = "nl_NL.UTF-8";
             };
-            description = lib.mdDoc "Environment variables passed to the session.";
+            description = "Environment variables passed to the session.";
           };
 
           xorg = mkOption {

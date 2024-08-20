@@ -12,26 +12,24 @@ in
   meta.maintainers = [ maintainers.fallenbagel ];
 
   options.services.pymedusa = {
-    enable = mkEnableOption (
-      mdDoc "Automatic Video Library Manager for TV Shows. It watches for new episodes of your favorite shows, and when they are posted it does its magic."
-    );
+    enable = mkEnableOption "Automatic Video Library Manager for TV Shows. It watches for new episodes of your favorite shows, and when they are posted it does its magic.";
 
     pidfile = mkOption {
       type = types.str;
       default = "/var/run/pymedusa/medusa.pid";
-      description = mdDoc "Path to store PID file";
+      description = "Path to store PID file";
     };
 
     dataDir = mkOption {
       type = types.str;
       default = "/var/lib/pymedusa";
-      description = mdDoc "Data directory where sickbeard.db, cache and logs are stored";
+      description = "Data directory where sickbeard.db, cache and logs are stored";
     };
 
     openFirewall = mkOption {
       type = types.bool;
       default = false;
-      description = lib.mdDoc ''
+      description = ''
         Open ports in the firewall for the Pymedusa web interface
       '';
     };
@@ -39,13 +37,13 @@ in
     user = mkOption {
       type = types.str;
       default = "pymedusa";
-      description = lib.mdDoc "User account under which Pymedusa runs.";
+      description = "User account under which Pymedusa runs.";
     };
 
     group = mkOption {
       type = types.str;
       default = "pymedusa";
-      description = lib.mdDoc "Group under which Pymedusa runs.";
+      description = "Group under which Pymedusa runs.";
     };
 
     package = mkPackageOption pkgs "pymedusa" { };
