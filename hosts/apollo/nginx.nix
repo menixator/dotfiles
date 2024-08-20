@@ -14,7 +14,10 @@
   };
 
   # open port 443 publicly
-  networking.firewall.interfaces.eth.allowedTCPPorts = [ 443 ];
+  networking.firewall.interfaces.eth.allowedTCPPorts = [
+    443
+    80
+  ];
 
   services.nginx = {
     # Reload nginx when configuration file changes (instead of restart). The
