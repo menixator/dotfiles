@@ -205,26 +205,6 @@
         "type": "github"
       }
     },
-    "nft-firewall": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1706020150,
-        "narHash": "sha256-5/r1C77Ik3Z2Lr9hux8CA68IFqmAn9YzEUFje5cp0uI=",
-        "owner": "menixator",
-        "repo": "nixos-nftables",
-        "rev": "8c5d5e5524f54a1e9fc0591c7f0a5a90ac8e0432",
-        "type": "github"
-      },
-      "original": {
-        "owner": "menixator",
-        "repo": "nixos-nftables",
-        "type": "github"
-      }
-    },
     "nix-darwin": {
       "inputs": {
         "nixpkgs": [
@@ -360,7 +340,6 @@
         "gitignore": "gitignore",
         "home-manager": "home-manager",
         "jellyfin-nixpkgs-pin": "jellyfin-nixpkgs-pin",
-        "nft-firewall": "nft-firewall",
         "nix-index-database": "nix-index-database",
         "nixos-hardware": "nixos-hardware",
         "nixpkgs": "nixpkgs",
