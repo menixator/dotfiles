@@ -330,7 +330,7 @@ in
                   ) table.sets
                 );
 
-                setsNamesGrouped = builtins.groupBy (name: name.name) (lib.traceValSeq tableSetNames);
+                setsNamesGrouped = builtins.groupBy (name: name.name) tableSetNames;
 
                 duplicateSetNames = lib.attrsets.filterAttrs (
                   _: value: ((builtins.length value) > 1)
@@ -338,7 +338,7 @@ in
               in
               {
                 # making sure that there aren't any naming clashes within the table.
-                assertion = (builtins.length (builtins.attrNames (lib.traceValSeq duplicateSetNames))) == 0;
+                assertion = (builtins.length (builtins.attrNames duplicateSetNames)) == 0;
                 message =
                   let
                     duplicateMessage = lib.attrsets.mapAttrsToList (setName: sources: ''
