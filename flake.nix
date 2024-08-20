@@ -16,12 +16,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    nft-firewall = {
-      url = "github:menixator/nixos-nftables";
-      #url = "github:menixator/nixos-nftables";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     sops = {
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";
