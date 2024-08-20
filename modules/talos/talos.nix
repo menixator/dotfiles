@@ -294,7 +294,10 @@ in
             use ${talos} dbip *
             use ${talos} icloud-relay *
             use ${talos} *
+              
 
+
+            rm -rf /var/lib/talos/tables/
             ${finalSets}
           '';
 
