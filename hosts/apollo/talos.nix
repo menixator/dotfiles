@@ -1,0 +1,96 @@
+{ self, ... }:
+
+let
+  mkAsnFilter = asns: ''$in.asn | polars is-in (${builtins.toJSON asns} | polars into-df)'';
+  mkCountryFilter =
+    countries: ''$in.country | polars is-in (${builtins.toJSON countries} | polars into-df)'';
+in
+{
+  imports = [ "${self}/modules/talos/talos.nix" ];
+  services.talos = {
+    enable = true;
+    cacheDir = "/var/cache/talos";
+    tables."talos" = {
+      family = "inet";
+      contents = ''
+        chain input {
+          type filter hook input priority filter + 10; policy accept;
+
+          ct state vmap {
+            invalid : drop,
+            established: accept,
+            related: accept,
+            new: jump input-allow,
+            untracked : jump input-allow
+          }
+        }
+
+        chain input-allow {
+          # port 22 is only open to privileged sets
+          tcp dport { 22 } ip saddr != @wl_privileged log level info prefix "talos: @wl_privileged: unprivileged access attempt to privileged port " drop;
+          tcp dport { 22 } ip6 saddr != @wl_privileged_v6 log level info prefix "talos: @wl_privileged_v6: unprivileged access attempt to privileged port " drop;
+
+          iifname != { "wg-admin" } tcp dport { 443, 80 } ip saddr != @wl_public ip saddr != @wl_public_icloud log level info prefix "talos: @wl_public: access from disallowed ip " drop;
+          iifname != { "wg-admin" } tcp dport { 443, 80 } ip6 saddr != @wl_public_v6 ip6 saddr != @wl_public_icloud_v6 log level info prefix "talos: @wl_public_v6: access from disallowed ip " drop ;
+
+          icmp type echo-request iifname != { "lo" } ip saddr != @wl_privileged log prefix "talos: @wl_privileged: unprivileged icmpv4 echo-request " level info drop;
+          icmpv6 type echo-request iifname != { "lo" } ip6 saddr != @wl_privileged_v6 log prefix "talos: @wl_privileged: unprivileged icmpv6 echo-request" level info drop;
+
+        }
+      '';
+      sets =
+
+        let
+          publicCountries = [
+            "MV"
+            "TH"
+            "MY"
+          ];
+          countryFilter = mkCountryFilter publicCountries;
+        in
+        {
+          wl_privileged = {
+            source = "dbip-asn-lite";
+
+            filters =
+              let
+                asns = [
+                  # Dhiraagu MV
+                  135053
+                  7642
+                ];
+
+              in
+              [ (mkAsnFilter asns) ];
+
+            variants = {
+              ipv4.enable = true;
+              ipv6.enable = true;
+            };
+          };
+
+          wl_public = {
+            source = "dbip-country-lite";
+
+            filters = [ countryFilter ];
+
+            variants = {
+              ipv4.enable = true;
+              ipv6.enable = true;
+            };
+          };
+
+          wl_public_icloud = {
+            source = "icloud-relay";
+
+            filters = [ countryFilter ];
+            variants = {
+              ipv4.enable = true;
+              ipv6.enable = true;
+            };
+          };
+
+        };
+    };
+  };
+}

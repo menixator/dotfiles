@@ -11,7 +11,7 @@ in
   networking.nat.internalInterfaces = [ interfaceName ];
 
   # opens the udp port on public interfaces. PLURAL
-  networking.firewall.allowedUDPPorts = [ listenPort ];
+  networking.firewall.interfaces.eth.allowedUDPPorts = [ listenPort ];
 
   sops.secrets."wg_server/apollo_privkey" = {
     format = "yaml";

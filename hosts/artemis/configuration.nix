@@ -1,5 +1,6 @@
-{ pkgs, ... }:
+{ pkgs, lib, ... }:
 {
+
   imports = [
     ./hardware.nix
     ./mkcert.nix
@@ -19,7 +20,7 @@
   # renaming the primary ethernet interface to eth
   # I didn't want to turn predictable naming off
   services.udev.extraRules = ''
-    SUBSYSTEM=="net", ACTION=="add", ATTR{address}=="00:15:5d:64:65:00" NAME="eth"
+    SUBSYSTEM=="net", ACTION=="add", ATTR{address}=="00:15:5d:64:65:02" NAME="eth"
   '';
 
   hardware.opengl.enable = true;
@@ -155,6 +156,6 @@
     };
   };
 
-  # Disable firewall
-  networking.firewall.enable = false;
+  networking.firewall.enable = lib.mkDefault false;
+
 }

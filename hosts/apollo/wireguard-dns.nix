@@ -1,9 +1,7 @@
 { lib, config, ... }:
 {
-  # allow dns requests through
-  networking.firewall.preRefuseRules = ''
-    iifname "wg-admin" udp dport 53 counter accept
-  '';
+  networking.firewall.interfaces.wg-admin.allowedUDPPorts = [ 53 ];
+
   services.dnsmasq = {
     enable = true;
 

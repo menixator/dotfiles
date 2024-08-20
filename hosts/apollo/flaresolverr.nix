@@ -1,12 +1,5 @@
 # Auto-generated using compose2nix v0.2.1-pre.
 _: {
-  /*
-      networking.firewall.preRefuseRules = ''
-      # accept podman connections through firewall
-      iifname "podman4" counter accept
-    '';
-  */
-
   # Runtime
   virtualisation.podman = {
     enable = true;

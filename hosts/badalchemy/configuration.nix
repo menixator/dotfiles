@@ -8,11 +8,13 @@
     ./hardware.nix
     #./coredns.nix
     #./wireguard-dns.nix
-    ./ssh-protection.nix
     ./cloudflared.nix
-    ./statping.nix
+    #./statping.nix
     # ./wstunnel.nix
     ./wireguard.nix
+    ./talos.nix
+    ./firewall.nix
+    ./addressing.nix
   ];
 
   # Make secrets available
@@ -42,9 +44,14 @@
   boot.loader.grub.device = "nodev";
   boot.loader.timeout = 10;
 
-  networking.usePredictableInterfaceNames = false;
-  networking.interfaces.eth0.useDHCP = true;
-
+  networking.dhcpcd = {
+    enable = true;
+    allowInterfaces = [
+      "eth"
+      "eth0"
+    ];
+  };
+  networking.interfaces.eth.useDHCP = true;
   # boot.loader.grub.efiSupport = true;
   # boot.loader.grub.efiInstallAsRemovable = true;
   # boot.loader.efi.efiSysMountPoint = "/boot/efi";
@@ -116,7 +123,16 @@
   # List services that you want to enable:
 
   # Enable the OpenSSH daemon.
-  # services.openssh.enable = true;
+
+  services.openssh = {
+    enable = true;
+    openFirewall = false;
+  };
+
+  networking.firewall = {
+    interfaces.eth.allowedTCPPorts = [ 22 ];
+    trustedInterfaces = [ "lo" ];
+  };
 
   # Open ports in the firewall.
   # networking.firewall.allowedTCPPorts = [ ... ];

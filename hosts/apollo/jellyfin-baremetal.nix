@@ -107,9 +107,6 @@ in
     '';
   };
 
-  # open port 443 publicly
-  networking.firewall.allowedTCPPorts = [ 443 ];
-
   boot.kernelPackages = pkgs.linuxPackages_latest;
 
   hardware.opengl = {

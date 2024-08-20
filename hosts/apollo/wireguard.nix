@@ -5,16 +5,14 @@
     sopsFile = "${self}/secrets/wg.yaml";
   };
 
-  networking.firewall.preRefuseRules = ''
-    # open udp port for qb-public
-    iifname "wg-de" udp dport 50924 counter accept
-    iifname "wg-de" tcp dport 50924 counter accept
-
-    # open udp port for qb-private
-    iifname "wg-de" udp dport 50925 counter accept
-    iifname "wg-de" tcp dport 50925 counter accept
-
-  '';
+  networking.firewall.interfaces.wg-de.allowedTCPPorts = [
+    50924
+    50925
+  ];
+  networking.firewall.interfaces.wg-de.allowedUDPPorts = [
+    50924
+    50925
+  ];
 
   networking.wireguard =
     let
