@@ -1,4 +1,4 @@
-{ self, ... }:
+{ self, config, ... }:
 
 let
   mkAsnFilter = asns: ''$in.asn | polars is-in (${builtins.toJSON asns} | polars into-df)'';
@@ -77,6 +77,7 @@ in
 
             variants = {
               ipv4.enable = true;
+              ipv4.entries = [ config.hush.badalchemy.ip ];
               ipv6.enable = true;
             };
           };
