@@ -36,12 +36,12 @@ in
 {
   disabledModules = [ "services/networking/adguardhome.nix" ];
   options.services.adguardhome = with types; {
-    enable = mkEnableOption (lib.mdDoc "AdGuard Home network-wide ad blocker");
+    enable = mkEnableOption "AdGuard Home network-wide ad blocker";
 
     host = mkOption {
       default = "0.0.0.0";
       type = str;
-      description = lib.mdDoc ''
+      description = ''
         Host address to bind HTTP server to.
       '';
     };
@@ -49,7 +49,7 @@ in
     port = mkOption {
       default = 3000;
       type = port;
-      description = lib.mdDoc ''
+      description = ''
         Port to serve HTTP pages on.
       '';
     };
@@ -57,7 +57,7 @@ in
     openFirewall = mkOption {
       default = false;
       type = bool;
-      description = lib.mdDoc ''
+      description = ''
         Open ports in the firewall for the AdGuard Home web interface. Does not
         open the port needed to access the DNS resolver.
       '';
@@ -66,7 +66,7 @@ in
     mutableSettings = mkOption {
       default = true;
       type = bool;
-      description = lib.mdDoc ''
+      description = ''
         Allow changes made on the AdGuard Home web interface to persist between
         service restarts.
       '';
@@ -75,7 +75,7 @@ in
     settings = mkOption {
       inherit (yaml) type;
       default = { };
-      description = lib.mdDoc ''
+      description = ''
         AdGuard Home configuration. Refer to
         <https://github.com/AdguardTeam/AdGuardHome/wiki/Configuration#configuration-file>
         for details on supported values.
@@ -91,7 +91,7 @@ in
     extraArgs = mkOption {
       default = [ ];
       type = listOf str;
-      description = lib.mdDoc ''
+      description = ''
         Extra command line parameters to be passed to the adguardhome binary.
       '';
     };
