@@ -6,7 +6,6 @@
   lib,
   config,
   pkgs,
-  nft-firewall,
   self,
   ...
 }:
@@ -14,7 +13,6 @@
   imports = [
     # Include the results of the hardware scan.
     #../modules/networking/firewall.nix
-    nft-firewall.nixosModules.default
     "${self}/modules/tproxy.nix"
     "${self}/modules/adguardhome.nix"
     "${self}/modules/nginx-ext.nix"

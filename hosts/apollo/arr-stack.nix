@@ -1,8 +1,7 @@
 _: {
   #open nginx port on wireguard interface
-  networking.firewall.preRefuseRules = ''
-    # TODO remove me
-    iifname "wg-admin" tcp dport 80 counter accept
-    iifname "wg-admin" tcp dport 443 counter accept
-  '';
+  networking.firewall.interfaces.wg-admin.allowedTCPPorts = [
+    80
+    443
+  ];
 }

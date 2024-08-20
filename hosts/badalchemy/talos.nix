@@ -1,0 +1,64 @@
+{ self, ... }:
+
+let
+  mkAsnFilter = asns: ''$in.asn | polars is-in (${builtins.toJSON asns} | polars into-df)'';
+  mkCountryFilter =
+    countries: ''$in.country | polars is-in (${builtins.toJSON countries} | polars into-df)'';
+in
+{
+  imports = [ "${self}/modules/talos/talos.nix" ];
+  services.talos = {
+    enable = true;
+    cacheDir = "/var/cache/talos";
+    tables."talos" = {
+      family = "inet";
+      contents = ''
+        chain input {
+          type filter hook input priority filter + 10; policy accept;
+
+          ct state vmap {
+            invalid : drop,
+            established: accept,
+            related: accept,
+            new: jump input-allow,
+            untracked : jump input-allow
+          }
+        }
+
+        chain input-allow {
+          # unfortunately there will be some duplication
+          tcp dport { 22 , 443 } ip saddr != @wl_privileged log level info prefix "talos: @wl_privileged: unprivileged " drop;
+          tcp dport { 22 , 443 } ip6 saddr != @wl_privileged_v6 log level info prefix "talos: @wl_privileged_v6: unprivileged "  drop;
+
+          icmp type echo-request iifname != { "lo" } ip saddr != @wl_privileged log prefix "talos: @wl_privileged: unprivileged icmpv4 echo-request " level info drop;
+          icmpv6 type echo-request iifname != { "lo" } ip6 saddr != @wl_privileged_v6 log prefix "talos: @wl_privileged: unprivileged icmpv6 echo-request" level info drop;
+
+        }
+      '';
+      sets =
+
+        {
+          wl_privileged = {
+            source = "dbip-asn-lite";
+
+            filters =
+              let
+                asns = [
+                  # Dhiraagu MV
+                  135053
+                  7642
+                ];
+
+              in
+              [ (mkAsnFilter asns) ];
+
+            variants = {
+              ipv4.enable = true;
+              ipv6.enable = true;
+            };
+          };
+
+        };
+    };
+  };
+}

@@ -8,7 +8,6 @@
     # Include the results of the hardware scan.
     ./addressing.nix
     ./hardware.nix
-    ../badalchemy/ssh-protection.nix
     #./container-config.nix
     ./fail2ban.nix
     #./jellyfin.nix
@@ -33,6 +32,8 @@
     ./qb-private.nix
     ./pymedusa.nix
     ./flaresolverr.nix
+    ./firewall.nix
+    ./talos.nix
   ];
 
   networking.nameservers = [ "1.1.1.1" ];
@@ -55,8 +56,15 @@
   # List services that you want to enable:
 
   # Enable the OpenSSH daemon.
-  services.openssh.enable = true;
-  programs.mosh.enable = true;
+  services.openssh = {
+    enable = true;
+    openFirewall = false;
+  };
+
+  networking.firewall = {
+    interfaces.eth.allowedTCPPorts = [ 22 ];
+    trustedInterfaces = [ "lo" ];
+  };
 
   # Open ports in the firewall.
   # networking.firewall.allowedTCPPorts = [ ... ];

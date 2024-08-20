@@ -3,6 +3,9 @@ _: {
   # It has single_file_support = true by default
 
   programs.nixvim.plugins.lsp.servers.nil-ls = {
+    # TODO: disable semantic highlighting. It's overriding the TODO
+    # highlighting that nil has no business changing
+
     # Forcefully skip installing the default nil package
     package = null;
     enable = true;

@@ -13,6 +13,9 @@
     "net.ipv4.ip_nonlocal_bind" = true;
   };
 
+  # open port 443 publicly
+  networking.firewall.interfaces.eth.allowedTCPPorts = [ 443 ];
+
   services.nginx = {
     # Reload nginx when configuration file changes (instead of restart). The
     # configuration file is exposed at /etc/nginx/nginx.conf. See also

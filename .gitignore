@@ -3,3 +3,4 @@ notes.norg
 .meta
 .direnv
 .pre-commit-config.yaml
+/touch.nft
