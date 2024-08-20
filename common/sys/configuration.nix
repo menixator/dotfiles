@@ -22,6 +22,7 @@
     ./nginx-null.nix
     ./meta.nix
     ./polkit.nix
+    ./sign.nix
   ];
 
   # Use noto monochrome emoji as the default emoji font
@@ -81,7 +82,10 @@
 
       trusted-substituters = [ "https://nix-community.cachix.org" ];
 
-      trusted-public-keys = [ "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs=" ];
+      trusted-public-keys = [
+        "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
+        "artemis-1:TOp0lzynwiU/+h+eRn+Q6m6nr0fTK9a9ihbdzkU1E9A="
+      ];
     };
   };
 
