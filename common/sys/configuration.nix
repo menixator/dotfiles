@@ -119,6 +119,9 @@
     ];
   };
 
+  # trust user deploy to add binary caches
+  nix.settings.trusted-users = [ "menixator" ];
+
   networking.firewall = {
     logRefusedConnections = true;
     logRefusedPackets = true;
