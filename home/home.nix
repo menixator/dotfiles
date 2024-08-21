@@ -173,6 +173,8 @@
     # GIT_EXTERNAL_DIFF=difft git show HEAD --ext-diff
     # GIT_EXTERNAL_DIFF=difft git log -p --ext-diff
     difftastic
+
+    bandwhich
   ];
 
   home.file."startwm.sh" = {
