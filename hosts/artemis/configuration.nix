@@ -7,6 +7,7 @@
     ../../common/modules/xrdp.nix
     ./display.nix
     #./nfs.nix
+    ./podman.nix
   ];
 
   networking.hostName = "artemis"; # Define your hostname.
