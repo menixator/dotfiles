@@ -175,6 +175,11 @@
     difftastic
 
     bandwhich
+    nethogs
+    iftop
+
+    hdparm
+    smartmontools
   ];
 
   home.file."startwm.sh" = {
