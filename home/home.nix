@@ -180,6 +180,8 @@
 
     hdparm
     smartmontools
+    lsusb
+    lspci
   ];
 
   home.file."startwm.sh" = {
