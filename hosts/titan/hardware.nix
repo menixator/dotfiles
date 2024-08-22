@@ -20,15 +20,18 @@ _: {
   #  fsType = "vfat";
   #};
 
-  fileSystems."/mnt/data" = {
-    device = "/dev/disk/by-uuid/FE0048E90048AB0B";
-    fsType = "ntfs";
+  fileSystems."/mnt/storage" = {
+    device = "/dev/disk/by-label/STORAGE";
+    fsType = "ext4";
     # allow it to boot even if it fails
     options = [
       "defaults"
       "nofail"
     ];
   };
+
+  # create the deployers user
+  users.groups.storage = { };
 
   swapDevices = [
     {

@@ -14,6 +14,8 @@
     #./wstunnel.nix
   ];
 
+  users.users.menixator.extraGroups = [ "storage" ];
+
   # only have longer timeouts for arm devices
   deploy.nodeConfig = {
     activationTimeout = 65535;
