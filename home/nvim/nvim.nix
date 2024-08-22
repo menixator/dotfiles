@@ -24,6 +24,7 @@ in
     ./lualine.nix
     ./lsp/lsp.nix
     ./treesitter.nix
+    ./neogit.nix
   ];
 
   # TODO: implement parts of noice
