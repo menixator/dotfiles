@@ -14,4 +14,6 @@ _: {
       };
     };
   };
+
+  users.users.nginx.extraGroups = ["storage"];
 }
