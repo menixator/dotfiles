@@ -10,6 +10,10 @@
         hash = "sha256-MgaDO0QonDoSkfZZJZvttHWPW54rBOmC/QEl80C8Jso=";
       };
     });
+
+    settings = {
+      integrations.diffview = true;
+    };
   };
 
 }
