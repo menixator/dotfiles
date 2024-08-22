@@ -10,6 +10,10 @@ module maxmind {
   # curl -O -J -L -u YOUR_ACCOUNT_ID:YOUR_LICENSE_KEY 'https://download.maxmind.com/geoip/databases/GeoIP2-City-CSV/download?suffix=zip'
 }
 
+# other sources I could add
+# https://www.wireshark.org/download/automated/data/manuf
+
+
 export def "talos prepare cache" [additional:string] [] {
   let cache_dir = $env.TALOS_CACHE_PATH;
 
