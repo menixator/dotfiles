@@ -15,5 +15,5 @@ _: {
     };
   };
 
-  users.users.nginx.extraGroups = ["storage"];
+  users.users.nginx.extraGroups = [ "storage" ];
 }
