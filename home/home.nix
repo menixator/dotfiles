@@ -49,13 +49,23 @@
     userEmail = "3684951+menixator@users.noreply.github.com";
     userName = "menixator";
 
-    difftastic.enable = true;
-
     extraConfig = {
       init.defaultBranch = "main";
       push.autoSetupRemote = true;
+
+      # Sign all commits using ssh key
+      commit.gpgsign = true;
+      # TODO: start using ED25519 key
+      user.signingkey = "~/.ssh/id_rsa_old.pub";
+      gpg.ssh.allowedSignersFile = "~/.ssh/allowed_signers";
+      gpg.format = "ssh";
+
     };
   };
+
+  home.file.".ssh/allowed_signers".text = ''
+    * ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQCxePDqdTy8EoZHcyArbtlqvp3Cz2FbexmOFjLg3DmRklIp4sfD8y9bfhBohMeeIB6crrUrrCoGyfoHtFpUsKOfLT4pzAOlbev8mUTMA7TzU13KLDY9ZuvH//gJoaiDgYk4zkaywvlqDkioMh63AhfbvMMpnWDEi7LeWamb4nN3zecespUV8PsNxMobQuffPpA+sL1cUcm2pf62ZIvad1JmV0Ad+rR42z9ITTTrFJVdOx0UD6mDPFovm5/V9EMpRqo3+ZItToNGY8v0iP9CjulxQfWY7S+im/wHExXADfK0wNM5J3bUcCa8wGux0/f3qunaCWaQnJ78whUV3+yWn7UXv9x/+OH3MHqO9TYk+mkbpTSkg0DPEk81d4TfStrtlsniq7H4mwFQTDNNZM1WWifiQGk6oj1drsEJXd4LThryC7kiDMWdO3fCUQdZNvlI1uNrBJPf1NCgCCX456jApDPU57SSAl8TI0g2OEywXpwwxTGDUHuNedy6I5tVX2ClAJs= menixator@artemis
+  '';
 
   programs.gh.enable = true;
 
