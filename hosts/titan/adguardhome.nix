@@ -89,6 +89,9 @@ in
           lease_duration = 86400;
           # https://jjjordan.github.io/dhcp119/
           options = [
+            # TODO: change this to a plaintext value. I think adguardhome
+            # supports it now
+
             # dns search suffix
             "119 hex 0766696E6F6C687500"
           ];
@@ -160,6 +163,14 @@ in
             {
               answer = "192.168.100.2";
               domain = "titan.finolhu";
+            }
+            {
+              answer = "192.168.100.4";
+              domain = "cache.nix";
+            }
+            {
+              answer = "192.168.100.4";
+              domain = "cache.nix.finolhu";
             }
           ]
           ++ (

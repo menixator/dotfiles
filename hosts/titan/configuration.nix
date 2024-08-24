@@ -12,6 +12,7 @@
     ./firefly.nix
     ./postgres.nix
     #./wstunnel.nix
+    ./binarycache.nix
   ];
 
   users.users.menixator.extraGroups = [ "storage" ];
@@ -46,6 +47,10 @@
   networking.interfaces.eth0.ipv4.addresses = [
     {
       address = "192.168.100.2";
+      prefixLength = 24;
+    }
+    {
+      address = "192.168.100.4";
       prefixLength = 24;
     }
   ];
