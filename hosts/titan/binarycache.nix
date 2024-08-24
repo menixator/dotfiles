@@ -81,7 +81,7 @@ _: {
         extraConfig =
           # nginx
           ''
-            proxy_cache cachecache;
+            proxy_cache nix-binary-cache;
             proxy_cache_valid  200 302  60d;
             expires max;
             add_header Cache-Control $cache_header always;
