@@ -1,5 +1,6 @@
 _: {
   # https://dataswamp.org/~solene/2022-06-02-nixos-local-cache.html
+  systemd.services.nginx.serviceConfig.ReadWritePaths = "/mnt/storage/nix-binary-cache";
   services.nginx = {
     enable = true;
     appendHttpConfig =
