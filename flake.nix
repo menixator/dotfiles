@@ -460,18 +460,21 @@
           builtins.mapAttrs mkDeployNode self.nixosConfigurations;
       };
 
-      checks = builtins.mapAttrs (system: deployLib: {
-        deployChecks = deployLib.deployChecks self.deploy;
-        pre-commit-check = git-hooks.lib.${system}.run {
-          src = ./.;
-          hooks = {
-            convco.enable = true;
-            treefmt.enable = true;
-            treefmt.package = treefmtEval.${system}.config.build.wrapper;
+      checks = builtins.mapAttrs (
+        system: deployLib:
+        {
+          pre-commit-check = git-hooks.lib.${system}.run {
+            src = ./.;
+            hooks = {
+              convco.enable = true;
+              treefmt.enable = true;
+              treefmt.package = treefmtEval.${system}.config.build.wrapper;
+            };
           };
-        };
 
-      }) deploy-rs.lib;
+        }
+        // (deployLib.deployChecks self.deploy)
+      ) deploy-rs.lib;
 
       devShells = builtins.mapAttrs (system: pkgs: {
         default = pkgs.mkShell {
