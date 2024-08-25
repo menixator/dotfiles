@@ -126,7 +126,7 @@ export module icloud-relay {
 
     if ( $cached_file | path exists ) {
       # refresh the state data we have
-      { etag: $meta.cache_key, timestamp: (date now | format date)} | save $state_file
+      { etag: $meta.cache_key, timestamp: (date now | format date)} | save -f $state_file
       let $cached = ( polars open $cached_file --lazy --type arrow )
       log debug ( [ done opening file ] | str join " ")
       return $cached
@@ -166,7 +166,7 @@ export module icloud-relay {
     rm $tmp_file
 
 
-    { etag: $meta.cache_key, timestamp: (date now | format date)} | save $state_file
+    { etag: $meta.cache_key, timestamp: (date now | format date)} | save -f $state_file
 
     return ( polars open $cached_file --lazy --type arrow )
 
