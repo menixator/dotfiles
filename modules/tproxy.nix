@@ -1,5 +1,6 @@
 # This module allows redirecting tcp/udp traffic to an arbitrary port
 # without relying on redirect which requires you to turn on ip forwarding
+# TODO: cant we just do a postrouting hook
 # TODO: ipv6
 {
   config,
@@ -194,26 +195,29 @@ in
 
           startRules = pkgs.writeText "tproxy-start-rules.nft" ''
             include "${stopRules}"
-            ${lib.optionalString cfg.excludePrivateTraffic ''
-              define TPROXY_PRIVATE_IP_RANGES = {
-                10.0.0.0/8,
-                100.64.0.0/10,
-                127.0.0.0/8,
-                169.254.0.0/16,
-                172.16.0.0/12,
-                192.168.0.0/16,
-                224.0.0.0/4,
-                240.0.0.0/4,
-                255.255.255.255/32
-              }
-            ''}
-
 
             table ip nixos-tproxy {
+
+                set excluded {
+                  type ipv4_addr
+                  flags interval;
+
+                  elements = {
+                    10.0.0.0/8,
+                    100.64.0.0/10,
+                    127.0.0.0/8,
+                    169.254.0.0/16,
+                    172.16.0.0/12,
+                    192.168.0.0/16,
+                    224.0.0.0/4,
+                    240.0.0.0/4,
+                  };
+                } 
+
                 chain prerouting {
                   type filter hook prerouting priority mangle; policy accept;
 
-                  ${lib.optionalString cfg.excludePrivateTraffic "ip daddr $TPROXY_PRIVATE_IP_RANGES counter return"}
+                  ${lib.optionalString cfg.excludePrivateTraffic "ip daddr @excluded counter return"}
                   meta mark ${excludeMark}  counter return
                   # preRules
                   ${preRules}
@@ -234,7 +238,7 @@ in
 
                 chain output {
                   type route hook output priority mangle; policy accept;
-                  ${lib.optionalString cfg.excludePrivateTraffic "ip daddr $TPROXY_PRIVATE_IP_RANGES counter return"}
+                  ${lib.optionalString cfg.excludePrivateTraffic "ip daddr @excluded counter return"}
 
                   # preRules
                   ${preRules}
