@@ -174,6 +174,10 @@ in
       lib.mkOverride 1
         "${config.services.jellyfin.package}/bin/jellyfin --datadir '${config.systemd.services.jellyfin.environment.JELLYFIN_DATA_DIR}' --cachedir '${config.systemd.services.jellyfin.environment.JELLYFIN_CACHE_DIR}' ";
     WorkingDirectory = lib.mkOverride 1 "/var/lib/jellyfin";
+
+    # Needed so that the bindpath destination folder is not created in the host
+    TemporaryFileSystem = "/mnt:mode=0775";
+    BindPaths = [ "/mnt/data/overlays/media/merged:/mnt/rclone/media" ];
   };
 
   users.users.jellyfin.extraGroups = [ "media" ];

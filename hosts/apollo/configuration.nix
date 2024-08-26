@@ -12,11 +12,12 @@
     ./fail2ban.nix
     #./jellyfin.nix
     ./hestia.nix
+    ./pandora.nix
     ./jellyfin-baremetal.nix
     ./jellyfin-backup.nix
     ./jfa.nix
     ./jellyseerr.nix
-    ./rclone.nix
+    #./rclone.nix
     ./cloudflared.nix
     ./nginx.nix
     ./arr-stack.nix
@@ -34,6 +35,7 @@
     ./flaresolverr.nix
     ./firewall.nix
     ./talos.nix
+    ./overlay.nix
   ];
 
   networking.nameservers = [ "1.1.1.1" ];
@@ -51,6 +53,7 @@
     vim # Do not forget to add an editor to edit configuration.nix! The Nano editor is also installed by default.
     wget
     curl
+    cryptsetup
   ];
 
   # List services that you want to enable:
