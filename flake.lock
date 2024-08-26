@@ -205,6 +205,21 @@
         "type": "github"
       }
     },
+    "lancache": {
+      "locked": {
+        "lastModified": 1724517046,
+        "narHash": "sha256-T0/v1xnG6GIIeraMK1xYLe15Vja4l/W/bTiLPOgYk0c=",
+        "owner": "menixator",
+        "repo": "lancache.nix",
+        "rev": "f928cd96ac53453d23a8ccb4ddc9f2f222508edc",
+        "type": "github"
+      },
+      "original": {
+        "owner": "menixator",
+        "repo": "lancache.nix",
+        "type": "github"
+      }
+    },
     "nix-darwin": {
       "inputs": {
         "nixpkgs": [
@@ -340,6 +355,7 @@
         "gitignore": "gitignore",
         "home-manager": "home-manager",
         "jellyfin-nixpkgs-pin": "jellyfin-nixpkgs-pin",
+        "lancache": "lancache",
         "nix-index-database": "nix-index-database",
         "nixos-hardware": "nixos-hardware",
         "nixpkgs": "nixpkgs",

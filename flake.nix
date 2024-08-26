@@ -22,6 +22,10 @@
       inputs.nixpkgs-stable.follows = "nixpkgs";
     };
 
+    lancache = {
+      url = "github:menixator/lancache.nix";
+    };
+
     private = {
       url = "git+ssh://git@github.com/menixator/private.git?ref=main";
     };

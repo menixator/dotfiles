@@ -1,0 +1,15 @@
+table ip nixos-qos
+delete table ip nixos-qos
+
+table ip nixos-qos {
+	chain output {
+		type filter hook postrouting priority 100 ; policy accept;
+		meta skuid 60 ip daddr != {
+            10.0.0.0/8,
+            172.16.0.0/12,
+            192.168.0.0/16,
+            127.0.0.0/8
+        } counter log level info prefix "nginx outbound"
+	}
+}
+
