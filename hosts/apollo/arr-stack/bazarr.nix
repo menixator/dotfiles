@@ -20,6 +20,17 @@ in
     group = "media";
   };
 
+  systemd.services.bazarr.serviceConfig = {
+    # Needed so that the bindpath destination folder is not created in the host
+    TemporaryFileSystem = "/mnt:mode=0775";
+    BindPaths = [
+      "/mnt/data/overlays/media/merged:/mnt/rclone/media"
+
+      # mounting the config folder
+      "/mnt/data/config:/mnt/data/config"
+    ];
+  };
+
   services.nginx.virtualHosts."${fqdn}" = {
     listenAddresses = [ "10.42.42.1" ];
 

@@ -13,11 +13,9 @@
   systemd.services.jellyseerr-backup = {
     serviceConfig.Type = "simple";
     path = with pkgs; [
-      bash
       gzip
-      jq
-      curl
       gnutar
+      nushell
     ];
     script =
       let
@@ -28,7 +26,7 @@
           let time = date now | format date "%Y-%m-%dT%H:%M:%S%z"
           let filename = $"jellyseerr-backup-($time).tgz"
           let config_dir = "/var/lib/private/jellyseerr"
-          let dest = "/mnt/rclone/hestia/backups/jellyseerr"
+          let dest = "/mnt/cosmos/backups/jellyseerr"
 
           mkdir $dest
 
@@ -106,7 +104,7 @@
           let time = date now | format date "%Y-%m-%dT%H:%M:%S%z"
           let filename = $"jellyfin-backup-($time).tgz"
           let config_dir = "/var/lib/jellyfin"
-          let dest = "/mnt/rclone/hestia/backups/jellyfin"
+          let dest = "/mnt/cosmos/backups/jellyfin"
           let jellyfin_endpoint = "http://127.0.0.1:8096"
           let api_key_path = "${apiKeyPath}"
 

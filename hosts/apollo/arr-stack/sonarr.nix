@@ -23,6 +23,20 @@ in
     dataDir = "${dataDir}/sonarr";
   };
 
+  systemd.services.sonarr.serviceConfig = {
+    # Needed so that the bindpath destination folder is not created in the host
+    TemporaryFileSystem = "/mnt:mode=0775";
+    BindPaths = [
+      "/mnt/cosmos:/mnt/rclone/media"
+
+      # mounting the config folder
+      "/mnt/data/config:/mnt/data/config"
+
+      # mounting the downloads folder
+      #"/mnt/hestia/downloads:/mnt/hestia/downloads"
+    ];
+  };
+
   services.nginx.virtualHosts."${fqdn}" = {
     listenAddresses = [ "10.42.42.1" ];
     forceSSL = true;

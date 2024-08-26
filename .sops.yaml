@@ -43,3 +43,10 @@ creation_rules:
       - *badalchemy
       - *apollo
       - *fallenbagel
+
+  - path_regex: secrets/[^/]+\.key$
+    key_groups:
+    - age:
+      - *menixator
+      - *apollo
+      - *fallenbagel
