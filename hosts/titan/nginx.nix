@@ -1,6 +1,10 @@
 _: {
   services.nginx = {
     enable = true;
+    # Reload nginx when configuration file changes (instead of restart). The
+    # configuration file is exposed at /etc/nginx/nginx.conf. See also
+    # systemd.services.*.restartIfChanged.
+    enableReload = true;
     virtualHosts = {
       "_" = {
         rejectSSL = true;
