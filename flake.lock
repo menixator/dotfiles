@@ -207,11 +207,11 @@
     },
     "lancache": {
       "locked": {
-        "lastModified": 1724517046,
-        "narHash": "sha256-T0/v1xnG6GIIeraMK1xYLe15Vja4l/W/bTiLPOgYk0c=",
+        "lastModified": 1724833429,
+        "narHash": "sha256-n/LmeRIqyrFy6ZgETSFdkkIlmwTgN8rljTUqj6ibgPo=",
         "owner": "menixator",
         "repo": "lancache.nix",
-        "rev": "f928cd96ac53453d23a8ccb4ddc9f2f222508edc",
+        "rev": "a25513ab6694aa12173407b79866dc6939ca6ff3",
         "type": "github"
       },
       "original": {
