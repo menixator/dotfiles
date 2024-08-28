@@ -11,10 +11,7 @@
   };
   systemd.services.cloudflared = {
     description = "cloudflared";
-    after = [
-      "jellyfin.service"
-      "network.target"
-    ];
+    wantedBy = [ "multi-user.target" ];
     path = [ pkgs.cloudflared ];
     script = ''
 
@@ -27,6 +24,5 @@
       Restart = "on-failure";
       RestartSec = 5;
     };
-    wantedBy = [ "multi-user.target" ];
   };
 }

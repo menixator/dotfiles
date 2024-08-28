@@ -16,7 +16,7 @@
   # otherwise this service will fail
   systemd.services.cloudflared = {
     description = "cloudflared";
-    after = [ "network.target" ];
+    wantedBy = [ "multi-user.target" ];
     path = [ pkgs.cloudflared ];
     # FIXME:
     # do this properly
