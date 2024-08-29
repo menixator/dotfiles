@@ -438,7 +438,7 @@ let
               #pamerrortxt
               # Max length: 256
               pamErrorText = mkOption {
-                type = types.nullOr types.string;
+                type = types.nullOr types.str;
                 default = null;
               };
 
