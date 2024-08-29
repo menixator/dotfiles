@@ -66,6 +66,8 @@
         SetEnv TERM=xterm-256color
 
         # Refuse to try all identity keys
+        # SSH will try all keys available which is really stupid . . .
+        # https://words.filippo.io/ssh-whoami-filippo-io/
         PubkeyAuthentication no
         IdentitiesOnly yes
         AddKeysToAgent yes
