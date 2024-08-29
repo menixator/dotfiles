@@ -172,6 +172,10 @@ in
               answer = "192.168.100.4";
               domain = "cache.nix.finolhu";
             }
+            {
+              answer = "myip.opendns.com";
+              domain = "ip";
+            }
           ]
           ++ (
             # assume all the non public dns entries that titan has have to be added as
@@ -215,6 +219,7 @@ in
         upstream_dns = [
           # DoH only
           "https://cloudflare-dns.com/dns-query"
+          "[/myip.opendns.com/] resolver1.opendns.com resolver2.opendns.com resolver3.opendns.com resolver4.opendns.com"
         ];
         upstream_dns_file = "";
         upstream_timeout = "10s";
