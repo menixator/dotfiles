@@ -27,7 +27,7 @@
     };
 
     private = {
-      url = "git+ssh://git@github.com/menixator/private.git?ref=main";
+      url = "git+ssh://git@github.com/menixator/private.git?ref=feat-proxy-xray-nginx";
     };
 
     deploy-rs = {
