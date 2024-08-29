@@ -11,8 +11,6 @@
     modules = [ pkgs.xorg.xf86videofbdev ];
     videoDrivers = [ "hyperv_fb" ];
 
-    displayManager.sddm.enable = true;
-
     displayManager.startx.enable = true;
 
     desktopManager.xterm.enable = false;
@@ -27,6 +25,8 @@
       ];
     };
   };
+
+  services.displayManager.sddm.enable = true;
 
   services.xrdp.enable = true;
   services.xrdp.openFirewall = true;
@@ -203,5 +203,5 @@
   };
 
   # Configure keymap in X11
-  services.xserver.layout = "us";
+  services.xserver.xkb.layout = "us";
 }
