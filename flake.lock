@@ -331,16 +331,16 @@
     },
     "private": {
       "locked": {
-        "lastModified": 1724152575,
-        "narHash": "sha256-B8euAEfuaF7FNdkV1DOvCEXUo4ig0wpYMJyDWJcjVEw=",
-        "ref": "main",
-        "rev": "55b63f240a4e40a4ab51795d0cbff5566b838a53",
-        "revCount": 56,
+        "lastModified": 1724903574,
+        "narHash": "sha256-fjOSkZ5wBlIRJa26X7OrnjWaxe+NzTqC8ImjyFhRYek=",
+        "ref": "feat-proxy-xray-nginx",
+        "rev": "001068117927acd5b323c530d9cc62a0233f5630",
+        "revCount": 61,
         "type": "git",
         "url": "ssh://git@github.com/menixator/private.git"
       },
       "original": {
-        "ref": "main",
+        "ref": "feat-proxy-xray-nginx",
         "type": "git",
         "url": "ssh://git@github.com/menixator/private.git"
       }
