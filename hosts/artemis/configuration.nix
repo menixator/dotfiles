@@ -9,7 +9,7 @@
     #./nfs.nix
     ./podman.nix
   ];
-  nix.binaryCaches = [
+  nix.settings.substituters = [
     "http://cache.nix"
     # "http://cache.nixos.org/" # include this line if you want it to fallback to upstream if your cache is down
   ];
