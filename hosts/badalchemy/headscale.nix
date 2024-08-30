@@ -3,6 +3,23 @@ let
   fqdn = "mesh.${config.hush.primarySLD}";
   host = "127.0.0.1";
   port = 10080;
+
+  headscaleACL = pkgs.writeText "headscale-acl.json" (
+    builtins.toJSON {
+      acls = [
+        {
+          action = "accept";
+          src = [ "menixator" ];
+          dst = [ "menixator:*" ];
+        }
+        {
+          action = "accept";
+          src = [ "fallenbagel" ];
+          dst = [ "fallenbagel:*" ];
+        }
+      ];
+    }
+  );
 in
 {
   security.acme.primaryEntries = [
@@ -35,13 +52,24 @@ in
     settings = {
       logtail.enabled = false;
       server_url = "https://${fqdn}";
+      ip_prefixes = [ "100.64.0.0/10" ];
       dns_config = {
-        baseDomain = "${config.hush.primarySLD}";
+        base_domain = "${config.hush.primarySLD}";
+        extra_records = [
+          {
+            name = "password.${config.hush.secondarySLD}";
+            type = "A";
+            # FIXME: need to figure out how to make this dynamic
+            # note: it seems that the ip assigned is static to a node
+            value = "100.64.0.3";
+          }
+        ];
       };
       db_type = "postgres";
       db_host = "/run/postgresql";
       db_name = "headscale";
       db_user = "headscale";
+      acl_policy_path = headscaleACL;
     };
   };
 
