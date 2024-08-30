@@ -6,6 +6,12 @@
     enable = true;
 
     defaultListenAddresses = [ "127.0.0.1" ];
+    eventsConfig = ''
+      worker_connections 51200;
+    '';
+    appendHttpConfig = ''
+      worker_processes 2;
+    '';
 
     streamConfig =
       #nginx 
@@ -32,4 +38,7 @@
         }
       '';
   };
+
+  # increase file descriptor limit of file
+  systemd.services.nginx.serviceConfig.LimitNOFILE = "infinity";
 }
