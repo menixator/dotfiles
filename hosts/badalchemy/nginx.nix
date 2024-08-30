@@ -9,7 +9,7 @@
     eventsConfig = ''
       worker_connections 51200;
     '';
-    appendHttpConfig = ''
+    appendConfig = ''
       worker_processes 2;
     '';
 
