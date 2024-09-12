@@ -1,12 +1,12 @@
 _: {
   # https://dataswamp.org/~solene/2022-06-02-nixos-local-cache.html
-  systemd.services.nginx.serviceConfig.ReadWritePaths = [ "/mnt/storage/nix-binary-cache" ];
+  systemd.services.nginx.serviceConfig.ReadWritePaths = [ "/mnt/aphrodite/nix-binary-cache" ];
   services.nginx = {
     enable = true;
     appendHttpConfig =
       # nginx
       ''
-        proxy_cache_path /mnt/storage/nix-binary-cache levels=1:2 keys_zone=nix-binary-cache:100m max_size=5g inactive=30d use_temp_path=off;
+        proxy_cache_path /mnt/aphrodite/nix-binary-cache levels=1:2 keys_zone=nix-binary-cache:100m max_size=5g inactive=30d use_temp_path=off;
 
         # Cache only success status codes; in particular we don't want to cache 404s.
         # See https://serverfault.com/a/690258/128321

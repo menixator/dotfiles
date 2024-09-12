@@ -38,7 +38,7 @@ in
 
   services.lancache = {
     enable = true;
-    cacheLocation = "/mnt/storage/lancache";
+    cacheLocation = "/mnt/aphrodite/lancache";
     # TODO: test out with location that does not exist
     logPrefix = "/var/log/nginx/lancache";
 
