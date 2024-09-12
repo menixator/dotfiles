@@ -20,8 +20,8 @@ _: {
   #  fsType = "vfat";
   #};
 
-  fileSystems."/mnt/storage" = {
-    device = "/dev/disk/by-label/STORAGE";
+  fileSystems."/mnt/aphrodite" = {
+    device = "/dev/disk/by-label/APHRODITE";
     fsType = "ext4";
     # allow it to boot even if it fails
     options = [
