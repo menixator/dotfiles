@@ -52,7 +52,10 @@ in
 
             variants = {
               ipv4.enable = true;
-              ipv4.entries = [ config.hush.badalchemy.ip ];
+              ipv4.entries = [
+                config.hush.badalchemy.ip
+                config.hush.apollo.ip
+              ];
               ipv6.enable = true;
             };
           };

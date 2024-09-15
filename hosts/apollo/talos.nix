@@ -30,12 +30,15 @@ in
           tcp dport { 22 } ip saddr != @wl_privileged log level info prefix "talos: @wl_privileged: unprivileged access attempt to privileged port " drop;
           tcp dport { 22 } ip6 saddr != @wl_privileged_v6 log level info prefix "talos: @wl_privileged_v6: unprivileged access attempt to privileged port " drop;
 
-          iifname != { "wg-admin" } tcp dport { 443, 80 } ip saddr != @wl_public ip saddr != @wl_public_icloud log level info prefix "talos: @wl_public: access from disallowed ip " drop;
-          iifname != { "wg-admin" } tcp dport { 443, 80 } ip6 saddr != @wl_public_v6 ip6 saddr != @wl_public_icloud_v6 log level info prefix "talos: @wl_public_v6: access from disallowed ip " drop ;
+          udp dport { 41641 } ip saddr != @wl_privileged log level info prefix "talos: @wl_privileged: unprivileged access attempt to privileged port " drop;
+          udp dport { 22 } ip6 saddr != @wl_privileged_v6 log level info prefix "talos: @wl_privileged_v6: unprivileged access attempt to privileged port " drop;
+
+          iifname != { "wg-admin", "mesh" } tcp dport { 443, 80 } ip saddr != @wl_public ip saddr != @wl_public_icloud log level info prefix "talos: @wl_public: access from disallowed ip " drop;
+          iifname != { "wg-admin", "mesh"  } tcp dport { 443, 80 } ip6 saddr != @wl_public_v6 ip6 saddr != @wl_public_icloud_v6 log level info prefix "talos: @wl_public_v6: access from disallowed ip " drop ;
 
           # TODO: add wg-admin and lo to trusted interfaces and add them as excludes here
-          icmp type echo-request iifname != { "lo", "wg-admin" } ip saddr != @wl_privileged log prefix "talos: @wl_privileged: unprivileged icmpv4 echo-request " level info drop;
-          icmpv6 type echo-request iifname != { "lo", "wg-admin" } ip6 saddr != @wl_privileged_v6 log prefix "talos: @wl_privileged: unprivileged icmpv6 echo-request" level info drop;
+          icmp type echo-request iifname != { "lo", "wg-admin", "mesh" } ip saddr != @wl_privileged log prefix "talos: @wl_privileged: unprivileged icmpv4 echo-request " level info drop;
+          icmpv6 type echo-request iifname != { "lo", "wg-admin", "mesh" } ip6 saddr != @wl_privileged_v6 log prefix "talos: @wl_privileged: unprivileged icmpv6 echo-request" level info drop;
 
         }
       '';

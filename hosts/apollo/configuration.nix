@@ -36,6 +36,7 @@
     ./firewall.nix
     ./talos.nix
     ./overlay.nix
+    ./tailscale.nix
   ];
 
   networking.nameservers = [ "1.1.1.1" ];
