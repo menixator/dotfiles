@@ -11,7 +11,8 @@
   };
   systemd.services.cloudflared = {
     description = "cloudflared";
-    wantedBy = [ "multi-user.target" ];
+    wantedBy = [ "multi-user.target" "nss-lookup.target" ];
+    after = [ "nss-lookup.target" ];
     path = [ pkgs.cloudflared ];
     script = ''
 
