@@ -6,6 +6,10 @@ let
 
   headscaleACL = pkgs.writeText "headscale-acl.json" (
     builtins.toJSON {
+      hosts = {
+        # Define specific host for prometheus
+        "password.${config.hush.secondarySLD}" = "100.64.0.3/32";
+      };
       acls = [
         {
           action = "accept";
@@ -16,6 +20,16 @@ let
           action = "accept";
           src = [ "fallenbagel" ];
           dst = [ "fallenbagel:*" ];
+        }
+        {
+          action = "accept";
+          src = [ "yshpie" ];
+          dst = [ "yshpie:*" ];
+        }
+        {
+          action = "accept";
+          src = [ "yshpie" ];
+          dst = [ "password.${config.hush.secondarySLD}:80,443" ]; # Allow only specific access to prometheus on ports 80 and 443
         }
       ];
     }
