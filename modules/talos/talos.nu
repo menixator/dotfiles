@@ -168,7 +168,7 @@ export module icloud-relay {
 
     { etag: $meta.cache_key, timestamp: (date now | format date)} | save -f $state_file
 
-    return ( polars open $cached_file --lazy --type arrow )
+    return ( polars open $cached_file --type arrow )
 
   }
 }
@@ -211,7 +211,7 @@ export module dbip {
 
       if ( $cached_file | path exists ) {
         # don't think a schema is even required?
-        return ( polars open $cached_file --lazy --type arrow )
+        return ( polars open $cached_file --type arrow )
       }
 
       let tmp_dir = talos prepare tmp "dbip"
@@ -249,7 +249,7 @@ export module dbip {
 
     rm $tmp_file
 
-    return ( polars open $cached_file --lazy --type arrow )
+    return ( polars open $cached_file --type arrow )
     # talos fetch dbip-country   | polars filter-with ( polars col country |  polars is-in  [ "MV" "TH" "MY" ] )  | polars group-by [ ( polars col country ) (polars col family) ] |  polars agg [  (polars col start) (polars col end) ]
 
     }
