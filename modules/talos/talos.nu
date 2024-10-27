@@ -37,9 +37,10 @@ export def "talos prepare tmp" [additional:string] [] {
 }
 
 
-
 export-env {
+  use std log
   let TALOS_DEBUG = (is-terminal --stdout)
+
   $env.TALOS_CACHE_PATH = if $TALOS_DEBUG {"/tmp/talos-cache/"} else {"/var/cache/talos/"};
   $env.TALOS_TMP_PATH = "/tmp/talos/";
   $env.NU_LOG_FORMAT = if $TALOS_DEBUG { "%ANSI_START%|%LEVEL%|%MSG%%ANSI_STOP%" } else { $env.NU_LOG_FORMAT }
