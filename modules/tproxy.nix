@@ -2,6 +2,7 @@
 # without relying on redirect which requires you to turn on ip forwarding
 # TODO: cant we just do a postrouting hook
 # TODO: ipv6
+# TODO: dummyMark could be skipped since xray sets a fwmark for each connection
 {
   config,
   lib,
@@ -46,11 +47,10 @@ in
       # Something to check out:
       # https://github.com/fwmark/registry
 
-      excludeMark = mkOption {
-        type = types.ints.u32;
-        default = 2;
+      excludeMarks = mkOption {
+        type = types.listOf types.ints.u32;
         description = ''
-          The netfilter fwmark that will be excluded from tproxying. Your
+          The netfilter fwmarks that will be excluded from tproxying. Your
           application is responsible for marking the packets it (may) produce.
           If your tproxy host is on a different machine, it is upto you to mark
           the packets as they enter the machine as fwmarks are only accessible
@@ -145,24 +145,18 @@ in
           [ ];
       assertions = [
         {
-          assertion = cfg.excludeMark != null;
-          message = ''
-            `excludeMark` cannot be null
-          '';
-        }
-        {
           assertion = cfg.dummyMark != null;
           message = ''
             `dummyMark` cannot be null
           '';
         }
         {
-          assertion = cfg.excludeMark != cfg.dummyMark;
-          message = "`excludeMark` and `dummyMark` should not be the same";
+          assertion = !(builtins.elem cfg.dummyMark cfg.excludeMarks);
+          message = "`dummyMark` should not be in the excludeMark";
         }
         {
-          assertion = cfg.excludeMark > 0;
-          message = "`excludeMark` cannot be 0";
+          assertion = !(builtins.elem 0 cfg.excludeMarks);
+          message = "`excludeMarks` cannot contain 0";
         }
         {
           assertion = cfg.dummyMark > 0;
@@ -181,10 +175,11 @@ in
       systemd.services.tproxy =
         let
           inherit (cfg) preRules;
-          excludeMark = builtins.toString cfg.excludeMark;
           dummyMark = builtins.toString cfg.dummyMark;
           dummyTableId = builtins.toString cfg.dummyTableId;
 
+          excludeMarks =
+            "{ " + (lib.strings.concatStringsSep ", " (map builtins.toString cfg.excludeMarks)) + " }";
           stopRules = pkgs.writeText "tproxy-stop-rules.nft" ''
             # A little trick to make sure that we are overriding the tproxy table if the
             # table exists, nft will do nothing. deleting it when it doesnt exist will
@@ -218,7 +213,7 @@ in
                   type filter hook prerouting priority mangle; policy accept;
 
                   ${lib.optionalString cfg.excludePrivateTraffic "ip daddr @excluded counter return"}
-                  meta mark ${excludeMark}  counter return
+                  meta mark ${excludeMarks}  counter return
                   # preRules
                   ${preRules}
 
@@ -244,7 +239,7 @@ in
                   ${preRules}
 
                   # do not let any packets that tproxy processed get mangled
-                  meta mark ${excludeMark} counter return
+                  meta mark ${excludeMarks} counter return
 
                    # tproxy only works in the prerouting hook? I think?
                    # setting the fwmark to ${dummyMark} so that the packet will

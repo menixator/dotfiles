@@ -14,6 +14,7 @@
     #./wstunnel.nix
     ./binarycache.nix
     ./lancache.nix
+    ./qos.nix
   ];
 
   users.users.menixator.extraGroups = [ "storage" ];
@@ -92,7 +93,14 @@
 
   services.tproxy = {
     enable = true;
-    excludeMark = 2;
+    excludeMarks = [
+      2
+      3
+      4
+      5
+      6
+      7
+    ];
     dummyMark = 1;
 
     tcp = {

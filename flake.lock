@@ -207,11 +207,11 @@
     },
     "lancache": {
       "locked": {
-        "lastModified": 1724833429,
-        "narHash": "sha256-n/LmeRIqyrFy6ZgETSFdkkIlmwTgN8rljTUqj6ibgPo=",
+        "lastModified": 1725267391,
+        "narHash": "sha256-CS3b8USJUAZWYx6dOAmY4PXuJJa7sx0sgnGKZcnbpgE=",
         "owner": "menixator",
         "repo": "lancache.nix",
-        "rev": "a25513ab6694aa12173407b79866dc6939ca6ff3",
+        "rev": "9c9e40674f30eee147e893b7a0a5e46e8713430b",
         "type": "github"
       },
       "original": {
@@ -331,11 +331,11 @@
     },
     "private": {
       "locked": {
-        "lastModified": 1724931999,
-        "narHash": "sha256-fjOSkZ5wBlIRJa26X7OrnjWaxe+NzTqC8ImjyFhRYek=",
+        "lastModified": 1729623842,
+        "narHash": "sha256-8d9YMapk58eGFhbBqwGUdEOnfvNoaJD7jcJRIWwP/Gg=",
         "ref": "main",
-        "rev": "f7fcb1237ed99921ba65201acb0c50b43671f2da",
-        "revCount": 61,
+        "rev": "5f7d7ecc10053860056fd1cafd47f9aa45fe3607",
+        "revCount": 75,
         "type": "git",
         "url": "ssh://git@github.com/menixator/private.git"
       },
