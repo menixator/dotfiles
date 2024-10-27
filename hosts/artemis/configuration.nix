@@ -32,7 +32,7 @@
   hardware.opengl.extraPackages = [ pkgs.mesa.drivers ];
 
   # Use latest kernel and packages
-  #boot.kernelPackages = pkgs.linuxPackages_latest;
+  boot.kernelPackages = pkgs.linuxPackages_latest;
 
   # https://github.com/NixOS/nixpkgs/blob/53b33eee255deecc35cdb5ee452dfc460ac2a0f1/nixos/modules/profiles/all-hardware.nix#L49-L51
   # https://www.linux-kvm.org/page/Nested_Guests
