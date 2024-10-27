@@ -17,7 +17,7 @@ in
     openFirewall = false;
     #package = pkgs.callPackage (import "${self}/pkgs/jellyseerr.nix") { };
     package = pkgs.callPackage (import "${self}/pkgs/jellyseerr.nix") {
-    node-pre-gyp = pkgs.nodePackages.node-pre-gyp;
+      inherit (pkgs.nodePackages) node-pre-gyp;
     };
     inherit port;
   };
