@@ -19,6 +19,8 @@
     ./nginx.nix
   ];
 
+  boot.kernelPackages = pkgs.linuxPackages_latest;
+
   security.acme.defaults.dnsResolver = "1.1.1.1:53";
 
   # prioritize ipv4 over ipv6
