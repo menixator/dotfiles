@@ -2,6 +2,7 @@
 {
   networking.firewall.interfaces.eth.allowedTCPPorts = [ 443 ];
 
+
   services.nginx = {
     enable = true;
 
@@ -37,6 +38,11 @@
           ssl_preread     on;
         }
       '';
+  };
+
+  systemd.services.nginx = {
+    after = ["network-online.target"];
+    wants = ["network-online.target"];
   };
 
   # increase file descriptor limit of file

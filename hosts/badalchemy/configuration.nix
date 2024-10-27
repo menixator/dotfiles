@@ -8,7 +8,7 @@
     ./hardware.nix
     #./coredns.nix
     #./wireguard-dns.nix
-    ./cloudflared.nix
+    #./cloudflared.nix
     #./statping.nix
     # ./wstunnel.nix
     ./wireguard.nix
@@ -65,14 +65,6 @@
   boot.loader.grub.device = "nodev";
   boot.loader.timeout = 10;
 
-  networking.dhcpcd = {
-    enable = true;
-    allowInterfaces = [
-      "eth"
-      "eth0"
-    ];
-  };
-  networking.interfaces.eth.useDHCP = true;
   # boot.loader.grub.efiSupport = true;
   # boot.loader.grub.efiInstallAsRemovable = true;
   # boot.loader.efi.efiSysMountPoint = "/boot/efi";
