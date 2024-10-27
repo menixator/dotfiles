@@ -7,7 +7,7 @@
         owner = "neogitorg";
         repo = "neogit";
         rev = "master";
-        hash = "sha256-MgaDO0QonDoSkfZZJZvttHWPW54rBOmC/QEl80C8Jso=";
+        hash = "sha256-QZ/SyMAapw2Y9p9AmV2P1jGqQ/+8iUYK7Y0hrknz5UQ=";
       };
     });
 
