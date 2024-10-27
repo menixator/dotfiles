@@ -8,7 +8,7 @@
     ./hardware.nix
     #./coredns.nix
     #./wireguard-dns.nix
-    #./cloudflared.nix
+    ./cloudflared.nix
     #./statping.nix
     # ./wstunnel.nix
     ./wireguard.nix
