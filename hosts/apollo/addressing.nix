@@ -14,6 +14,7 @@ let
   iface = "eth";
 in
 {
+
   # rename the external iface based on the MAC of the iface
 
   services.udev.extraRules = ''SUBSYSTEM=="net", ATTR{address}=="${mac}", NAME="${iface}"'';
