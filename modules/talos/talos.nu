@@ -115,7 +115,7 @@ export module icloud-relay {
           let $most_recent = $cache_dir | path join ( get_filename $state.etag ) 
           if ( $most_recent | path exists ) {
             # ignore the timestamp updating a different flow
-              return ( polars open $most_recent --lazy --type arrow )
+              return ( polars open $most_recent --type arrow )
           }
         }
       }
@@ -127,7 +127,7 @@ export module icloud-relay {
     if ( $cached_file | path exists ) {
       # refresh the state data we have
       { etag: $meta.cache_key, timestamp: (date now | format date)} | save -f $state_file
-      let $cached = ( polars open $cached_file --lazy --type arrow )
+      let $cached = ( polars open $cached_file --type arrow )
       log debug ( [ done opening file ] | str join " ")
       return $cached
     }
@@ -161,7 +161,7 @@ export module icloud-relay {
         )
       } 
       | polars sort-by $meta.sort_keys 
-      | polars to-arrow $cached_file
+      | polars save -t arrow $cached_file
 
     rm $tmp_file
 
