@@ -39,11 +39,11 @@ export def "talos prepare tmp" [additional:string] [] {
 
 export-env {
   use std log
-  let TALOS_DEBUG = (is-terminal --stdout)
+  let TALOS_DEBUG = (is-terminal --stdin)
 
   $env.TALOS_CACHE_PATH = if $TALOS_DEBUG {"/tmp/talos-cache/"} else {"/var/cache/talos/"};
   $env.TALOS_TMP_PATH = "/tmp/talos/";
-  $env.NU_LOG_FORMAT = if $TALOS_DEBUG { "%ANSI_START%|%LEVEL%|%MSG%%ANSI_STOP%" } else { $env.NU_LOG_FORMAT }
+  $env.NU_LOG_FORMAT = "%ANSI_START%|%LEVEL%|%MSG%%ANSI_STOP%"
   $env.NU_LOG_LEVEL = if $TALOS_DEBUG { "DEBUG" } else { $env.NU_LOG_LEVEL? | default "INFO" }
 }
 
@@ -144,6 +144,7 @@ export module icloud-relay {
     log debug ( [ fetching $URL ] | str join " ")
     curl $URL -o $"( $tmp_file )"
     log debug ( [ fetched $URL ] | str join " ")
+    
 
     polars open $tmp_file --type csv --no-header --schema $meta.initial_schema  
       | polars drop _
@@ -227,33 +228,29 @@ export module dbip {
       curl $meta.url -o $"( $tmp_file )"
       log debug ( [ fetched $meta.url ] | str join " ")
 
+
+      log info ( [ decompressing $tmp_file ] | str join " ")
+      gunzip -d $tmp_file
+      log info ( [ decompressed $tmp_file ] | str join " ")
+
+      let decompressed_file = $tmp_file | str replace --regex "\\.gz$" ""
+
       log debug ( [ processing data file for $type ] | str join " ")
-      polars open $tmp_file --type csv --no-header --schema $meta.initial_schema
-      | do { 
-        $in | polars with-column (
-          $in 
-            | polars select ( polars col start | polars as is_ipv6 )  
-            | polars contains : 
-            | polars with-column (
-              polars when 
-                  ( polars col is_ipv6 ) "v6"
-                    | polars otherwise "v4" 
-                | polars as family
-            )
-            | polars drop is_ipv6 
-        )
-      } 
-    | polars sort-by $meta.sort_keys
-    | polars save -t arrow $cached_file
+      polars open $decompressed_file --type csv --no-header --schema $meta.initial_schema
+      | polars with-column (  ( polars when ( polars col start | polars contains : ) "v6" | polars otherwise "v4") | polars as "family" )
+      | polars sort-by $meta.sort_keys
+      | polars save -t arrow $cached_file
 
-    log debug ( [ done processing data file for $type ] | str join " ")
+    log debug ( [ done processing data file for $type. cache written to $cached_file ] | str join " ")
 
-    rm $tmp_file
+    rm $decompressed_file
 
     return ( polars open $cached_file --type arrow )
     # talos fetch dbip-country   | polars filter-with ( polars col country |  polars is-in  [ "MV" "TH" "MY" ] )  | polars group-by [ ( polars col country ) (polars col family) ] |  polars agg [  (polars col start) (polars col end) ]
 
     }
+
+
 
   export def serializer_asn [] { 
     return {
