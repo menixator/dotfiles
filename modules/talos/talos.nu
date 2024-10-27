@@ -243,7 +243,7 @@ export module dbip {
         )
       } 
     | polars sort-by $meta.sort_keys
-    | polars to-arrow $cached_file
+    | polars save -t arrow $cached_file
 
     log debug ( [ done processing data file for $type ] | str join " ")
 
