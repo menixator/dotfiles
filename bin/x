@@ -1,4 +1,4 @@
-#!/usr/bin/env -S nix shell nixpkgs-unstable#nushell --command 'nu'
+#!/usr/bin/env -S nix shell bleeding#nushell --command 'nu'
 
 
 def "main meta" [] {
