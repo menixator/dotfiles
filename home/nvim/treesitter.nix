@@ -17,11 +17,11 @@ let
   treesitter-nginx-grammar =
     (pkgs.tree-sitter.buildGrammar {
       language = "nginx";
-      version = "0.0.0+rev=b4b61db4";
+      version = "0.0.0+rev=f6d13cf";
       src = pkgs.fetchFromGitLab {
         owner = "joncoole";
         repo = "tree-sitter-nginx";
-        rev = "b4b61db443602b69410ab469c122c01b1e685aa0";
+        rev = "f6d13cf6281b25f2ce342a49a41a10a0381e00f0";
         hash = "sha256-Sa7audtwH8EgrHJ5XIUKTdveZU2pDPoUq70InQ6qcKA=";
       };
       meta.homepage = "https://gitlab.com/joncoole/tree-sitter-nginx";
