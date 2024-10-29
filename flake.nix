@@ -39,9 +39,6 @@
       };
     };
 
-    # Package specific nixpkgs pins
-    jellyfin-nixpkgs-pin.url = "github:nixos/nixpkgs/9b10b8f00cb5494795e5f51b39210fed4d2b0748";
-
     nixvim = {
       url = "github:nix-community/nixvim/nixos-24.05";
       inputs = {

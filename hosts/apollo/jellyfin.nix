@@ -1,82 +1,161 @@
-{ pkgs, ... }:
 {
-  imports = [ ];
+  pkgs,
+  lib,
+  config,
+  self,
+  bleeding,
+  ...
+}:
+let
+  fqdn = "jellyfin.${config.hush.secondarySLD}";
+  host = "127.0.0.1";
+  # Can only be changed through UI.
+  port = 8096;
+  addr = "${host}:${toString port}";
+
+in
+{
+  imports = [ "${self}/overlays/jellyfin.nix" ];
 
   nixpkgs.config.allowUnfree = true;
 
-  #ffmpeg -init_hw_device qsv=qs -filter_hw_device qs
-  # hardware acceleration stuff
-  # low power h/w acceleration
-  #boot.kernelParams = [ "i915.enable_guc=3" ];
+  security.acme.secondaryEntries = [
+    {
+      inherit fqdn;
+      publicized = true;
+    }
+  ];
 
-  # trying to enable linux-firmware
-  hardware.enableRedistributableFirmware = true;
+  services.nginx.virtualHosts."${fqdn}" = {
+    listenAddresses = [
+      host
+      config.hush.apollo.ip
+    ];
+    forceSSL = true;
+    useACMEHost = fqdn;
+    locations."/" = {
+      proxyPass = "http://${addr}";
+      proxyWebsockets = true;
+      extraConfig = ''
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Protocol $scheme;
+        proxy_set_header X-Forwarded-Host $http_host;
 
-  #nixpkgs.config.packageOverrides = pkgs: {
-  #  vaapiIntel = pkgs.vaapiIntel.override { enableHybridCodec = true; };
-  #};
+        # Disable buffering when the nginx proxy gets very resource heavy upon streaming
+        proxy_buffering off;
+      '';
+    };
+    locations."/socket" = {
+      # Proxy Jellyfin Websockets traffic
+      proxyPass = "http://${addr}";
+      extraConfig = ''
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Protocol $scheme;
+        proxy_set_header X-Forwarded-Host $http_host;
+      '';
+    };
+    /*
+      locations."/web/" = {
+            proxyPass = "http://${addr}";
+            extraConfig = ''
+              proxy_set_header Host $host;
+              proxy_set_header X-Real-IP $remote_addr;
+              proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+              proxy_set_header X-Forwarded-Proto $scheme;
+              proxy_set_header X-Forwarded-Protocol $scheme;
+              proxy_set_header X-Forwarded-Host $http_host;
+            '';
+          };
+    */
+    extraConfig = ''
+      client_max_body_size 20M;
+      add_header X-XSS-Protection "1; mode=block";
+      add_header X-Content-Type-Options "nosniff";
+      add_header Strict-Transport-Security "max-age=31536000" always;
+      ssl_stapling on;
+      ssl_stapling_verify on;
+      access_log /var/log/nginx/access.log;
+      error_log /var/log/nginx/error.log;
+      set_real_ip_from 127.0.0.1;
+      real_ip_header X-Forwarded-For;
+    '';
+  };
+
+  boot.kernelPackages = pkgs.linuxPackages_latest;
+
   hardware.opengl = {
     enable = true;
     extraPackages = with pkgs; [
-      #intel-media-driver
-      #vaapiIntel
-      #vaapiVdpau
-      #libvdpau-va-gl
-      #intel-compute-runtime # OpenCL filter support (hardware tonemapping and subtitle burn-in)
+      intel-media-driver
+      intel-ocl
+      vaapiVdpau
+      libvdpau-va-gl
+      onevpl-intel-gpu
+      # OpenCL filter support (hardware tonemapping and subtitle burn-in)
+      intel-compute-runtime
     ];
   };
 
-  environment.variables.LIBVA_DRIVER_NAME = "iHD";
-  /*
-    services.jellyfin = {
-      enable = true;
-     # package = pkgs.jellyfin.override {
-      #  ffmpeg = pkgs.ffmpeg.override { withMfx = true; };
-     # };
-      openFirewall = false;
-    };
-    systemd.services.jellyfin.serviceConfig = {
-      # allow access to GPUs for hardware transcoding
-      DeviceAllow = lib.mkForce "char-drm";
-      BindPaths = lib.mkForce "/dev/dri";
-      # to allow restarting from web ui
-      Restart = lib.mkForce "always";
-      Slice = "mediaplayback.slice";
-    };
-  */
+  boot.initrd.kernelModules = [ "i915" ];
 
-  # Dockerized version
-  virtualisation.oci-containers.backend = "podman";
-  virtualisation.oci-containers.containers."jellyfin" =
-    let
-      dataDir = "/mnt/data/config/jellyfin";
-      configDir = "/mnt/data/config/jellyfin/config";
-      logDir = "/mnt/data/config/jellyfin/log";
-    in
-    {
-      image = "jellyfin/jellyfin:latest";
-      ports = [ "127.0.0.1:8096:8096" ];
-      #extraOptions = [ "--device=/dev/dri:/dev/dri" "--ip=10.88.0.2" "--add-host=host.docker.internal:127.0.0.1" ];
-      extraOptions = [
-        "--device=/dev/dri:/dev/dri"
-        "--ip=10.88.0.2"
-        "--add-host=host.docker.internal:127.0.0.1"
-      ];
-      volumes = [
-        "${dataDir}:/var/lib/jellyfin"
-        "/var/cache/jellyfin:/var/cache/jellyfin"
-        "${logDir}:/var/lib/jellyfin/log"
-        "${configDir}:/var/lib/jellyfin/config"
-        "/mnt:/mnt"
-        "/etc/localtime:/etc/localtime"
-      ];
-      environment = {
-        JELLYFIN_DATA_DIR = "/var/lib/jellyfin";
-        JELLYFIN_CONFIG_DIR = "/var/lib/jellyfin/config";
-        JELLYFIN_CACHE_DIR = "/var/cache/jellyfin";
-        JELLYFIN_LOG_DIR = "/var/lib/jellyfin/log";
-      };
-    };
+  # low power h/w acceleration
+  boot.kernelParams = [ "i915.enable_guc=3" ];
 
-  systemd.services."podman-jellyfin".aliases = [ "jellyfin.service" ];
+  # install GuC/HuC firmware
+  hardware.enableRedistributableFirmware = true;
+
+  # no reason to be here
+  hardware.cpu.intel.updateMicrocode = true;
+
+  environment.variables = {
+    LIBVA_DRIVER_NAME = "iHD";
+    VDPAU_DRIVER = "va_gl";
+    ONEVPL_SEARCH_PATH = lib.strings.makeLibraryPath (
+      with pkgs;
+      [
+        onevpl-intel-gpu
+        intel-media-sdk
+      ]
+    );
+  };
+
+  systemd.services.jellyfin.environment = {
+    LIBVA_DRIVER_NAME = "iHD";
+    VDPAU_DRIVER = "va_gl";
+    ONEVPL_SEARCH_PATH = lib.strings.makeLibraryPath (
+      with pkgs;
+      [
+        onevpl-intel-gpu
+        intel-media-sdk
+      ]
+    );
+  };
+
+  systemd.services.jellyfin.serviceConfig = {
+    # Needed so that the bindpath destination folder is not created in the host
+    TemporaryFileSystem = "/mnt:mode=0775";
+    BindPaths = [ "/mnt/data/overlays/media/merged:/mnt/rclone/media" ];
+  };
+
+  users.users.jellyfin.extraGroups = [ "media" ];
+  users.users.jellyfin.uid = 999;
+
+  services.jellyfin = {
+    enable = true;
+    package = pkgs.jellyfin;
+
+    dataDir = "/var/lib/jellyfin";
+    configDir = "/var/lib/jellyfin/config";
+    logDir = "/var/lib/jellyfin/log";
+    cacheDir = "/var/cache/jellyfin";
+  };
 }

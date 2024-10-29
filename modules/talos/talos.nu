@@ -146,24 +146,11 @@ export module icloud-relay {
     log debug ( [ fetched $URL ] | str join " ")
     
 
-    polars open $tmp_file --type csv --no-header --schema $meta.initial_schema  
-      | polars drop _
-      | do { 
-        log debug ( [ adding family field ] | str join " ")
-        $in | polars with-column (
-          $in 
-          | polars select ( polars col range  | polars as is_ipv6 )  
-          | polars contains : 
-          | polars with-column (
-            polars when ( polars col is_ipv6 ) "v6"
-            | polars otherwise "v4" 
-            | polars as family
-          )
-          | polars drop is_ipv6 
-        )
-      } 
-      | polars sort-by $meta.sort_keys 
-      | polars save -t arrow $cached_file
+
+    polars open $tmp_file --type csv --no-header --schema $meta.initial_schema
+    | polars with-column (  ( polars when ( polars col range | polars contains : ) "v6" | polars otherwise "v4") | polars as "family" )
+    | polars sort-by $meta.sort_keys
+    | polars save -t arrow $cached_file
 
     rm $tmp_file
 
