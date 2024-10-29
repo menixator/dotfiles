@@ -13,7 +13,7 @@
     #./jellyfin.nix
     ./hestia.nix
     ./pandora.nix
-    ./jellyfin-baremetal.nix
+    ./jellyfin.nix
     ./jellyfin-backup.nix
     ./jfa.nix
     ./jellyseerr.nix
