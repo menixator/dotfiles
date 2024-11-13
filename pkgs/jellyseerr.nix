@@ -12,18 +12,18 @@
 
 stdenv.mkDerivation (finalAttrs: rec {
   pname = "jellyseerr";
-  version = "2.0.1";
+  version = "2.1.0";
 
   src = fetchFromGitHub {
     owner = "Fallenbagel";
     repo = "jellyseerr";
     rev = "v${version}";
-    hash = "sha256-ZqHm8GeougFGfOeHXit2+2dRMeQrGgt3kFlm7pUxWpg=";
+    hash = "sha256-5kaeqhjUy9Lgx4/uFcGRlAo+ROEOdTWc2m49rq8R8Hs=";
   };
 
   pnpmDeps = pnpm.fetchDeps {
     inherit (finalAttrs) pname version src;
-    hash = "sha256-L0oV4DqjrLubPFnOp4YxnRq+QyJFcbyv3Xpw7rBJ3ms=";
+    hash = "sha256-GvZHRr7M6wqyVfpv2/a9HDSClTU1o+M46RgoGurXAx8=";
   };
 
   nativeBuildInputs = [
