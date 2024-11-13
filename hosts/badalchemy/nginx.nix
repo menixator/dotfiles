@@ -37,6 +37,22 @@
           ssl_preread     on;
         }
       '';
+
+    virtualHosts = {
+      "_" = {
+        listen = [
+          {
+            addr = "127.0.0.1";
+            port = 4433;
+            ssl = true;
+          }
+        ];
+        rejectSSL = true;
+        extraConfig = ''
+          return 444;
+        '';
+      };
+    };
   };
 
   systemd.services.nginx = {
