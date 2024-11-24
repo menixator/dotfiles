@@ -59,7 +59,7 @@
   i18n.defaultLocale = "en_US.UTF-8";
 
   nix = {
-    package = pkgs.nixVersions.stable; # or versioned attributes like nixVersions.nix_2_8
+    package = pkgs.nixVersions.latest; # or versioned attributes like nixVersions.nix_2_8
     # This will add each flake input as a registry
     # To make nix3 commands consistent with your flake
     registry = lib.mapAttrs (_: value: { flake = value; }) inputs;
@@ -71,7 +71,7 @@
     settings = {
       # Enable flakes and new 'nix' command
       # repl flake enables flake support for `nix-repl`
-      experimental-features = "nix-command flakes repl-flake";
+      experimental-features = "nix-command flakes pipe-operators";
       # Deduplicate and optimize nix store
       auto-optimise-store = true;
 
