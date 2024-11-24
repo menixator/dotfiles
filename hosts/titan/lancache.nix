@@ -41,7 +41,7 @@ in
     cacheLocation = "/mnt/aphrodite/lancache";
     # TODO: test out with location that does not exist
     logPrefix = "/var/log/nginx/lancache";
-    cacheDiskSize = "2500g";
+    cacheDiskSize = "3000g";
     listenAddress = lancacheServerIp;
   };
 
