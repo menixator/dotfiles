@@ -91,14 +91,14 @@ in
 
   boot.kernelPackages = pkgs.linuxPackages_latest;
 
-  hardware.opengl = {
+  hardware.graphics = {
     enable = true;
     extraPackages = with pkgs; [
       intel-media-driver
       intel-ocl
       vaapiVdpau
       libvdpau-va-gl
-      onevpl-intel-gpu
+      vpl-gpu-rt
       # OpenCL filter support (hardware tonemapping and subtitle burn-in)
       intel-compute-runtime
     ];
@@ -121,7 +121,7 @@ in
     ONEVPL_SEARCH_PATH = lib.strings.makeLibraryPath (
       with pkgs;
       [
-        onevpl-intel-gpu
+        vpl-gpu-rt
         intel-media-sdk
       ]
     );
@@ -133,8 +133,8 @@ in
     ONEVPL_SEARCH_PATH = lib.strings.makeLibraryPath (
       with pkgs;
       [
-        onevpl-intel-gpu
         intel-media-sdk
+        vpl-gpu-rt
       ]
     );
   };
