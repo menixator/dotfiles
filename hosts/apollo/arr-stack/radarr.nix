@@ -1,7 +1,5 @@
 {
   config,
-  pkgs,
-  self,
   ...
 }:
 let
@@ -26,7 +24,6 @@ in
     enable = true;
     group = "media";
     dataDir = "${dataDir}/radarr";
-    package = pkgs.callPackage (import "${self}/pkgs/radarr.nix") { };
   };
 
   systemd.services.radarr.serviceConfig = {

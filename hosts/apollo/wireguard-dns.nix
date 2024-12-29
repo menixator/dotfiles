@@ -5,7 +5,7 @@
   services.dnsmasq = {
     enable = true;
 
-    extraConfig =
+    settings =
       let
         entries =
           let
@@ -18,14 +18,13 @@
             (builtins.filter (entry: !entry.publicized))
             (map (entry: [ entry.fqdn ] ++ apolloAcme.certs."${entry.fqdn}".extraDomainNames))
             lib.flatten
-            (map (fqdn: "address=/${fqdn}/10.42.42.1"))
-            (lib.concatStringsSep "\n")
+            (map (fqdn: "/${fqdn}/10.42.42.1"))
           ];
       in
-      ''
-        interface=wg-admin
-        ${entries}
-      '';
+      {
+        interface = "wg-admin";
+        address = entries;
+      };
   };
 
   systemd.services.dnsmasq = {

@@ -14,7 +14,7 @@ module maxmind {
 # https://www.wireshark.org/download/automated/data/manuf
 
 
-export def "talos prepare cache" [additional:string] [] {
+export def "talos prepare cache" [additional:string] {
   let cache_dir = $env.TALOS_CACHE_PATH;
 
   let full_path = $cache_dir | path join $additional
@@ -25,7 +25,7 @@ export def "talos prepare cache" [additional:string] [] {
   return $full_path
 }
 
-export def "talos prepare tmp" [additional:string] [] {
+export def "talos prepare tmp" [additional:string] {
   let cache_dir = $env.TALOS_TMP_PATH;
 
   let full_path = $cache_dir | path join $additional
