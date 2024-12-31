@@ -12,13 +12,13 @@
 
 stdenv.mkDerivation (finalAttrs: rec {
   pname = "jellyseerr";
-  version = "2.2.0";
+  version = "2.2.3";
 
   src = fetchFromGitHub {
     owner = "Fallenbagel";
     repo = "jellyseerr";
     rev = "v${version}";
-    hash = "sha256-VAFb65pPPuKqpkl+gX75SiGzpaa9vBiK0qlRA+midX0=";
+    hash = "sha256-JkbmCyunaMngAKUNLQHxfa1pktXxTjeL6ngvIgiAsGo=";
   };
 
   pnpmDeps = pnpm.fetchDeps {
