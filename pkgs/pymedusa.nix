@@ -11,6 +11,7 @@ let
     ps: with ps; [
       cheetah3
       lxml
+      distutils
     ]
   );
 in
