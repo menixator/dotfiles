@@ -219,7 +219,7 @@
     script = ''
       # Housekeeping
       echo "Cleaning up (Removing 5-day-old backup files)"
-      find "/mnt/rclone/hestia/backups/" -type f -mtime +5 -exec rm -f {} +
+      find "/mnt/rclone/cosmos/backups/" -type f -mtime +5 -exec rm -f {} +
     '';
   };
 
