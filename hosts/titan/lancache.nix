@@ -45,13 +45,5 @@ in
     listenAddress = lancacheServerIp;
   };
 
-  services.nginx =
-    let
-      nginx = pkgs.nginx.overrideAttrs (old: {
-        configureFlags = old.configureFlags ++ [ "--with-http_slice_module" ];
-      });
-    in
-    {
-      package = nginx;
-    };
+  services.nginx.package = pkgs.nginxMainline.override { withSlice = true; };
 }
