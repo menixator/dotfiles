@@ -1,7 +1,6 @@
 { config, pkgs, ... }:
 {
   imports = [
-    ../common/modules/xserver.nix
     ./nvim/nvim.nix
     ./starship.nix
     ./xdg.nix
