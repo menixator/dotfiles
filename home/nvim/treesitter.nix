@@ -22,7 +22,7 @@ let
         owner = "joncoole";
         repo = "tree-sitter-nginx";
         rev = "f6d13cf6281b25f2ce342a49a41a10a0381e00f0";
-        hash = "sha256-Sa7audtwH8EgrHJ5XIUKTdveZU2pDPoUq70InQ6qcKA=";
+        hash = "sha256-ofFBxW4p7rZFZm9w5cyA0semYLJWFu9emv8bfTfAFok=";
       };
       meta.homepage = "https://gitlab.com/joncoole/tree-sitter-nginx";
     }).overrideAttrs

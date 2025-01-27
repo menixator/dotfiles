@@ -65,5 +65,10 @@ in
       type = nullOr types.bool;
       default = null;
     };
+
+    hostname = mkOption {
+      type = nullOr types.str;
+      default = null;
+    };
   };
 }

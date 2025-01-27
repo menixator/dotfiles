@@ -39,6 +39,10 @@
     ./tailscale.nix
   ];
 
+  deploy.nodeConfig = {
+    hostname = "apollo";
+  };
+
   networking.nameservers = [ "1.1.1.1" ];
   # Use the systemd-boot EFI boot loader.
   boot.loader.systemd-boot.enable = true;
