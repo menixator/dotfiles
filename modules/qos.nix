@@ -1264,7 +1264,7 @@ in
                 "sysinit.target"
               ];
 
-              # wait for the ifb 
+              # wait for the ifb
               requires = ifbServiceValue;
 
               wantedBy = [ "multi-user.target" ];
