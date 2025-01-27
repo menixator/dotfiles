@@ -301,7 +301,7 @@ in
 
       # TODO: maybe replace with a tree-sitter supported plugin?
       # nvim-surround
-      surround.enable = true;
+      vim-surround.enable = true;
       # TODO: maybe neogit?
       fugitive.enable = true;
 
@@ -310,8 +310,8 @@ in
       fidget.enable = true;
     };
 
+    plugins.web-devicons.enable = true;
     extraPlugins = with pkgs.vimPlugins; [
-      nvim-web-devicons
       vim-suda
       vim-repeat
     ];

@@ -2,7 +2,7 @@ _: {
   # TODO: prevent nil-ls from starting for binary scripts using nix-shell that aren't nix
   # It has single_file_support = true by default
 
-  programs.nixvim.plugins.lsp.servers.nil-ls = {
+  programs.nixvim.plugins.lsp.servers.nil_ls = {
     # TODO: disable semantic highlighting. It's overriding the TODO
     # highlighting that nil has no business changing
 
