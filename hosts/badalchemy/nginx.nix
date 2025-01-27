@@ -14,7 +14,7 @@
     '';
 
     streamConfig =
-      #nginx 
+      #nginx
       ''
         map $ssl_preread_server_name $public_services {
           default other;
