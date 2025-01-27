@@ -4,7 +4,6 @@
   imports = [
     ./hardware.nix
     ./mkcert.nix
-    ../../common/modules/xrdp.nix
     ./display.nix
     #./nfs.nix
     ./podman.nix

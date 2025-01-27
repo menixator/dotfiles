@@ -9,7 +9,6 @@ let
   # but that did not work?
   # just gonna use the flake output
   lua' = nixvim.lib.${pkgs.system}.helpers;
-  bleeding-pkgs = bleeding.legacyPackages.${pkgs.system};
 in
 {
   #nixpkgs.overlays = [neorg-overlay.overlays.default];
@@ -20,7 +19,6 @@ in
   # TODO: revise these options. They are super old
   programs.nixvim.plugins.neorg = {
     enable = true;
-    package = bleeding-pkgs.vimPlugins.neorg;
     modules =
       let
         default = lua'.emptyTable;
@@ -44,12 +42,4 @@ in
   };
 
   #programs.nixvim.extraPlugins = ["${bleeding-pkgs.luajitPackages.lua-utils-nvim}/share/" ];
-  programs.nixvim.extraPlugins = [
-    (pkgs.vimUtils.buildVimPlugin { inherit (pkgs.luaPackages.lua-utils-nvim) pname version src; })
-
-    (pkgs.vimUtils.buildVimPlugin { inherit (pkgs.luaPackages.pathlib-nvim) pname version src; })
-
-    (pkgs.vimUtils.buildVimPlugin { inherit (pkgs.luaPackages.nvim-nio) pname version src; })
-  ];
-  programs.nixvim.extraLuaPackages = [ ];
 }

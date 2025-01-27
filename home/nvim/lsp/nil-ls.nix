@@ -13,7 +13,7 @@ _: {
       # lua
       ''
         function(p)
-          local nil_ls = require("lspconfig/server_configurations/nil_ls")
+          local nil_ls = require("lspconfig/configs/nil_ls")
 
           -- fetch the binary name from default config
           local binary_name = nil_ls.default_config.cmd[1];
