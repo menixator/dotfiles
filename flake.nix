@@ -428,7 +428,6 @@
               in
               nodeConfig
               // {
-                hostname = "apollo.example.org";
                 # always system first then home-manager
                 profilesOrder = [
                   "system"

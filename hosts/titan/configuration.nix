@@ -21,6 +21,7 @@
 
   # only have longer timeouts for arm devices
   deploy.nodeConfig = {
+    hostname = "titan";
     activationTimeout = 65535;
     confirmTimeout = 65535;
   };

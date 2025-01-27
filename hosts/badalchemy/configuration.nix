@@ -19,6 +19,10 @@
     ./nginx.nix
   ];
 
+  deploy.nodeConfig = {
+    hostname = "badalchemy";
+  };
+
   boot.kernelPackages = pkgs.linuxPackages_latest;
 
   security.acme.defaults.dnsResolver = "1.1.1.1:53";

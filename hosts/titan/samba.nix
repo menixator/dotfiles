@@ -9,22 +9,18 @@ _: {
   services.samba = {
     enable = true;
     securityType = "user";
-    extraConfig = ''
-      workgroup = WORKGROUP
-      server string = titan
-      netbios name = titan
-      security = user
-      #use sendfile = yes
-      #max protocol = smb2
-      # note: localhost is the ipv6 localhost ::1
-      hosts allow = 192.168.100. 127.0.0.1 localhost
-      hosts deny = 0.0.0.0/0
-      guest account = nobody
-      map to guest = bad user
-    '';
+    settings.global = {
+      workgroup = "WORKGROUP";
+      "server string" = "titan";
+      "netbios name" = "titan";
+      "hosts allow" = "192.168.100. 127.0.0.1 localhost";
+      "hosts deny" = "0.0.0.0/0";
+      "guest account" = "nobody";
+      "map to guest" = "bad user";
+    };
     shares = {
       data = {
-        path = "/mnt/data";
+        path = "/mnt/aphrodite";
         browseable = "yes";
         "read only" = "no";
         "guest ok" = "no";
