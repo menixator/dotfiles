@@ -71,11 +71,9 @@ in
         lualine_b = [ "branch" ];
         lualine_c = [
           {
-            name = "filename";
-            extraConfig = {
-              file_status = true;
-              path = 1;
-            };
+            __unkeyed-1 = "filename";
+            path = 1;
+            file_status = true;
           }
         ];
         lualine_x = [ "" ];

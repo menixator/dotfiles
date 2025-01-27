@@ -42,7 +42,8 @@ in
   programs.nixvim.plugins = {
     treesitter = {
       enable = true;
-      settings.indent = true;
+      settings.indent.enable = true;
+      settings.highlight.enable = true;
       grammarPackages = pkgs.vimPlugins.nvim-treesitter.passthru.allGrammars ++ [
         treesitter-nu-grammar
         treesitter-nginx-grammar
