@@ -1,4 +1,4 @@
-{ config, self, ... }:
+{ config, ... }:
 
 let
   hush = config.hush.badalchemy;
@@ -10,8 +10,8 @@ let
 in
 {
 
-  imports = [ "${self}/modules/dns-ready.nix" ];
-  services.dns-ready.enable = true;
+  imports = [
+  ];
 
   services.udev.extraRules = ''
     SUBSYSTEM=="net", ACTION=="add", ATTR{address}=="f2:3c:94:fb:e9:30" NAME="eth"
