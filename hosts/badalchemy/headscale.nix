@@ -67,8 +67,8 @@ in
       logtail.enabled = false;
       server_url = "https://${fqdn}";
       ip_prefixes = [ "100.64.0.0/10" ];
-      dns_config = {
-        base_domain = "${config.hush.primarySLD}";
+      dns = {
+        base_domain = "u.${config.hush.primarySLD}";
         extra_records = [
           {
             name = "password.${config.hush.secondarySLD}";
@@ -79,11 +79,15 @@ in
           }
         ];
       };
-      db_type = "postgres";
-      db_host = "/run/postgresql";
-      db_name = "headscale";
-      db_user = "headscale";
-      acl_policy_path = headscaleACL;
+
+      database = {
+        type = "postgres";
+        postgres.host = "/run/postgresql";
+        postgres.name = "headscale";
+        postgres.user = "headscale";
+      };
+
+      policy.path = headscaleACL;
     };
   };
 
