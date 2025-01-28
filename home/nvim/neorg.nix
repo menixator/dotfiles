@@ -1,7 +1,6 @@
 {
   nixvim,
   pkgs,
-  bleeding,
   ...
 }:
 let
