@@ -20,6 +20,13 @@ in
       inherit (pkgs.nodePackages) node-pre-gyp;
     };
     inherit port;
+    databaseConfig = {
+      type = "postgres";
+      socket = "/run/postgresql/";
+      user = "jellyseerr";
+      name = "jellyseerr";
+      logQueries = "false";
+    };
   };
 
   /*

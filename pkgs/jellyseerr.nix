@@ -2,32 +2,39 @@
   lib,
   stdenv,
   fetchFromGitHub,
-  pnpm,
   makeWrapper,
   node-pre-gyp,
-  nodejs,
+  nodejs_22,
   python3,
   sqlite,
+  pkgs ? import <nixpkgs> { },
 }:
-
+let
+  version = "9.15.2";
+  hash = "sha256-AiMJuzE1kUK2W/qIngQG0u69Ws//ykfmlErPKdnWpms=";
+  nodejs = pkgs.nodejs_22;
+  pnpm = pkgs.callPackage (import "${pkgs.path}/pkgs/development/tools/pnpm/generic.nix") {
+    inherit version hash nodejs;
+  };
+in
 stdenv.mkDerivation (finalAttrs: rec {
   pname = "jellyseerr";
-  version = "2.2.3";
+  version = "2.3.0";
 
   src = fetchFromGitHub {
     owner = "Fallenbagel";
     repo = "jellyseerr";
     rev = "v${version}";
-    hash = "sha256-JkbmCyunaMngAKUNLQHxfa1pktXxTjeL6ngvIgiAsGo=";
+    hash = "sha256-vAMuiHcf13CDyOB0k36DXUk+i6K6h/R7dmBLJsMkzNA=";
   };
 
   pnpmDeps = pnpm.fetchDeps {
     inherit (finalAttrs) pname version src;
-    hash = "sha256-1r2+aeRb6zdpqqimufibVRjeAdvwHL0GiQSu5pHBh+U=";
+    hash = "sha256-iSzs+lMQzcFjUz4K3rYP0I6g/wVz6u49FSQuPHXbVRM=";
   };
 
   nativeBuildInputs = [
-    nodejs
+    nodejs_22
     makeWrapper
     pnpm.configHook
   ];
@@ -47,13 +54,13 @@ stdenv.mkDerivation (finalAttrs: rec {
   '';
 
   postBuild = ''
-    export CPPFLAGS="-I${nodejs}/include/node"
+    export CPPFLAGS="-I${nodejs_22}/include/node"
     pushd node_modules/sqlite3
-    node-pre-gyp install --prefer-offline --build-from-source --nodedir=${nodejs}/include/node --sqlite=${sqlite.dev}
+    node-pre-gyp install --prefer-offline --build-from-source --nodedir=${nodejs_22}/include/node --sqlite=${sqlite.dev}
     rm -r build-tmp-napi-v6
     popd
     pushd node_modules/bcrypt
-    node-pre-gyp install --prefer-offline --build-from-source --nodedir=${nodejs}/include/node
+    node-pre-gyp install --prefer-offline --build-from-source --nodedir=${nodejs_22}/include/node
     popd
   '';
 
@@ -67,7 +74,7 @@ stdenv.mkDerivation (finalAttrs: rec {
   '';
 
   postInstall = ''
-    makeWrapper '${nodejs}/bin/node' "$out/bin/jellyseerr" \
+    makeWrapper '${nodejs_22}/bin/node' "$out/bin/jellyseerr" \
       --add-flags "$out/libexec/jellyseerr/dist/index.js" \
       --set NODE_ENV production
   '';
