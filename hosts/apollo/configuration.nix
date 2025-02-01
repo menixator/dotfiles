@@ -17,6 +17,7 @@
     ./jellyfin-backup.nix
     ./jfa.nix
     ./jellyseerr.nix
+    ./postgres.nix
     #./rclone.nix
     ./cloudflared.nix
     ./nginx.nix
