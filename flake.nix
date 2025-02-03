@@ -282,6 +282,16 @@
           extraModules = [ ./hosts/artemis/configuration.nix ];
         };
 
+        athena = mkSystem {
+          system = "x86_64-linux";
+
+          meta = {
+            isRemote = false;
+            isGraphical = true;
+          };
+          extraModules = [ ./hosts/athena/configuration.nix ];
+        };
+
         badalchemy = mkSystem {
           system = "x86_64-linux";
 
@@ -334,6 +344,22 @@
       };
 
       homeConfigurations = {
+        "menixator@athena" = mkHome {
+          system = "x86_64-linux";
+
+          meta = {
+            isRemote = false;
+            isGraphical = true;
+          };
+
+          extraModules = [
+            ./home/home.nix
+            ./home/fonts.nix
+            ./home/kitty.nix
+            ./home/ssh.nix
+          ];
+        };
+
         "menixator@artemis" = mkHome {
           system = "x86_64-linux";
 

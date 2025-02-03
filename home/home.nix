@@ -55,7 +55,7 @@
       # Sign all commits using ssh key
       commit.gpgsign = true;
       # TODO: start using ED25519 key
-      user.signingkey = "~/.ssh/id_rsa_old.pub";
+      user.signingkey = "~/.ssh/id_ed25519.pub";
       gpg.ssh.allowedSignersFile = "~/.ssh/allowed_signers";
       gpg.format = "ssh";
 
