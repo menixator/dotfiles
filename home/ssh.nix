@@ -8,7 +8,7 @@
 
     matchBlocks = {
       "github.com" = {
-        identityFile = "~/.ssh/id_rsa_old";
+        identityFile = "~/.ssh/id_ed25519";
         identitiesOnly = true;
 
         extraOptions = {
