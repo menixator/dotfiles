@@ -6,7 +6,7 @@
     ./mkcert.nix
     ./display.nix
     #./nfs.nix
-    ./podman.nix
+    #./podman.nix
   ];
   nix.settings.substituters = [
     "http://cache.nix"
@@ -131,7 +131,10 @@
   users.users.menixator = {
     packages = with pkgs; [ ];
     # TODO: is video even needed?
-    extraGroups = [ "video" ];
+    extraGroups = [
+      "video"
+      "docker"
+    ];
   };
 
   programs.fish.enable = true;
@@ -144,6 +147,14 @@
 
     turbovnc
   ];
+
+  virtualisation.docker = {
+    enable = true;
+    rootless = {
+      enable = true;
+      setSocketVariable = true;
+    };
+  };
 
   # Some programs need SUID wrappers, can be configured further or are
   # started in user sessions.
