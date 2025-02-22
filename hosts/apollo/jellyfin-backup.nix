@@ -4,6 +4,9 @@
   config,
   ...
 }:
+let
+  parentDir = "/mnt/cosmos/backups";
+in
 {
   sops.secrets."jellyfin/backup_script_api_key" = {
     format = "yaml";
@@ -29,7 +32,7 @@
               let time = date now | format date "%Y-%m-%dT%H:%M:%S%z"
               let filename = $"jellyseerr-backup-($time).tgz"
               let config_dir = "/var/lib/private/jellyseerr"
-              let dest = "/mnt/cosmos/backups/jellyseerr"
+              let dest = "${parentDir}/jellyseerr"
 
               mkdir $dest
 
@@ -59,20 +62,17 @@
 
               stop_service "jellyseerr"
 
-              # Compress Jellyfin folder
-              log info "Compressing jellyfin to tar"
+              log info "Compressing jellyseerr to tar"
 
-              tar czf $"($dest)/($filename)" $"($config_dir)"
-
-              if ($env.LAST_EXIT_CODE != 0 ) {
-                 log error "Failed to compress jellyfin to tar"
-                 start_service "jellyseerr"
-                 exit
-              } else {
-                 log info $"Successfully compressed jellyfin to tar"
-              }
+              let result = tar czf $"($dest)/($filename)" $"($config_dir)" | complete
 
               start_service "jellyseerr"
+                
+              if ($result.exit_code != 0) {
+                log error $"Failed to Compress tar: ($result.stderr)"
+              } else {
+                log info $"Successfully compressed jellyseerr to tar"
+              }
             '';
       in
       ''
@@ -110,7 +110,7 @@
               let time = date now | format date "%Y-%m-%dT%H:%M:%S%z"
               let filename = $"jellyfin-backup-($time).tgz"
               let config_dir = "/var/lib/jellyfin"
-              let dest = "/mnt/cosmos/backups/jellyfin"
+              let dest = "${parentDir}/jellyfin"
               let jellyfin_endpoint = "http://127.0.0.1:8096"
               let api_key_path = "${apiKeyPath}"
 
@@ -151,24 +151,17 @@
               def stop_service [service_name:string] {
                  log info $"Stopping ($service_name) Service"   
                  systemctl stop $service_name
-                 
-                 if ($env.LAST_EXIT_CODE != 0) {
-                   log error $"Failed to stop ($service_name) service. Backup Exitting"
-                   exit
-                 } else {
-                   log info $"Successfully stopped ($service_name) service"
-                 }
+                 log info $"Successfully stopped ($service_name)"
               }
 
               def start_service [service_name:string] {
                  log info $"Starting ($service_name) Service"   
-                 systemctl start $service_name
-                 
-                 if ($env.LAST_EXIT_CODE != 0) {
-                   log error $"Failed to start ($service_name) service. Please start it manually"
-                   exit
+                 let result = systemctl start $service_name | complete
+
+                 if ($result.exit_code != 0) {
+                    log error $"Failed to start ($service_name): ($result.stderr)"
                  } else {
-                   log info $"Successfully started ($service_name) service"
+                    log info $"Successfully started ($service_name)"
                  }
               }
 
@@ -187,17 +180,15 @@
               # Compress Jellyfin folder
               log info "Compressing jellyfin to tar"
 
-              tar czf $"($dest)/($filename)" --exclude='*/trickplay' --exclude="*/data/introskipper" $"($config_dir)"
-
-              if ($env.LAST_EXIT_CODE != 0 ) {
-                 log error "Failed to compress jellyfin to tar"
-                 start_service "jellyfin"
-                 exit
-              } else {
-                 log info $"Successfully compressed jellyfin to tar"
-              }
+              let result = tar czf $"($dest)/($filename)" --exclude='*/trickplay' --exclude="*/data/introskipper" $"($config_dir)" | complete
 
               start_service "jellyfin"
+                
+              if ($result.exit_code != 0) {
+                log error $"Failed to Compress tar: ($result.stderr)"
+              } else {
+                log info $"Successfully compressed jellyseerr to tar"
+              }
             '';
       in
       ''
@@ -219,7 +210,7 @@
     script = ''
       # Housekeeping
       echo "Cleaning up (Removing 5-day-old backup files)"
-      find "/mnt/rclone/cosmos/backups/" -type f -mtime +5 -exec rm -f {} +
+      find "${parentDir}" -type f -mtime +5 -exec rm -f {} +
     '';
   };
 
