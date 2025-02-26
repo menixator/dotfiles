@@ -4,12 +4,12 @@ let
   #example of adding your own grammar:
   treesitter-nu-grammar = pkgs.tree-sitter.buildGrammar {
     language = "nu";
-    version = "0.0.0+rev=082a7c7d";
+    version = "0.0.0+rev=a073ba8c";
     src = pkgs.fetchFromGitHub {
       owner = "nushell";
       repo = "tree-sitter-nu";
-      rev = "082a7c7df7db460da6b280c9f902bf2b19a2f423";
-      hash = "sha256-BUOadkcQAXqMI8qpDcPN8NwNI+LScPKl/GsGvhfUmhw=";
+      rev = "a073ba8cd854318ca5d56e97279fc330f194be8a";
+      hash = "sha256-PuoSH6MV9xWF9wm2xJZN4PBJvvUnvc3mWPU3t6URkEI=";
     };
     meta.homepage = "https://github.com/nushell/tree-sitter-nu";
   };
