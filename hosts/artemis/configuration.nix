@@ -7,6 +7,7 @@
     ./display.nix
     #./nfs.nix
     #./podman.nix
+    ./tailscale.nix
   ];
   nix.settings.substituters = [
     "http://cache.nix"
