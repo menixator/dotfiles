@@ -357,6 +357,7 @@
             ./home/fonts.nix
             ./home/kitty.nix
             ./home/ssh.nix
+            ./home/work.nix
           ];
         };
 
