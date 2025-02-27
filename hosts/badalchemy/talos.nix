@@ -48,6 +48,9 @@ in
 
                   # TT Dotcom Sdn Bhd MY
                   9930
+
+                  # Maxis Broadband Sdn.Bhd
+                  9534
                 ];
 
               in
