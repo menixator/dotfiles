@@ -10,7 +10,6 @@
     #./wireguard-dns.nix
     ./cloudflared.nix
     #./statping.nix
-    # ./wstunnel.nix
     ./wireguard.nix
     ./talos.nix
     ./firewall.nix

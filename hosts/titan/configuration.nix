@@ -11,7 +11,6 @@
     ./wireguard.nix
     ./firefly.nix
     ./postgres.nix
-    #./wstunnel.nix
     ./binarycache.nix
     ./lancache.nix
     ./qos.nix
