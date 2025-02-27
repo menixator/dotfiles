@@ -3,7 +3,6 @@
 
   imports = [
     ./hardware.nix
-    ./mkcert.nix
     ./display.nix
     #./nfs.nix
     #./podman.nix
