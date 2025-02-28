@@ -300,7 +300,6 @@
             isGraphical = false;
           };
           extraModules = [
-            private.nixosModules.x-server
             ./hosts/badalchemy/configuration.nix
           ];
         };
@@ -328,7 +327,6 @@
           extraModules = [
             #"${nixpkgs}/nixos/modules/installer/sd-card/sd-image-aarch64.nix"
             nixos-hardware.nixosModules.raspberry-pi-4
-            private.nixosModules.x-client
             ./hosts/titan/configuration.nix
             # sun4i-drm kernel module is not supposed to be added
             #https://github.com/NixOS/nixpkgs/issues/126755
