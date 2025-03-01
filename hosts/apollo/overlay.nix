@@ -29,6 +29,8 @@ in
       "dropcacheonclose=true"
       "nonempty"
       "nofail"
+      # disable fstrim for this mount
+      "X-fstrim.notrim"
     ];
   };
 
@@ -56,6 +58,8 @@ in
       "dropcacheonclose=true"
       "nonempty"
       "nofail"
+      # disable fstrim for this mount
+      "X-fstrim.notrim"
     ];
   };
 }
