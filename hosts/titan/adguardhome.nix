@@ -35,11 +35,10 @@ in
 
     enable = true;
     mutableSettings = true;
+
     settings = {
       auth_attempts = 5;
       beta_bind_port = 4000;
-      bind_host = "0.0.0.0";
-      bind_port = 3000;
       block_auth_min = 15;
       clients = {
         persistent = [
@@ -89,11 +88,8 @@ in
           lease_duration = 86400;
           # https://jjjordan.github.io/dhcp119/
           options = [
-            # TODO: change this to a plaintext value. I think adguardhome
-            # supports it now
-
             # dns search suffix
-            "119 hex 0766696E6F6C687500"
+            "119 text finolhu"
           ];
           range_end = "192.168.100.254";
           range_start = "192.168.100.100";

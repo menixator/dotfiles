@@ -14,7 +14,6 @@
     # Include the results of the hardware scan.
     #../modules/networking/firewall.nix
     "${self}/modules/tproxy.nix"
-    "${self}/modules/adguardhome.nix"
     "${self}/modules/nginx-ext.nix"
     "${self}/modules/deploy.nix"
     ../../common/features/wireshark.nix
