@@ -130,7 +130,7 @@ in
 
             # https://jjjordan.github.io/dhcp119/
             # dns search suffix
-            "119 text finolhu"
+            "119 hex 0766696E6F6C687500"
           ];
           range_end = "192.168.100.254";
           range_start = "192.168.100.100";
