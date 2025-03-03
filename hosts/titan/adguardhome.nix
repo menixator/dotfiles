@@ -38,38 +38,79 @@ in
 
     settings = {
       auth_attempts = 5;
-      beta_bind_port = 4000;
       block_auth_min = 15;
       clients = {
         persistent = [
           {
-            name = "dhiraagu-tv";
-            tags = [ ];
-            ids = [
-              "fc:d5:d9:ba:12:4a"
-              "38:ca:73:bd:41:1a"
-            ];
-            blocked_services = [ "youtube" ];
-            upstreams = [ ];
-            use_global_settings = true;
+            blocked_services = {
+              ids = [ ];
+              schedule = {
+                time_zone = "Local";
+              };
+            };
             filtering_enabled = false;
+            ids = [
+              "00:15:5d:64:e1:01"
+            ];
+            ignore_querylog = false;
+            ignore_statistics = false;
+            name = "artemis";
             parental_enabled = false;
-            safesearch_enabled = false;
+            safe_search = {
+              bing = true;
+              duckduckgo = true;
+              ecosia = false;
+              enabled = false;
+              google = true;
+              pixabay = true;
+              yandex = true;
+              youtube = true;
+            };
             safebrowsing_enabled = false;
+            tags = [ ];
+            uid = "01955bcf-8551-7f2d-8787-4a9d8c3321a5";
+            upstreams = [ ];
+            upstreams_cache_enabled = false;
+            upstreams_cache_size = 0;
             use_global_blocked_services = false;
+            use_global_settings = true;
           }
           {
-            name = "artemis";
-            tags = [ ];
-            ids = [ "00:15:5d:64:e1:01" ];
-            blocked_services = [ ];
-            upstreams = [ ];
-            use_global_settings = true;
+            blocked_services = {
+              ids = [
+                "youtube"
+              ];
+              schedule = {
+                time_zone = "Local";
+              };
+            };
             filtering_enabled = false;
+            ids = [
+              "38:ca:73:bd:41:1a"
+              "fc:d5:d9:ba:12:4a"
+            ];
+            ignore_querylog = false;
+            ignore_statistics = false;
+            name = "dhiraagu-tv";
             parental_enabled = false;
-            safesearch_enabled = false;
+            safe_search = {
+              bing = true;
+              duckduckgo = true;
+              ecosia = false;
+              enabled = false;
+              google = true;
+              pixabay = true;
+              yandex = true;
+              youtube = true;
+            };
             safebrowsing_enabled = false;
+            tags = [ ];
+            uid = "01955bcf-8551-7efb-9cd7-d50afae6265c";
+            upstreams = [ ];
+            upstreams_cache_enabled = false;
+            upstreams_cache_size = 0;
             use_global_blocked_services = false;
+            use_global_settings = true;
           }
         ];
         runtime_sources = {
@@ -80,14 +121,14 @@ in
           whois = true;
         };
       };
-      debug_pprof = false;
       dhcp = {
         dhcpv4 = {
           gateway_ip = "192.168.100.2";
           icmp_timeout_msec = 1000;
           lease_duration = 86400;
-          # https://jjjordan.github.io/dhcp119/
           options = [
+
+            # https://jjjordan.github.io/dhcp119/
             # dns search suffix
             "119 text finolhu"
           ];
@@ -106,54 +147,87 @@ in
         local_domain_name = "finolhu";
       };
       dns = {
-        # no screaming in my house.
-        # this drops AAAA requests. AKA ipv6 dns requests
         aaaa_disabled = true;
-        all_servers = false;
         allowed_clients = [ ];
         anonymize_client_ip = false;
-        bind_hosts = [ "192.168.100.2" ];
+        bind_hosts = [
+          "192.168.100.2"
+        ];
         blocked_hosts = [
           "version.bind"
           "id.server"
           "hostname.bind"
         ];
-        blocked_response_ttl = 10;
-        blocked_services = [ ];
-        blocking_ipv4 = "";
-        blocking_ipv6 = "";
-        blocking_mode = "default";
         bogus_nxdomain = [ ];
-        bootstrap_dns = [ "192.168.100.1" ];
+        bootstrap_dns = [
+          "192.168.100.1"
+        ];
+        bootstrap_prefer_ipv6 = false;
         cache_optimistic = false;
         cache_size = 4194304;
-        cache_time = 30;
         cache_ttl_max = 0;
         cache_ttl_min = 0;
         disallowed_clients = [ ];
-        edns_client_subnet = false;
+        dns64_prefixes = [ ];
+        edns_client_subnet = {
+          custom_ip = "";
+          enabled = false;
+          use_custom = false;
+        };
         enable_dnssec = false;
-        fastest_addr = false;
+        fallback_dns = [ ];
         fastest_timeout = "1s";
+        handle_ddr = true;
+        hostsfile_enabled = true;
+        ipset = [ ];
+        ipset_file = "";
+        local_ptr_upstreams = [
+          "192.168.100.2"
+        ];
+        max_goroutines = 300;
+        port = 53;
+        private_networks = [ ];
+        ratelimit = 20;
+        ratelimit_subnet_len_ipv4 = 24;
+        ratelimit_subnet_len_ipv6 = 56;
+        ratelimit_whitelist = [ ];
+        refuse_any = true;
+        serve_http3 = false;
+        serve_plain_dns = true;
+        trusted_proxies = [
+          "127.0.0.0/8"
+          "::1/128"
+        ];
+        upstream_dns = [
+          "https://cloudflare-dns.com/dns-query"
+          "[/myip.opendns.com/] resolver1.opendns.com resolver2.opendns.com resolver3.opendns.com resolver4.opendns.com"
+        ];
+        upstream_dns_file = "";
+        upstream_mode = "load_balance";
+        upstream_timeout = "10s";
+        use_dns64 = false;
+        use_http3_upstreams = false;
+        use_private_ptr_resolvers = true;
+      };
+      filtering = {
+        blocked_response_ttl = 10;
+        blocked_services = {
+          ids = [ ];
+          schedule = {
+            time_zone = "Local";
+          };
+        };
+        blocking_ipv4 = "";
+        blocking_ipv6 = "";
+        blocking_mode = "default";
+        cache_time = 30;
         filtering_enabled = true;
         filters_update_interval = 24;
-        handle_ddr = true;
-        ipset = [ ];
-        local_ptr_upstreams = [ "192.168.100.2" ];
-        max_goroutines = 300;
         parental_block_host = "family-block.dns.adguard.com";
         parental_cache_size = 1048576;
         parental_enabled = false;
-        port = 53;
-        private_networks = [ ];
+        protection_disabled_until = null;
         protection_enabled = true;
-        querylog_enabled = true;
-        querylog_file_enabled = true;
-        querylog_interval = "2160h";
-        querylog_size_memory = 1000;
-        ratelimit = 20;
-        ratelimit_whitelist = [ ];
-        refuse_any = true;
         rewrites =
           [
             {
@@ -202,25 +276,23 @@ in
               }))
             ]
           );
+        safe_fs_patterns = [
+          "/var/lib/private/AdGuardHome/data/userfilters/*"
+        ];
+        safe_search = {
+          bing = true;
+          duckduckgo = true;
+          ecosia = true;
+          enabled = false;
+          google = true;
+          pixabay = true;
+          yandex = true;
+          youtube = true;
+        };
         safebrowsing_block_host = "standard-block.dns.adguard.com";
         safebrowsing_cache_size = 1048576;
         safebrowsing_enabled = false;
         safesearch_cache_size = 1048576;
-        safesearch_enabled = false;
-        statistics_interval = 7;
-        trusted_proxies = [
-          "127.0.0.0/8"
-          "::1/128"
-        ];
-        upstream_dns = [
-          # DoH only
-          "https://cloudflare-dns.com/dns-query"
-          "[/myip.opendns.com/] resolver1.opendns.com resolver2.opendns.com resolver3.opendns.com resolver4.opendns.com"
-        ];
-        upstream_dns_file = "";
-        upstream_timeout = "10s";
-        resolve_clients = true;
-        use_private_ptr_resolvers = true;
       };
       filters = [
         {
@@ -308,21 +380,46 @@ in
           url = "https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts";
         }
       ];
+      http = {
+        pprof = {
+          enabled = false;
+          port = 6060;
+        };
+        session_ttl = "720h";
+      };
       http_proxy = "";
       language = "";
-      log_compress = false;
-      log_file = "";
-      log_localtime = false;
-      log_max_age = 3;
-      log_max_backups = 0;
-      log_max_size = 100;
+      log = {
+        compress = false;
+        enabled = true;
+        file = "";
+        local_time = false;
+        max_age = 3;
+        max_backups = 0;
+        max_size = 100;
+        verbose = true;
+      };
       os = {
         group = "";
         rlimit_nofile = 0;
         user = "";
       };
-
-      schema_version = 15;
+      querylog = {
+        dir_path = "";
+        enabled = true;
+        file_enabled = true;
+        ignored = [ ];
+        interval = "2160h";
+        size_memory = 1000;
+      };
+      schema_version = 29;
+      statistics = {
+        dir_path = "";
+        enabled = true;
+        ignored = [ ];
+        interval = "168h";
+      };
+      theme = "dark";
       tls = {
         allow_unencrypted_doh = false;
         certificate_chain = "";
@@ -340,9 +437,8 @@ in
         strict_sni_check = false;
       };
       user_rules = [ ];
-      verbose = true;
-      web_session_ttl = 720;
       whitelist_filters = [ ];
     };
   };
+
 }
