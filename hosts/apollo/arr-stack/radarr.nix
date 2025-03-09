@@ -40,6 +40,11 @@ in
     ];
   };
 
+  systemd.targets.media-services = {
+    requires = [ "radarr.service" ];
+    after = [ "radarr.service" ];
+  };
+
   services.nginx.virtualHosts."${fqdn}" = {
     listenAddresses = [ "10.42.42.1" ];
 

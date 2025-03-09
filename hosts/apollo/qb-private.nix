@@ -33,6 +33,12 @@ in
     };
     wantedBy = [ "multi-user.target" ];
   };
+
+  systemd.targets.media-services = {
+    requires = [ "qbittorrent-private.service" ];
+    after = [ "qbittorrent-private.service" ];
+  };
+
   services.nginx.virtualHosts."${fqdn}" = {
     listenAddresses = [ "10.42.42.1" ];
 

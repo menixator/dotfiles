@@ -44,6 +44,11 @@ in
     ];
   };
 
+  systemd.targets.media-services = {
+    requires = [ "sonarr.service" ];
+    after = [ "sonarr.service" ];
+  };
+
   services.nginx.virtualHosts."${fqdn}" = {
     listenAddresses = [ "10.42.42.1" ];
     forceSSL = true;

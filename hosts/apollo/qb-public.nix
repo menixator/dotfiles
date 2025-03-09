@@ -34,6 +34,11 @@ in
     wantedBy = [ "multi-user.target" ];
   };
 
+  systemd.targets.media-services = {
+    requires = [ "qbittorrent-public.service" ];
+    after = [ "qbittorrent-public.service" ];
+  };
+
   # qb-public is not open to the internet
   security.acme.secondaryEntries = [
     {

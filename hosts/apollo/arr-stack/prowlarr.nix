@@ -19,6 +19,11 @@ in
     enable = true;
   };
 
+  systemd.targets.media-services = {
+    requires = [ "prowlarr.service" ];
+    after = [ "prowlarr.service" ];
+  };
+
   services.nginx.virtualHosts."${fqdn}" = {
     listenAddresses = [ "10.42.42.1" ];
 

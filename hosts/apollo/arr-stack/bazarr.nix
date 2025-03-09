@@ -31,6 +31,11 @@ in
     ];
   };
 
+  systemd.targets.media-services = {
+    requires = [ "bazarr.service" ];
+    after = [ "bazarr.service" ];
+  };
+
   services.nginx.virtualHosts."${fqdn}" = {
     listenAddresses = [ "10.42.42.1" ];
 

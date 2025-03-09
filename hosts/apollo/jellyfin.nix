@@ -126,23 +126,34 @@ in
       ]
     );
   };
+  systemd.services.jellyfin = {
 
-  systemd.services.jellyfin.environment = {
-    LIBVA_DRIVER_NAME = "iHD";
-    VDPAU_DRIVER = "va_gl";
-    ONEVPL_SEARCH_PATH = lib.strings.makeLibraryPath (
-      with pkgs;
-      [
-        intel-media-sdk
-        vpl-gpu-rt
-      ]
-    );
+    environment = {
+      LIBVA_DRIVER_NAME = "iHD";
+      VDPAU_DRIVER = "va_gl";
+      ONEVPL_SEARCH_PATH = lib.strings.makeLibraryPath (
+        with pkgs;
+        [
+          intel-media-sdk
+          vpl-gpu-rt
+        ]
+      );
+    };
+
+    requires = [ "media-mounts.target" ];
+    after = [ "media-mounts.target" ];
+
+    serviceConfig = {
+      # Needed so that the bindpath destination folder is not created in the host
+      TemporaryFileSystem = "/mnt:mode=0775";
+      BindPaths = [ "/mnt/data/overlays/media/merged:/mnt/rclone/media" ];
+
+    };
   };
 
-  systemd.services.jellyfin.serviceConfig = {
-    # Needed so that the bindpath destination folder is not created in the host
-    TemporaryFileSystem = "/mnt:mode=0775";
-    BindPaths = [ "/mnt/data/overlays/media/merged:/mnt/rclone/media" ];
+  systemd.targets.media-services = {
+    requires = [ "jellyfin.service" ];
+    after = [ "jellyfin.service" ];
   };
 
   users.users.jellyfin.extraGroups = [ "media" ];

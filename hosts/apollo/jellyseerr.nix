@@ -29,6 +29,11 @@ in
     };
   };
 
+  systemd.targets.media-services = {
+    requires = [ "jellyseerr.service" ];
+    after = [ "jellyseerr.service" ];
+  };
+
   /*
         nixpkgs.overlays = [
       (self: super: {

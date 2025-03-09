@@ -38,6 +38,8 @@
     ./talos.nix
     ./overlay.nix
     ./tailscale.nix
+    ./media-mounts.nix
+    ./media-services.nix
   ];
 
   deploy.nodeConfig = {
