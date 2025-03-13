@@ -12,7 +12,7 @@ in
 {
   imports = [ lancache.nixosModules.default ];
 
-  services.adguardhome.settings.dns.rewrites =
+  services.adguardhome.settings.filtering.rewrites =
     map
       (domain: {
         inherit domain;
