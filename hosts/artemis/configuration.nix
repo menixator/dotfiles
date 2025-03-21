@@ -27,8 +27,8 @@
     SUBSYSTEM=="net", ACTION=="add", ATTR{address}=="00:15:5d:64:65:02" NAME="eth"
   '';
 
-  hardware.opengl.enable = true;
-  hardware.opengl.extraPackages = [ pkgs.mesa.drivers ];
+  hardware.graphics.enable = true;
+  hardware.graphics.extraPackages = [ pkgs.mesa.drivers ];
 
   # Use latest kernel and packages
   boot.kernelPackages = pkgs.linuxPackages_latest;
@@ -107,7 +107,6 @@
   #  };
   #};
 
-  virtualisation.hypervGuest.videoMode = "2560x1440";
   boot.blacklistedKernelModules = [
     #"hyperv_fb"
     "nouveau"
