@@ -9,6 +9,7 @@ in
       config = {
         virtual_lines.only_current_line = true;
         virtual_text = false;
+        severity_sort = true;
         signs = true;
         update_in_insert = false;
         underline = false;
