@@ -16,9 +16,7 @@ in
     enable = true;
     openFirewall = false;
     #package = pkgs.callPackage (import "${self}/pkgs/jellyseerr.nix") { };
-    package = pkgs.callPackage (import "${self}/pkgs/jellyseerr.nix") {
-      inherit (pkgs.nodePackages) node-pre-gyp;
-    };
+    package = pkgs.callPackage (import "${self}/pkgs/jellyseerr.nix") { };
     inherit port;
     databaseConfig = {
       type = "postgres";
