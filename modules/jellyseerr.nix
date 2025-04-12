@@ -37,6 +37,12 @@ in
       '';
     };
 
+    configDir = lib.mkOption {
+      type = lib.types.path;
+      default = "/var/lib/jellyseerr";
+      description = "Config data directory";
+    };
+
     databaseConfig = mkOption {
       type = types.attrsOf types.str;
       default = {
@@ -87,7 +93,7 @@ in
         {
           PORT = toString cfg.port;
           DB_TYPE = toString dbConfig.type;
-          CONFIG_DIRECTORY = toString dbConfig.configDirectory or "";
+          CONFIG_DIRECTORY = cfg.configDir;
           DB_LOG_QUERIES = toString dbConfig.logQueries;
           DB_HOST =
             if dbConfig.type == "postgres" && !(hasAttr "socket" dbConfig) then
@@ -111,10 +117,11 @@ in
       serviceConfig = {
         Type = "exec";
         StateDirectory = "jellyseerr";
-        WorkingDirectory = "${cfg.package}/libexec/jellyseerr";
+        #WorkingDirectory = "${cfg.package}/libexec/jellyseerr";
         DynamicUser = true;
-        ExecStart = "${cfg.package}/bin/jellyseerr";
-        BindPaths = [ "/var/lib/jellyseerr/:${cfg.package}/libexec/jellyseerr/config/" ];
+        #ExecStart = "${cfg.package}/bin/jellyseerr";
+        #BindPaths = [ "/var/lib/jellyseerr/:${cfg.package}/libexec/jellyseerr/config/" ];
+        ExecStart = lib.getExe cfg.package;
         Restart = "on-failure";
         ProtectHome = true;
         ProtectSystem = "strict";

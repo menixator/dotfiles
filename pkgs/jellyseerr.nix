@@ -1,99 +1,120 @@
 {
   lib,
-  stdenv,
+  pnpm_9,
   fetchFromGitHub,
+  stdenv,
   makeWrapper,
-  node-pre-gyp,
   nodejs_22,
   python3,
   sqlite,
-  pkgs ? import <nixpkgs> { },
+  pkg-config,
+  nix-update-script,
+  node-gyp,
+  pkgs,
 }:
 let
-  version = "9.15.2";
-  hash = "sha256-AiMJuzE1kUK2W/qIngQG0u69Ws//ykfmlErPKdnWpms=";
-  nodejs = pkgs.nodejs_22;
-  pnpm = pkgs.callPackage (import "${pkgs.path}/pkgs/development/tools/pnpm/generic.nix") {
-    inherit version hash nodejs;
-  };
+  nodejs = nodejs_22;
+  pnpm = pnpm_9.override { inherit nodejs; };
 in
-stdenv.mkDerivation (finalAttrs: rec {
+stdenv.mkDerivation (finalAttrs: {
   pname = "jellyseerr";
-  version = "2.3.0";
-
+  version = "pre-2.6.0";
   src = fetchFromGitHub {
     owner = "Fallenbagel";
     repo = "jellyseerr";
-    rev = "v${version}";
-    hash = "sha256-vAMuiHcf13CDyOB0k36DXUk+i6K6h/R7dmBLJsMkzNA=";
+    #tag = "v${finalAttrs.version}";
+    rev = "355b76de5cc029a76708bb754c6c4fd72ce99e3d";
+    hash = "sha256-iXM6NJtnJU4MZi3Fi2fgm2G7sy6EZJSA9MhlWfeuYjk=";
   };
-
   pnpmDeps = pnpm.fetchDeps {
     inherit (finalAttrs) pname version src;
-    hash = "sha256-iSzs+lMQzcFjUz4K3rYP0I6g/wVz6u49FSQuPHXbVRM=";
+    hash = "sha256-pAE6UyuFqtn2ALz8IoMtMth6jBYhN0OE5IKUG0Auf/4";
   };
-
+  buildInputs = [
+    sqlite
+    node-gyp
+  ];
   nativeBuildInputs = [
-    nodejs_22
+    python3
+    nodejs
     makeWrapper
     pnpm.configHook
+    pkg-config
+    node-gyp
   ];
 
-  buildInputs = [
-    node-pre-gyp
-    python3
-    sqlite
-  ];
+  # Patch the sqlite3 package.json to add the missing binary configuration
+  preBuild =
+    let
+      sqlite3PkgJson = pkgs.writeText "sqlite3-package.json" ''
+               {
+          "name": "sqlite3",
+          "version": "5.1.7",
+          "binary": {
+            "module_name": "node_sqlite3",
+            "module_path": "./lib/binding/{configuration}/{node_abi}-{platform}-{arch}",
+            "host": "https://github.com/TryGhost/node-sqlite3/releases/download/"
+          }
+        }
+      '';
+    in
+    ''
+      export npm_config_nodedir=${nodejs}
+      export npm_config_build_from_source=true
+      export npm_config_sqlite=${sqlite.dev}
+
+      # Copy the generated package.json file from the Nix store to the sqlite3 module directory.
+      cp ${sqlite3PkgJson} node_modules/.pnpm/sqlite3@5.1.7/node_modules/sqlite3/package.json
+
+      # Also try installing directly with npm instead of pnpm rebuild
+      cd node_modules/.pnpm/sqlite3@5.1.7/node_modules/sqlite3
+      ${node-gyp}/bin/node-gyp rebuild --sqlite=${sqlite.dev} --nodedir=${nodejs}/include/node
+      cd -
+
+      # Now attempt to rebuild bcrypt
+      cd node_modules
+      pnpm rebuild bcrypt
+      cd ..
+    '';
 
   buildPhase = ''
     runHook preBuild
-    (
-      pnpm build
-    )
+    pnpm build
+    pnpm prune --prod --ignore-scripts
+    rm -rf .next/cache
+    # Clean up broken symlinks left behind by `pnpm prune`
+    # https://github.com/pnpm/pnpm/issues/3645
+    find node_modules -xtype l -delete
     runHook postBuild
-  '';
-
-  postBuild = ''
-    export CPPFLAGS="-I${nodejs_22}/include/node"
-    pushd node_modules/sqlite3
-    node-pre-gyp install --prefer-offline --build-from-source --nodedir=${nodejs_22}/include/node --sqlite=${sqlite.dev}
-    rm -r build-tmp-napi-v6
-    popd
-    pushd node_modules/bcrypt
-    node-pre-gyp install --prefer-offline --build-from-source --nodedir=${nodejs_22}/include/node
-    popd
   '';
 
   installPhase = ''
     runHook preInstall
-    shopt -s dotglob
-    mkdir -p $out/{bin,libexec/${pname}}
-    mv node_modules $out/libexec/${pname}/node_modules
-    mv * $out/libexec/${pname}
+    mkdir -p $out/share
+    cp -r -t $out/share .next node_modules dist public package.json jellyseerr-api.yml
     runHook postInstall
   '';
 
   postInstall = ''
-    makeWrapper '${nodejs_22}/bin/node' "$out/bin/jellyseerr" \
-      --add-flags "$out/libexec/jellyseerr/dist/index.js" \
+    mkdir -p $out/bin
+    makeWrapper '${nodejs}/bin/node' "$out/bin/jellyseerr" \
+      --add-flags "$out/share/dist/index.js" \
+      --chdir "$out/share" \
       --set NODE_ENV production
   '';
 
-  doDist = false;
-
-  passthru.updateScript = ./update.sh;
-
-  meta = with lib; {
+  passthru.updateScript = nix-update-script { };
+  meta = {
     description = "Fork of overseerr for jellyfin support";
     homepage = "https://github.com/Fallenbagel/jellyseerr";
     longDescription = ''
       Jellyseerr is a free and open source software application for managing
-      requests for your media library. It is a fork of Overseerr built to
+      requests for your media library. It is a a fork of Overseerr built to
       bring support for Jellyfin & Emby media servers!
     '';
-    license = licenses.mit;
-    maintainers = with maintainers; [ camillemndn ];
-    platforms = platforms.linux;
+    license = lib.licenses.mit;
+    maintainers = [ lib.maintainers.camillemndn ];
+    platforms = lib.platforms.linux;
     mainProgram = "jellyseerr";
   };
 })
