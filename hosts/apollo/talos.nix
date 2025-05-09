@@ -47,7 +47,6 @@ in
         let
           publicCountries = [
             "MV"
-            "TH"
             "MY"
           ];
           countryFilter = mkCountryFilter publicCountries;
@@ -86,7 +85,10 @@ in
 
             variants = {
               ipv4.enable = true;
-              ipv4.entries = [ config.hush.badalchemy.ip ];
+              ipv4.entries = [
+                config.hush.badalchemy.ip
+                "192.0.2.1"
+              ];
               ipv6.enable = true;
             };
           };

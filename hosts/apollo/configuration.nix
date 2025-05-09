@@ -38,6 +38,7 @@
     ./talos.nix
     ./overlay.nix
     ./tailscale.nix
+    ./webdav-share.nix
   ];
 
   deploy.nodeConfig = {
