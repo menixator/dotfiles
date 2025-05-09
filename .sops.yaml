@@ -50,3 +50,10 @@ creation_rules:
       - *menixator
       - *apollo
       - *fallenbagel
+
+  - path_regex: secrets/[^/]+\.env$
+    key_groups:
+    - age:
+      - *menixator
+      - *apollo
+      - *fallenbagel
