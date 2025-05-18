@@ -16,6 +16,7 @@
     ./addressing.nix
     ./headscale.nix
     ./nginx.nix
+    ./crowdsec.nix
   ];
 
   deploy.nodeConfig = {

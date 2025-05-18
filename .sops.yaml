@@ -56,4 +56,6 @@ creation_rules:
     - age:
       - *menixator
       - *apollo
+      - *badalchemy
       - *fallenbagel
+      - *titan
