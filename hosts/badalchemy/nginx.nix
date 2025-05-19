@@ -9,9 +9,12 @@
     eventsConfig = ''
       worker_connections 51200;
     '';
-    appendConfig = ''
-      worker_processes 2;
-    '';
+    appendConfig =
+      #nginx
+      ''
+
+        worker_processes 2;
+      '';
 
     streamConfig =
       #nginx
@@ -35,7 +38,19 @@
           # listen [::]:443 reuseport;
           proxy_pass      $public_services;
           ssl_preread     on;
+          proxy_protocol on;
         }
+
+      '';
+    appendHttpConfig =
+      #nginx
+      ''
+        set_real_ip_from 127.0.0.1;
+        real_ip_header proxy_protocol;
+        proxy_set_header X-Real-IP $proxy_protocol_addr;
+        proxy_set_header X-Fowarded-For $proxy_protocol_addr;
+        access_log /var/log/nginx/access.log combined;
+        access_log syslog:server=unix:/dev/log;
       '';
 
     virtualHosts = {
@@ -45,6 +60,7 @@
             addr = "127.0.0.1";
             port = 4433;
             ssl = true;
+            proxyProtocol = true;
           }
         ];
         rejectSSL = true;
