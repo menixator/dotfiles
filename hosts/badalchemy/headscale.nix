@@ -49,6 +49,7 @@ in
         addr = "127.0.0.1";
         port = 4433;
         ssl = true;
+        proxyProtocol = true;
       }
     ];
     addSSL = true;
