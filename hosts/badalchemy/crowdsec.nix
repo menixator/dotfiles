@@ -46,6 +46,7 @@ in
       "crowdsecurity/sshd"
       # base-http-scenarios requires stuff from sec-lists
       "crowdsecurity/base-http-scenarios"
+      "crowdsecurity/nginx"
     ];
     acquisitions = [
       {
@@ -53,8 +54,14 @@ in
         journalctl_filter = [ "_SYSTEMD_UNIT=sshd.service" ];
         labels.type = "syslog";
       }
+      {
+        filenames = [ "/var/log/nginx/*.log" ];
+        labels.type = "nginx";
+      }
     ];
   };
+
+  systemd.services.crowdsec.serviceConfig.ReadOnlyPaths = [ "/var/log/nginx" ];
 
   systemd.services.crowdsec.serviceConfig.EnvironmentFile = [ envFile ];
 

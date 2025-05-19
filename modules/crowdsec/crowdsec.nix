@@ -251,29 +251,32 @@ in
             ExecStart = "${pkg}/bin/crowdsec -c ${configFile}";
             ExecStartPre =
               let
-                script = pkgs.writeScriptBin "crowdsec-setup" ''
-                  #!${pkgs.runtimeShell}
-                  set -eu
-                  set -o pipefail
+                script =
+                  pkgs.writeScriptBin "crowdsec-setup"
+                    #bash
+                    ''
+                      #!${pkgs.runtimeShell}
+                      set -eu
+                      set -o pipefail
 
-                  if [ ! -s "${cfg.settings.api.client.credentials_path}" ]; then
-                    cscli machine add "${cfg.name}" --auto
-                  fi
-
-                  ${lib.optionalString cfg.settings.api.server.enable ''
-                    # if ! grep -q password "$\{cfg.settings.api.server.online_client.credentials_path}" ]; then
-                    #   cscli capi register
-                    # fi
-
-                    # cscli hub update
-
-                    ${lib.optionalString (cfg.enrollKeyFile != null) ''
-                      if [ ! -e "${cfg.settings.api.server.console_path}" ]; then
-                        cscli console enroll "$(cat ${cfg.enrollKeyFile})" --name ${cfg.name}
+                      if [ ! -s "${cfg.settings.api.client.credentials_path}" ]; then
+                        cscli machine add "${cfg.name}" --auto
                       fi
-                    ''}
-                  ''}
-                '';
+
+                      ${lib.optionalString cfg.settings.api.server.enable ''
+                        # if ! grep -q password "$\{cfg.settings.api.server.online_client.credentials_path}" ]; then
+                        #   cscli capi register
+                        # fi
+
+                        # cscli hub update
+
+                        ${lib.optionalString (cfg.enrollKeyFile != null) ''
+                          if [ ! -e "${cfg.settings.api.server.console_path}" ]; then
+                            cscli console enroll "$(cat ${cfg.enrollKeyFile})" --name ${cfg.name}
+                          fi
+                        ''}
+                      ''}
+                    '';
               in
               [ "${script}/bin/crowdsec-setup" ];
           };
