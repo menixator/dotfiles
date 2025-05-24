@@ -23,12 +23,12 @@ stdenv.mkDerivation (finalAttrs: {
     owner = "Fallenbagel";
     repo = "jellyseerr";
     #tag = "v${finalAttrs.version}";
-    rev = "355b76de5cc029a76708bb754c6c4fd72ce99e3d";
-    hash = "sha256-iXM6NJtnJU4MZi3Fi2fgm2G7sy6EZJSA9MhlWfeuYjk=";
+    rev = "6b9aedb97062e6b551cc7e023f699b8b26f730f0";
+    hash = "sha256-T47oU4UdrT/vepnGrj0nF54H8leB5VSHVVRfHgw/q9M=";
   };
   pnpmDeps = pnpm.fetchDeps {
     inherit (finalAttrs) pname version src;
-    hash = "sha256-pAE6UyuFqtn2ALz8IoMtMth6jBYhN0OE5IKUG0Auf/4";
+    hash = "sha256-HAu+HotnpEzYHdQme7bbnrCP5LVKiIUf8PqPW98UN8I=";
   };
   buildInputs = [
     sqlite
