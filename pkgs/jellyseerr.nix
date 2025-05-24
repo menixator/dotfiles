@@ -23,8 +23,8 @@ stdenv.mkDerivation (finalAttrs: {
     owner = "Fallenbagel";
     repo = "jellyseerr";
     #tag = "v${finalAttrs.version}";
-    rev = "6b9aedb97062e6b551cc7e023f699b8b26f730f0";
-    hash = "sha256-T47oU4UdrT/vepnGrj0nF54H8leB5VSHVVRfHgw/q9M=";
+    rev = "78afd02d3d58617443ba627caab6c3d5cce6d680";
+    hash = "sha256-zPa8RYvnkvC5gpTX0g1nYudgqxH2H1hFwaPnDB6uIvQ=";
   };
   pnpmDeps = pnpm.fetchDeps {
     inherit (finalAttrs) pname version src;
