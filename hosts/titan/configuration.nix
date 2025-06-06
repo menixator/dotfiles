@@ -13,9 +13,10 @@
     ./postgres.nix
     ./binarycache.nix
     ./lancache.nix
-    ./qos.nix
+    #./qos.nix
   ];
 
+  security.acme.defaults.dnsResolver = "1.1.1.1:53";
   users.users.menixator.extraGroups = [ "storage" ];
 
   # only have longer timeouts for arm devices
