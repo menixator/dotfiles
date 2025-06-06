@@ -6,14 +6,14 @@
   ...
 }:
 let
-  linodeTokenFile = config.sops.secrets."acme/linode_token".path;
+  menixatorTokenFile = config.sops.secrets."acme/menixator_token".path;
   cloudflareTokenFile = config.sops.secrets."acme/cloudflare_token".path;
 
-  linodeCertOptions = {
-    dnsProvider = "linode";
+  menixatorCertOptions = {
+    dnsProvider = "cloudflare";
     email = config.hush.primaryEmail;
-    environmentFile = "${pkgs.writeText "acme-linode-env" ''
-      LINODE_TOKEN_FILE=${linodeTokenFile}
+    environmentFile = "${pkgs.writeText "acme-menixator-env" ''
+      CLOUDFLARE_DNS_API_TOKEN_FILE=${menixatorTokenFile}
     ''}";
     webroot = null;
   };
@@ -63,7 +63,7 @@ in
       inherit (cfg.security) acme;
     in
     lib.mkIf (((builtins.length acme.primaryEntries) + (builtins.length acme.secondaryEntries)) > 0) {
-      sops.secrets."acme/linode_token" = lib.mkIf ((builtins.length acme.primaryEntries) > 0) {
+      sops.secrets."acme/menixator_token" = lib.mkIf ((builtins.length acme.primaryEntries) > 0) {
         format = "yaml";
         sopsFile = "${self}/secrets/acme.yaml";
 
@@ -96,7 +96,7 @@ in
         {
           acceptTerms = true;
           certs = builtins.listToAttrs (
-            (map (entriesToCertOptions linodeCertOptions) acme.primaryEntries)
+            (map (entriesToCertOptions menixatorCertOptions) acme.primaryEntries)
             ++ (map (entriesToCertOptions cloudflareCertOptions) acme.secondaryEntries)
           );
         };
