@@ -1,4 +1,6 @@
 { config, pkgs, ... }:
+# cannot have pre-accepted auth keys for headscale with nixos.
+# https://github.com/NixOS/nixpkgs/issues/204622
 let
   fqdn = "mesh.${config.hush.primarySLD}";
   host = "127.0.0.1";
@@ -19,7 +21,10 @@ let
         {
           action = "accept";
           src = [ "fallenbagel" ];
-          dst = [ "fallenbagel:*" ];
+          dst = [
+            "fallenbagel:*"
+            "apollo:*"
+          ];
         }
         {
           action = "accept";
