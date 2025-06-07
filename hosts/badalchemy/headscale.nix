@@ -23,7 +23,14 @@ let
           src = [ "fallenbagel" ];
           dst = [
             "fallenbagel:*"
-            "apollo:*"
+            "operator:*"
+          ];
+        }
+        {
+          action = "accept";
+          src = [ "operator" ];
+          dst = [
+            "operator:*"
           ];
         }
         {
