@@ -17,6 +17,7 @@
     ./headscale.nix
     ./nginx.nix
     ./crowdsec.nix
+    ./tailscale.nix
   ];
 
   deploy.nodeConfig = {
