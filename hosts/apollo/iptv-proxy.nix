@@ -58,7 +58,6 @@
           extraConfig = ''
             #proxy_pass http://live.drmlive-02.workers.dev/zee/zeetv.m3u8;
             error_log /tmp/tv.log debug;
-            proxy_bind 10.13.128.97;
           '';
           #proxyPass = "http://localhost:1234/zee/zeetv.m3u8";
         };
