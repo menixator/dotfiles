@@ -19,12 +19,13 @@ in
     #fixme: Change this
     paths.backup = "/tmp";
     settings = {
-
       inherit port;
       bindIpAddress = host;
       httpsThreadfinDomain = fqdn;
       httpThreadfinDomain = fqdn;
       "authentication.web" = true;
+      ThreadfinAutoUpdate = false;
+
     };
   };
 
