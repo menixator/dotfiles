@@ -20,7 +20,7 @@
 
   services.nginx.resolver.ipv6 = false;
   services.nginx.resolver.addresses = [ "1.1.1.1" ];
-  services.nginx.proxyResolveWhileRunning = true;
+  #services.nginx.proxyResolveWhileRunning = true;
   services.nginx.virtualHosts =
     let
       playlist =
