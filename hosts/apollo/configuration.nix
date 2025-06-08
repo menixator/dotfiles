@@ -5,6 +5,7 @@
 {
   imports = [
     "${self}/common/fallenbagel.nix"
+    "${self}/modules/threadfin.nix"
     # Include the results of the hardware scan.
     ./addressing.nix
     ./hardware.nix
@@ -40,6 +41,7 @@
     ./tailscale.nix
     ./webdav-share.nix
     ./iptv-proxy.nix
+    ./threadfin.nix
   ];
 
   deploy.nodeConfig = {

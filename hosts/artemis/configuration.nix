@@ -1,4 +1,9 @@
-{ pkgs, lib, ... }:
+{
+  pkgs,
+  self,
+  lib,
+  ...
+}:
 {
 
   imports = [
@@ -6,7 +11,8 @@
     ./display.nix
     #./nfs.nix
     #./podman.nix
-    ./tailscale.nix
+    #./tailscale.nix
+    "${self}/modules/threadfin.nix"
   ];
 
   nix.settings.substituters = [
