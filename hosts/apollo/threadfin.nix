@@ -25,7 +25,7 @@ in
       httpThreadfinDomain = fqdn;
       "authentication.web" = true;
       ThreadfinAutoUpdate = false;
-
+      ssdp = false;
     };
   };
 

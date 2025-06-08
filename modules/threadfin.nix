@@ -140,6 +140,7 @@ in
         StateDirectory = "threadfin";
         PrivateTmp = true;
       };
+      restartIfChanged = true;
     };
 
     users.users = optionalAttrs (cfg.user == "threadfin") {
