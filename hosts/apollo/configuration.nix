@@ -39,6 +39,7 @@
     ./overlay.nix
     ./tailscale.nix
     ./webdav-share.nix
+    ./iptv-proxy.nix
   ];
 
   deploy.nodeConfig = {

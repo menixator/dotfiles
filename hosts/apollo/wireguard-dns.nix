@@ -25,6 +25,7 @@
         interface = "wg-admin";
         address = entries;
       };
+    resolveLocalQueries = false;
   };
 
   systemd.services.dnsmasq = {
