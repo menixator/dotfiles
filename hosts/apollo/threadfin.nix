@@ -21,8 +21,8 @@ in
     settings = {
       inherit port;
       bindIpAddress = host;
-      httpsThreadfinDomain = fqdn;
-      httpThreadfinDomain = fqdn;
+      #httpsThreadfinDomain = fqdn;
+      httpThreadfinDomain = "127.0.0.1";
       "authentication.web" = true;
       ThreadfinAutoUpdate = false;
       ssdp = false;
