@@ -16,7 +16,32 @@ let
     mkIf
     optionalAttrs
     ;
+  escapeNuShellString =
+    str:
+    let
+      forwardSlash = "\\";
+      escaped =
+        lib.replaceStrings
+          [
+            "${forwardSlash}"
+            "\""
+            "/"
+            "\n"
+            "\r"
+            "\t"
+          ]
+          (map (c: "${forwardSlash}${c}") [
+            "${forwardSlash}"
+            "\""
+            "/"
+            "n"
+            "r"
+            "t"
 
+          ])
+          (toString str);
+    in
+    ''"${escaped}"'';
   format = pkgs.formats.json { };
   configFile = format.generate "settings.json" cfg.settings;
   cfg = config.services.threadfin;
@@ -122,11 +147,26 @@ in
 
         let
           destination = "${cfg.paths.config}/settings.json";
+          merge =
+            pkgs.writeText "merge-threadfin-config.nu"
+              #nu
+              ''
+                let source = ${escapeNuShellString configFile}
+                let destination = ${escapeNuShellString destination}
+                if ( $destination | path exists ) {
+                 # select the files property from the settings.json file, and
+                # if the files property exists, retain it while resetting all
+                # the other properties to the nix defined settings
+                  open $destination | select files? | do { if  $in.files == null  { return {} } else $in } | merge (open $source | reject files? ) | save --force $destination;
+                } else {
+                  cp $source $destination
+                }
+                chmod 644 $destination
+              '';
         in
         #bash
         ''
-          cp ${configFile} ${destination}
-          chmod 766 ${destination}
+          ${lib.getExe pkgs.nushell} ${merge}
         '';
       serviceConfig = {
         Type = "simple";
