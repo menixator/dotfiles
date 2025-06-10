@@ -85,14 +85,14 @@
             rate = "1gbit";
 
             # eth0 (max 1Gbps)
-            #   - internet traffic (rate: 30Mbps)(ceil:30Mbps)
+            #   - internet traffic (rate: 40Mbps)(ceil:40Mbps)
             children = [
               {
                 type = "class";
                 classType = "htb";
                 name = "internet";
-                rate = "30mbit";
-                ceil = "30mbit";
+                rate = "40mbit";
+                ceil = "40mbit";
                 children = [
                   # highest priority class.
                   # ssh traffic
@@ -140,7 +140,7 @@
                     classType = "htb";
                     name = "download-jellyfin";
                     rate = "10mbit";
-                    ceil = "25mbit";
+                    ceil = "30mbit";
                     priority = 3;
                     fwmark = 4;
                     children = [
@@ -163,7 +163,7 @@
                     classType = "htb";
                     name = "download-general";
                     rate = "5mbit";
-                    ceil = "25mbit";
+                    ceil = "30mbit";
                     priority = 4;
                     fwmark = 5;
                     children = [
@@ -200,8 +200,8 @@
                 type = "class";
                 classType = "htb";
                 name = "download-unmatched";
-                rate = "25mbit";
-                ceil = "25mbit";
+                rate = "30mbit";
+                ceil = "30mbit";
                 priority = 5;
                 fwmark = 7;
                 children = [
