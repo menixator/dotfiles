@@ -21,10 +21,12 @@ _: {
     };
 
     preRules = ''
-      ip saddr 192.168.100.13 counter return
-      udp dport 53 counter return
-      meta l4proto udp counter return
-      ip daddr 1.1.1.1 counter return
+      udp dport 53 meta mark set 2 counter return
+      ip daddr 1.1.1.1 counter meta mark set 2 return
+      ip daddr 104.16.248.249 meta mark set 2 counter return
+      ip daddr 104.16.249.249 meta mark set 2 counter return
+      meta l4proto udp counter meta mark set 3 return
+
     '';
   };
 }
