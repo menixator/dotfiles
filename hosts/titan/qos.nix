@@ -162,7 +162,7 @@
                     type = "class";
                     classType = "htb";
                     name = "download-general";
-                    rate = "5mbit";
+                    rate = "10mbit";
                     ceil = "30mbit";
                     priority = 4;
                     fwmark = 5;
@@ -200,7 +200,7 @@
                 type = "class";
                 classType = "htb";
                 name = "download-unmatched";
-                rate = "30mbit";
+                rate = "20mbit";
                 ceil = "30mbit";
                 priority = 5;
                 fwmark = 7;
