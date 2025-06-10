@@ -13,7 +13,9 @@
     ./postgres.nix
     ./binarycache.nix
     ./lancache.nix
-    #./qos.nix
+    ./xray.nix
+    ./qos.nix
+    ./tproxy.nix
   ];
 
   security.acme.defaults.dnsResolver = "1.1.1.1:53";
