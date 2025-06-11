@@ -26,7 +26,8 @@ _: {
       ip daddr 104.16.248.249 meta mark set 2 counter return
       ip daddr 104.16.249.249 meta mark set 2 counter return
       meta l4proto udp counter meta mark set 3 return
-
+      ip daddr 104.16.249.249 meta mark set 2 counter return
+      meta skuid 60 meta mark set 6 counter return
     '';
   };
 }

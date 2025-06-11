@@ -146,12 +146,6 @@
               outboundTag = "jellyfin-traffic";
               type = "field";
             }
-            {
-              domain = [ "domain:steamcontent.com" ];
-              protocol = [ "http" ];
-              outboundTag = "lancache-download";
-              type = "field";
-            }
             # If xray instance somehow creates local packets, let them go directly.
             # Important for portals
             {
