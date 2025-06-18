@@ -210,7 +210,7 @@ in
                 } 
 
                 chain prerouting {
-                  type filter hook prerouting priority mangle; policy accept;
+                  type filter hook prerouting priority mangle+1; policy accept;
 
                   ${lib.optionalString cfg.excludePrivateTraffic "ip daddr @excluded counter return"}
                   meta mark ${excludeMarks}  counter return
@@ -221,18 +221,18 @@ in
                     let
                       hostPort = builtins.toString cfg.tcp.port;
                     in
-                    "ip protocol tcp tproxy to ${cfg.tcp.host}:${hostPort} meta mark set ${dummyMark} counter"
+                    "meta mark set ${dummyMark} counter ct mark set meta mark ip protocol tcp tproxy to ${cfg.tcp.host}:${hostPort}"
                   }
                   ${
                     let
                       hostPort = builtins.toString cfg.udp.port;
                     in
-                    "ip protocol udp tproxy to ${cfg.udp.host}:${hostPort} meta mark set ${dummyMark} counter"
+                    "meta mark set ${dummyMark} counter ct mark set meta mark ip protocol udp tproxy to ${cfg.udp.host}:${hostPort}"
                   }
                 }
 
                 chain output {
-                  type route hook output priority mangle; policy accept;
+                  type route hook output priority mangle+1; policy accept;
                   ${lib.optionalString cfg.excludePrivateTraffic "ip daddr @excluded counter return"}
 
                   # preRules
