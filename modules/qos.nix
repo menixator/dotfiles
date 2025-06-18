@@ -418,6 +418,165 @@ let
       };
     };
 
+  CakeQdiscType =
+    args:
+    types.submodule {
+      options = (mkCommonOptions args) // {
+        type = lib.mkOption {
+          type = types.str;
+          default = "qdisc";
+        };
+
+        qdiscType = lib.mkOption {
+          type = types.str;
+          default = "cake";
+        };
+
+        rate = lib.mkOption {
+          type = types.oneOf [
+            # specify bandwidth
+            types.str
+            (types.oneOf [
+              "unlimited"
+              "autorate-ingress"
+            ])
+          ];
+          default = "unlimited";
+        };
+
+        # initialRate if autorate-ingress is the selected shaping policy
+        initialRate = lib.mkOption {
+          type = types.nullOr types.str;
+          default = null;
+        };
+
+        rtt = lib.mkOption {
+          type = types.oneOf [
+            # specify time
+            types.str
+            (types.oneOf [
+              "datacentre"
+              "lan"
+              "metro"
+              "regional"
+              "internet"
+              "oceanic"
+              "satellite"
+              "interplanetary"
+            ])
+          ];
+
+          default = "internet";
+        };
+
+        tinMode = lib.mkOption {
+          type = types.oneOf [
+            "besteffort"
+            "diffserv8"
+            "diffserv4"
+            "diffserv3"
+          ];
+          default = "diffserv3";
+        };
+
+        flowIsolation = lib.mkOption {
+          type = types.oneOf [
+            "flowblind"
+            "srchost"
+            "dsthost"
+            "hosts"
+            "flows"
+            "dual-srchost"
+            "dual-dsthost"
+            "triple-isolate"
+          ];
+
+          default = "triple-isolate";
+        };
+
+        nat = lib.mkOption {
+          type = types.bool;
+          default = false;
+        };
+
+        wash = lib.mkOption {
+          type = types.bool;
+          default = false;
+        };
+
+        splitGso = lib.mkOption {
+          type = types.bool;
+          default = true;
+        };
+
+        ackFilter = lib.mkOption {
+          type = types.either [
+            types.bool
+            (types.oneOf [ "aggressive" ])
+          ];
+          default = true;
+        };
+
+        memLimit = lib.mkOption {
+          type = types.nullOr types.ints.positive;
+          default = null;
+        };
+
+        fwmarkMask = lib.mkOption {
+          type = types.nullOr types.ints.positive;
+          default = null;
+        };
+
+        atm = lib.mkOption {
+          type = types.nullOr (
+            types.either [
+              types.bool
+              (types.oneOf [ "ptm" ])
+            ]
+          );
+          default = null;
+        };
+
+        overhead = lib.mkOption {
+          type = types.either [
+            (types.ints.between 0 256)
+            (types.oneOf [
+              "conservative"
+              "raw"
+              # these will set mpu/atm/overhead values
+              "pppoa-vcmux"
+              "pppoa-llc"
+              "pppoe-vcmux"
+              "pppoe-llcsnap"
+              "bridged-vcmux"
+              "bridged-llcsnap"
+              "ipoa-vcmux"
+              "ipoa-llcsnap"
+              "pppoe-ptm"
+              "bridged-ptm"
+              "docsis"
+              "ethernet"
+              "ether-vlan"
+            ])
+          ];
+          default = "raw";
+        };
+
+        mpu = lib.mkOption {
+          type = types.nullOr (types.ints.between 0 256);
+          default = null;
+        };
+
+        direction = lib.mkOption {
+          type = types.oneOf [
+            "ingress"
+            "egress"
+          ];
+          default = "egress";
+        };
+      };
+    };
+
   SfqQdiscType =
     args:
     types.submodule {
@@ -510,6 +669,7 @@ let
       types = {
         htb = HtbQdiscType args;
         sfq = SfqQdiscType args;
+        cake = CakeQdiscType args;
       };
     };
 
@@ -988,6 +1148,75 @@ in
           node.rootQdisc
         ];
 
+      cakeQdiscToString =
+        node:
+        let
+          boolToString =
+            bool: str: dash:
+            if bool then
+              str
+            else if dash then
+              "no-" + str
+            else
+              "no" + str;
+
+          bandwidth =
+            if builtins.typeOf node.bandwidth == "string" then
+              "bandwidth ${node.bandwidth}"
+            else
+              node.bandwidth;
+          initialRate = prefixNullableWith "bandwidth" node.initialRate;
+          rtt = if builtins.typeOf node.rtt == "string" then "rtt ${node.rtt}" else node.rtt;
+
+          nat = boolToString node.nat "nat" false;
+          wash = boolToString node.wash "nat" false;
+          splitGso = boolToString node.splitGso "split-gso" true;
+          ackFilter =
+            if builtins.typeOf node.ackFilter == "bool" then
+              boolToString node.ackFilter "ack-filter" true
+            else
+              node.ackFilter;
+          memLimit = lib.pipe node.memLimit [
+            (lib.mapNullable builtins.toString)
+            (prefixNullableWith "memLimit")
+          ];
+          fwmarkMask = lib.pipe node.memLimit [
+            (lib.mapNullable builtins.toString)
+            (prefixNullableWith "fwmark")
+          ];
+          atm = if builtins.typeOf node.atm == "bool" then boolToString node.atm "atm" false else node.atm;
+          overhead =
+            if builtins.typeOf node.overhead == "int" then
+              "overhead " + (builtins.toString node.overhead)
+            else
+              node.overhead;
+        in
+
+        joinCommand [
+          "tc"
+          "qdisc add"
+          "dev ${node.interfaceName}"
+          (if node.parentIndex == null then node.rootQdisc else "parent ${parentNode.handle}")
+          "handle ${node.handle}"
+          "cake"
+          bandwidth
+          # initialRate is only valid when rate mode is autorate-ingress
+          initialRate
+          rtt
+          node.tinMode
+          node.flowIsolation
+          nat
+          wash
+          splitGso
+          ackFilter
+          memLimit
+          fwmarkMask
+          atm
+          overhead
+          node.direction
+
+        ];
+
       tcObjectToString =
         node:
         if node.type == "qdisc" then
@@ -995,6 +1224,8 @@ in
             htbQdiscToString node
           else if node.qdiscType == "sfq" then
             sfqQdiscToString node
+          else if node.qdiscType == "cake" then
+            cakeQdiscToString node
           else if node.qdiscType == "ingress" then
             ingressQdiscToString node
           else
