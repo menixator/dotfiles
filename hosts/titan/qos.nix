@@ -200,10 +200,10 @@
                 type = "class";
                 classType = "htb";
                 name = "download-unmatched";
-                rate = "20mbit";
-                ceil = "30mbit";
+                rate = "40mbit";
+                ceil = "40mbit";
                 priority = 5;
-                fwmark = 7;
+                fwmark = 1;
                 children = [
                   {
                     type = "qdisc";
