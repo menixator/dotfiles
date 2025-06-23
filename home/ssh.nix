@@ -17,6 +17,16 @@
         };
       };
 
+      "gist.github.com" = {
+        identityFile = "~/.ssh/id_ed25519";
+        identitiesOnly = true;
+
+        extraOptions = {
+          PubkeyAuthentication = "yes";
+          AddKeysToAgent = "yes";
+        };
+      };
+
       "titan" = {
         identitiesOnly = true;
         identityFile = "~/.ssh/id_ed25519";
