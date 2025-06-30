@@ -1,17 +1,10 @@
 { pkgs, ... }:
 {
-  home.packages =
-    with pkgs;
-    let
-      caskaydia-cove-nerd-font = nerdfonts.override {
-        fonts = [
-          "CascadiaCode"
-          "FiraCode"
-          "JetBrainsMono"
-        ];
-      };
-    in
-    [ caskaydia-cove-nerd-font ];
+  home.packages = with pkgs.nerd-fonts; [
+    caskaydia-cove
+    fira-code
+    jetbrains-mono
+  ];
 
   programs.kitty = {
     enable = true;

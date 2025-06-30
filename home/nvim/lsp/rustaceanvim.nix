@@ -3,7 +3,6 @@ _: {
   # attach to a server with a different version if one is already running.
   programs.nixvim.plugins.rustaceanvim = {
     enable = true;
-    rustAnalyzerPackage = null;
     settings = {
       server = {
         cmd = [ "rust-analyzer" ];

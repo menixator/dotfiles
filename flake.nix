@@ -5,14 +5,14 @@
     # no guarantee on when it will change.
     bleeding.url = "github:nixos/nixpkgs/nixpkgs-unstable";
 
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-24.11";
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-25.05";
 
     nixos-hardware = {
       url = "github:nixos/nixos-hardware/master";
     };
 
     home-manager = {
-      url = "github:nix-community/home-manager/release-24.11";
+      url = "github:nix-community/home-manager/release-25.05";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -39,14 +39,10 @@
     };
 
     nixvim = {
-      url = "github:nix-community/nixvim/nixos-24.11";
+      url = "github:nix-community/nixvim/nixos-25.05";
       inputs = {
         nixpkgs.follows = "nixpkgs";
-        flake-compat.follows = "flake-compat";
-        home-manager.follows = "home-manager";
-        git-hooks.follows = "git-hooks";
-        treefmt-nix.follows = "treefmt-nix";
-
+        systems.follows = "systems";
       };
     };
 
@@ -173,7 +169,7 @@
               inherit system;
 
               overlays = [
-                deploy-rs.overlay
+                deploy-rs.overlays.default
                 deployLibOverlay
               ];
             };
@@ -238,7 +234,7 @@
               programs.statix.enable = true;
               programs.deadnix.enable = true;
 
-              package = bleeding.legacyPackages.${system}.treefmt2;
+              package = bleeding.legacyPackages.${system}.treefmt;
 
               settings = {
                 # global.excludes = [];

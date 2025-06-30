@@ -1,4 +1,9 @@
-_: {
+{ nixvim, ... }:
+
+let
+  lua' = nixvim.lib.nixvim;
+in
+{
   # TODO: prevent nil-ls from starting for binary scripts using nix-shell that aren't nix
   # It has single_file_support = true by default
 
@@ -9,9 +14,10 @@ _: {
     # Forcefully skip installing the default nil package
     package = null;
     enable = true;
-    rootDir =
-      # lua
-      ''
+    extraOptions = {
+      # want an lsp? create a flake and install nil-lsp
+      single_file_support = false;
+      root_dir = lua'.mkRaw ''
         function(p)
           local nil_ls = require("lspconfig/configs/nil_ls")
 
@@ -29,9 +35,6 @@ _: {
           return (require("lspconfig.util").root_pattern("flake.nix"))(p)
         end
       '';
-    extraOptions = {
-      # want an lsp? create a flake and install nil-lsp
-      single_file_support = false;
 
       # TODO: use personal alejandra for formatting
       # FIXME: this is disabled because I stopped using it
