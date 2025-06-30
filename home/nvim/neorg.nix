@@ -18,7 +18,7 @@ in
   # TODO: revise these options. They are super old
   programs.nixvim.plugins.neorg = {
     enable = true;
-    modules =
+    settings.load =
       let
         default = lua'.emptyTable;
       in

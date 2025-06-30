@@ -101,7 +101,7 @@ in
             };
           }
           {
-            key = "gy";
+            key = "gr";
             action = lua'.mkRaw "${telescope}.lsp_references";
             mode = [ "n" ];
             options = {
