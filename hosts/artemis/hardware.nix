@@ -34,7 +34,7 @@
   };
 
   fileSystems."/mnt/data" = {
-    device = "//othello.finolhu/data";
+    device = "//othello2.finolhu/data";
     fsType = "cifs";
     options =
       let
