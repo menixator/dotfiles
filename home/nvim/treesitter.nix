@@ -27,12 +27,10 @@ let
       meta.homepage = "https://gitlab.com/joncoole/tree-sitter-nginx";
     }).overrideAttrs
       (drv: {
-        fixupPhase =
-          drv.buildPhase
-          + ''
-            mkdir -p $out/queries/nginx
-            mv $out/queries/*.scm $out/queries/nginx/
-          '';
+        fixupPhase = drv.buildPhase + ''
+          mkdir -p $out/queries/nginx
+          mv $out/queries/*.scm $out/queries/nginx/
+        '';
       });
 
 in

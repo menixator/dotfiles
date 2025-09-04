@@ -85,6 +85,12 @@
     };
     nix-index-database.url = "github:nix-community/nix-index-database";
     nix-index-database.inputs.nixpkgs.follows = "nixpkgs";
+    disko = {
+
+      url = "github:nix-community/disko/latest";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
   };
 
   outputs =
@@ -100,6 +106,7 @@
       treefmt-nix,
       nix-index-database,
       bleeding,
+      disko,
       ...
     }@attrs:
     let
@@ -266,6 +273,7 @@
       nixosSummary.titan = summarize self.nixosConfigurations.titan;
       nixosSummary.apollo = summarize self.nixosConfigurations.apollo;
       nixosSummary.artemis = summarize self.nixosConfigurations.artemis;
+      nixosSummary.mizora = summarize self.nixosConfigurations.mizora;
 
       nixosConfigurations = {
         artemis = mkSystem {
@@ -276,6 +284,20 @@
             isGraphical = true;
           };
           extraModules = [ ./hosts/artemis/configuration.nix ];
+        };
+
+        mizora = mkSystem {
+          system = "x86_64-linux";
+
+          meta = {
+            isRemote = false;
+            isGraphical = true;
+          };
+          extraModules = [
+            disko.nixosModules.disko
+            ./hosts/mizora/configuration.nix
+          ];
+
         };
 
         athena = mkSystem {
@@ -352,6 +374,24 @@
             ./home/kitty.nix
             ./home/ssh.nix
             ./home/work.nix
+          ];
+        };
+
+        "menixator@mizora" = mkHome {
+          system = "x86_64-linux";
+
+          meta = {
+            isRemote = false;
+            isGraphical = true;
+          };
+
+          extraModules = [
+            ./home/home.nix
+            ./home/fonts.nix
+            ./home/kitty.nix
+            ./home/ssh.nix
+            ./home/work.nix
+            ./home/mizora.nix
           ];
         };
 
