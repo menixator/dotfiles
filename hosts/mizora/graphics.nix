@@ -4,6 +4,17 @@
     "nvidia"
     "amdgpu"
   ];
+
+  #  https://wiki.archlinux.org/title/NVIDIA/Tips_and_tricks#Dynamic_Boost
+  #  Dynamic Boost is a system-wide power controller which manages GPU and CPU
+  #    power, according to the workload on the system. It can particularly
+  #    improve performance in GPU-bound applications by raising the power limit
+  #    accordingly.
+  #  The main requirement is laptops with Ampere (or newer) GPUs.
+
+  # https://wiki.archlinux.org/title/NVIDIA_Optimus#Low_power_usage_(TDP)
+  hardware.nvidia.dynamicBoost.enable = true;
+
   hardware.nvidia.open = true; # see the note above
   hardware.nvidia.prime = {
     nvidiaBusId = "PCI:1:0:0";
