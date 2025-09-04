@@ -1,13 +1,9 @@
 {
   nixvim,
-  pkgs,
   ...
 }:
 let
-  # the docs suggested using config.lib.nixvim?
-  # but that did not work?
-  # just gonna use the flake output
-  lua' = nixvim.lib.${pkgs.system}.helpers;
+  lua' = nixvim.lib.nixvim;
 in
 {
   #nixpkgs.overlays = [neorg-overlay.overlays.default];

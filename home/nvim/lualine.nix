@@ -1,11 +1,10 @@
 {
-  pkgs,
   lib,
   nixvim,
   ...
 }:
 let
-  lua' = nixvim.lib.${pkgs.system}.helpers;
+  lua' = nixvim.lib.nixvim;
 in
 {
   programs.nixvim.plugins.lualine = {
