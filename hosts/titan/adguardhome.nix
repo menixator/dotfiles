@@ -50,11 +50,19 @@ in
             };
             filtering_enabled = false;
             ids = [
-              "00:15:5d:64:e1:01"
+              # eth
+              "90:2e:16:ef:0f:db"
+              "192.168.100.11"
+              # wifi
+              "e0:0a:f6:35:3f:7d"
+              "192.168.100.10"
+              # hub
+              "00:e0:4c:68:01:be"
+              "192.168.100.12"
             ];
             ignore_querylog = false;
             ignore_statistics = false;
-            name = "artemis";
+            name = "mizora";
             parental_enabled = false;
             safe_search = {
               bing = true;
@@ -68,7 +76,7 @@ in
             };
             safebrowsing_enabled = false;
             tags = [ ];
-            uid = "01955bcf-8551-7f2d-8787-4a9d8c3321a5";
+            uid = "76d48ea7-e851-476c-ba32-1afdb60176de";
             upstreams = [ ];
             upstreams_cache_enabled = false;
             upstreams_cache_size = 0;
@@ -436,7 +444,14 @@ in
         server_name = "";
         strict_sni_check = false;
       };
-      user_rules = [ ];
+      user_rules = [
+        ''
+          ||mizora.finolhu^$dnsrewrite=NOERROR;A;192.168.100.10
+          ||mizora.finolhu^$dnsrewrite=NOERROR;A;192.168.100.11
+          ||mizora.finolhu^$dnsrewrite=NOERROR;A;192.168.100.12
+        ''
+
+      ];
       whitelist_filters = [ ];
     };
   };
