@@ -135,7 +135,7 @@
       commonHomeModules = [
         private.nixosModules.hush
         sops.homeManagerModules.sops
-        nix-index-database.hmModules.nix-index
+        nix-index-database.homeModules.nix-index
       ];
 
       extraArgs = attrs // {
