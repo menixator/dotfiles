@@ -42,7 +42,7 @@
           "<unknown>"
       );
 
-    hwAccel.openglPackages = derivationsToName cfg.hardware.opengl.extraPackages;
+    hardware.graphics.extraPackages = derivationsToName cfg.hardware.graphics.extraPackages;
 
     security.acme.certs = cfg.security.acme.certs;
 

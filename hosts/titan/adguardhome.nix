@@ -236,54 +236,53 @@ in
         parental_enabled = false;
         protection_disabled_until = null;
         protection_enabled = true;
-        rewrites =
-          [
-            {
+        rewrites = [
+          {
+            answer = "192.168.100.2";
+            domain = "titan.finolhu";
+          }
+          {
+            answer = "192.168.100.4";
+            domain = "cache.nix";
+          }
+          {
+            answer = "192.168.100.4";
+            domain = "cache.nix.finolhu";
+          }
+          {
+            answer = "myip.opendns.com";
+            domain = "ip";
+          }
+        ]
+        ++ (
+          # assume all the non public dns entries that titan has have to be added as
+          # static dns entries
+          lib.pipe config.security.acme.primaryEntries [
+            # only the non-publicized entries
+            (builtins.filter (entry: !entry.publicized))
+            (map (entry: {
+              domain = entry.fqdn;
               answer = "192.168.100.2";
-              domain = "titan.finolhu";
-            }
-            {
-              answer = "192.168.100.4";
-              domain = "cache.nix";
-            }
-            {
-              answer = "192.168.100.4";
-              domain = "cache.nix.finolhu";
-            }
-            {
-              answer = "myip.opendns.com";
-              domain = "ip";
-            }
+            }))
           ]
-          ++ (
-            # assume all the non public dns entries that titan has have to be added as
-            # static dns entries
-            lib.pipe config.security.acme.primaryEntries [
-              # only the non-publicized entries
-              (builtins.filter (entry: !entry.publicized))
-              (map (entry: {
-                domain = entry.fqdn;
-                answer = "192.168.100.2";
-              }))
-            ]
-          )
-          ++ (
-            let
-              apolloAcme = self.nixosConfigurations.apollo.config.security.acme;
-            in
-            # assume all the non public dns entries that apollo has have to be added as
-            # static dns entries
-            lib.pipe apolloAcme.secondaryEntries [
-              # only the non-publicized entries
-              (builtins.filter (entry: !entry.publicized))
-              (map (entry: [ entry.fqdn ] ++ apolloAcme.certs."${entry.fqdn}".extraDomainNames))
-              lib.flatten
-              (map (fqdn: {
-                domain = fqdn;
-                answer = "10.42.42.1";
-              }))
-            ]
-          );
+        )
+        ++ (
+          let
+            apolloAcme = self.nixosConfigurations.apollo.config.security.acme;
+          in
+          # assume all the non public dns entries that apollo has have to be added as
+          # static dns entries
+          lib.pipe apolloAcme.secondaryEntries [
+            # only the non-publicized entries
+            (builtins.filter (entry: !entry.publicized))
+            (map (entry: [ entry.fqdn ] ++ apolloAcme.certs."${entry.fqdn}".extraDomainNames))
+            lib.flatten
+            (map (fqdn: {
+              domain = fqdn;
+              answer = "10.42.42.1";
+            }))
+          ]
+        );
         safe_fs_patterns = [
           "/var/lib/private/AdGuardHome/data/userfilters/*"
         ];
