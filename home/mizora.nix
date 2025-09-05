@@ -1,6 +1,7 @@
 {
   config,
   pkgs,
+  self,
   ...
 }:
 
@@ -14,6 +15,7 @@ in
   home.packages = with pkgs; [
     jellyfin-media-player
     _64gram
+    (pkgs.callPackage "${self}/pkgs/json-to-nix/json-to-nix.nix" { })
   ];
 
   programs.mpv.enable = true;
