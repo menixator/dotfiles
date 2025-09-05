@@ -10,6 +10,7 @@ let
 in
 {
   imports = [
+    ./librewolf.nix
   ];
 
   home.packages = with pkgs; [
@@ -23,7 +24,6 @@ in
   programs.obs-studio.enable = true;
 
   programs.firefox.enable = true;
-  programs.librewolf.enable = true;
   programs.wofi.enable = true;
 
   home.pointerCursor = {
