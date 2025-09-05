@@ -1,0 +1,16 @@
+#!/usr/bin/env nu
+
+# given a json file
+
+
+export def main [ $path: string ] {
+  let abs_path = $path | path expand
+
+  if not ( $abs_path | path exists ) {
+    print $"path '($abs_path)' not found"
+    exit 1
+  }
+
+  $env.INPUT_FILE = $abs_path
+  nix eval --impure --expr  'builtins.fromJSON (builtins.readFile(builtins.getEnv("INPUT_FILE")))'  | nixfmt
+}
