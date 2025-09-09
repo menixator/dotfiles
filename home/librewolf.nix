@@ -2,12 +2,23 @@
   pkgs,
   nur,
   lib,
-  config,
+  hush,
   ...
 }:
 
 let
   inherit (nur.legacyPackages.${pkgs.system}) repos;
+  ids = {
+    ublock = "uBlock0@raymondhill.net";
+    umatrix = "uMatrix@raymondhill.net";
+    dark-reader = "addon@darkreader.org";
+    dearrow = "deArrow@ajay.app";
+    sponsorblock = "sponsorBlocker@ajay.app";
+    bitwarden = "{446900e4-71c2-419f-a6a7-df9c091e268b}";
+    cookie-autodelete = "CookieAutoDelete@kennydo.com";
+    res = "jid1-xUfzOsOFlzSOXg@jetpack";
+    multi-account-containers = "@testpilot-containers";
+  };
 in
 
 {
@@ -15,7 +26,19 @@ in
     enable = true;
     policies = {
       DisableFormHistory = true;
+      ExtensionSettings = {
+        ${ids.bitwarden} = {
+          default_area = "navbar";
+        };
+        ${ids.umatrix} = {
+          default_area = "navbar";
+        };
+        ${ids.ublock} = {
+          default_area = "navbar";
+        };
+      };
     };
+
     profiles.menixator = {
       # https://searchfox.org/firefox-main/source/modules/libpref/init/StaticPrefList.yaml
       settings = {
@@ -37,11 +60,19 @@ in
           umatrix
           darkreader
           bitwarden
+          sponsorblock
+          dearrow
+          old-reddit-redirect
+          reddit-enhancement-suite
+          stylus
+          greasemonkey
+          cookie-autodelete
+          multi-account-containers
         ];
 
         force = true;
 
-        settings."uBlock0@raymondhill.net".settings = {
+        settings.${ids.ublock}.settings = {
           hiddenSettings = {
             filterAuthorMode = true;
           };
@@ -50,45 +81,21 @@ in
           availableFilterLists = {
             # TODO
           };
-          user-filters = ''
-            ! 22 Dec 2024 https://app.chitchat.gg
-            app.chitchat.gg##.text-background.dark\:text-foreground.select-text.sm\:flex.pt-6.justify-end.flex-col.hidden.relative
-            app.chitchat.gg##.text-sm.text-center.p-2.bg-warning.justify-center.items-center.flex-row.w-full.h-8.flex
-            app.chitchat.gg##.max-w-lg.pb-2.px-4.h-full.mt-4 > .py-2
-
-            ! 23 Dec 2024 https://www.twitch.tv
-            www.twitch.tv##.ceAbGI.Layout-sc-1xcs6mc-0
-
-            ! Hide Includes Paid Promotion link in youtube thumbnails
-            www.youtube.com##.ytmPaidContentOverlayLink
-
-            ! 11 Jan 2025 https://www.whois.com
-            www.whois.com##aside
-
-            ! 31 Jan 2025 https://mangadex.org
-            mangadex.org##.chapter > a img[src^=/img]:not([src$="gb.svg"]):upward(3)
-
-            ! 14 Feb 2025 https://docs.crowdsec.net
-            ||docs.crowdsec.net/img/console_ad_light_alt.svg$image
-            ||docs.crowdsec.net/img/console_ad_light_alt.svg$image
-            ||docs.crowdsec.net/img/console_ad_dark.svg$image
-
-            ! 31 Mar 2025 https://comick.io
-            comick.io###comment-section
-
-            ! 1 Apr 2025 https://comick.io
-            comick.io##.blur:remove-class(blur)
-            ||comick.io/sw.js$script,1p
-
-            ! 16 Apr 2025 https://animekai.to
-            animekai.to###cm-widget
-
-            ! 15 Aug 2025 https://thisweekinvideogames.com
-            thisweekinvideogames.com##.paywall-modal
-          '';
+          user-filters = hush.users.menixator.filters.ublock;
 
         };
-        settings."{446900e4-71c2-419f-a6a7-df9c091e268b}".settings =
+        settings.${ids.res}.settings = {
+          #"RESmodules.nightMode.nightModeOverrideStart" = 1757140067298;
+          "RESoptions.nightMode" = {
+            nightModeOn = {
+              value = true;
+            };
+          };
+        };
+        settings.${ids.umatrix}.settings = {
+          userMatrix = hush.users.menixator.filters.umatrix;
+        };
+        settings.${ids.bitwarden}.settings =
           let
             json = obj: {
               __json__ = true;
@@ -97,12 +104,12 @@ in
           in
 
           {
-            "global_loginEmail_storedEmail" = json config.hush.primaryEmail;
 
+            "global_loginEmail_storedEmail" = json hush.users.menixator.email;
             "global_environment_environment" = json {
               "region" = "Self-hosted";
               "urls" = {
-                "base" = "https://vault.${config.hush.primarySLD}";
+                "base" = "https://vault.${hush.users.menixator.domain}";
                 "api" = null;
                 "identity" = null;
                 "webVault" = null;
