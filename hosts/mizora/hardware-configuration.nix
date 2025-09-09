@@ -5,6 +5,7 @@
   config,
   lib,
   modulesPath,
+  pkgs,
   ...
 }:
 
@@ -25,6 +26,36 @@
   boot.initrd.kernelModules = [ ];
   boot.kernelModules = [ "kvm-amd" ];
   boot.extraModulePackages = [ ];
+  boot.initrd.systemd.enable = true;
+  # debugging
+  #boot.initrd.systemd.emergencyAccess = true;
+  #boot.kernelParams = [ "rd.systemd.debug_shell" "rd.systemd.unit=rescue.target" ];
+
+  # autologin using luks pass
+  services.displayManager.autoLogin.user = "menixator";
+  systemd.services.display-manager.serviceConfig.KeyringMode = "inherit";
+  security.pam.services.sddm-autologin.text = pkgs.lib.mkBefore ''
+    auth optional ${pkgs.systemd}/lib/security/pam_systemd_loadkey.so
+    auth include sddm
+  '';
+
+  boot.initrd.systemd.storePaths = with pkgs; [ cryptsetup ];
+
+  boot.initrd.systemd.services.lock-keystore = {
+    description = "Lock keystore";
+    wantedBy = [ "initrd.target" ];
+    after = [ "cryptsetup.target" ];
+    before = [ "sysroot.mount" ];
+    serviceConfig.Type = "oneshot";
+    unitConfig.DefaultDependencies = "no";
+
+    path = with pkgs; [
+      cryptsetup
+    ];
+    script = ''
+      cryptsetup luksClose /dev/mapper/KEYSTORE
+    '';
+  };
 
   fileSystems."/" = {
     device = "/dev/disk/by-uuid/97adb97b-ee15-436c-8376-d10dc6f49c1a";
@@ -35,17 +66,13 @@
   boot.initrd.luks.devices."NIXROOT" = {
     device = "/dev/disk/by-uuid/1de50fa8-0242-423c-ac9c-6a8bcbf4301e";
     allowDiscards = true;
-    #keyFile = "/run/media/nixos/seagate/installation/keys/root.key";
-    keyFile = "/keys/root.key";
-    preOpenCommands = ''
-      mkdir /keys
-      mount /dev/mapper/KEYSTORE /keys -o compress=zstd -o noatime 
-    '';
-    postOpenCommands = ''
-      umount /keys
-      rmdir /keys
-      cryptsetup luksClose /dev/mapper/KEYSTORE
-    '';
+    keyFile = "/root.key:/dev/mapper/KEYSTORE";
+  };
+
+  boot.initrd.luks.devices."DATA" = {
+    device = "/dev/disk/by-uuid/cc45c484-4e44-4e87-84bf-5851cf23ea40";
+    allowDiscards = true;
+    keyFile = "/secondary.key:/dev/mapper/KEYSTORE";
   };
 
   fileSystems."/boot" = {
