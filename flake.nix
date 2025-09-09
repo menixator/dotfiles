@@ -542,7 +542,10 @@
       devShells = builtins.mapAttrs (system: pkgs: {
         default = pkgs.mkShell {
           name = "dotfiles";
-          packages = with pkgs; [ nil ];
+          packages = with pkgs; [
+            nil
+            nushell
+          ];
           buildInputs = [ ];
           inherit (self.checks.${system}.pre-commit-check) shellHook;
           env.PRE_COMMIT_COLOR = "never";
