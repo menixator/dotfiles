@@ -145,6 +145,7 @@
 
       extraArgs = attrs // {
         inputs = attrs;
+        inherit (private) hush;
       };
 
       # NOTE: system.extraDependencies adds stuff to the derivation without adding it
