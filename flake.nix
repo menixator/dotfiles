@@ -547,7 +547,9 @@
             nushell
           ];
           buildInputs = [ ];
-          inherit (self.checks.${system}.pre-commit-check) shellHook;
+          shellHook = self.checks.${system}.pre-commit-check.shellHook + ''
+            export PATH=$PATH:$PWD/bin/
+          '';
           env.PRE_COMMIT_COLOR = "never";
 
         };
