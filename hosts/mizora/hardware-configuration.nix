@@ -75,6 +75,33 @@
     keyFile = "/secondary.key:/dev/mapper/KEYSTORE";
   };
 
+  fileSystems."/mnt/data" = {
+    device = "/dev/disk/by-uuid/8f548629-2050-4cf8-80d4-028f258749c8";
+    fsType = "btrfs";
+    options = [
+      "subvol=storage"
+      "compress=zstd"
+    ];
+  };
+
+  fileSystems."/mnt/data/games" = {
+    device = "/dev/disk/by-uuid/8f548629-2050-4cf8-80d4-028f258749c8";
+    fsType = "btrfs";
+    options = [
+      "subvol=games"
+      "compress=zstd"
+    ];
+  };
+
+  fileSystems."/mnt/data/projects" = {
+    device = "/dev/disk/by-uuid/8f548629-2050-4cf8-80d4-028f258749c8";
+    fsType = "btrfs";
+    options = [
+      "subvol=projects"
+      "compress=zstd"
+    ];
+  };
+
   fileSystems."/boot" = {
     device = "/dev/disk/by-uuid/CAE4-4806";
     fsType = "vfat";
