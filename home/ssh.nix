@@ -57,6 +57,17 @@
         };
       };
 
+      "icarus" = {
+        hostname = "10.0.1.30";
+        user = "root";
+        identityFile = "~/.ssh/id_ed25519";
+        identitiesOnly = true;
+        extraOptions = {
+          PubkeyAuthentication = "yes";
+          AddKeysToAgent = "yes";
+        };
+      };
+
       "${config.hush.apollo.sshMatchStanza}" = {
         hostname = config.hush.apollo.ip;
         user = "menixator";
