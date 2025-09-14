@@ -1,5 +1,11 @@
-{ config, pkgs, ... }:
 {
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+# proxmox containers do not get a hostname if its managed by proxmox
+lib.mkIf (config.networking.hostName != "") {
   systemd.services.generate-nix-cache-key = {
     wantedBy = [ "multi-user.target" ];
     serviceConfig.Type = "oneshot";
