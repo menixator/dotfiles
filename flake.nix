@@ -306,6 +306,16 @@
 
         };
 
+        icarus = mkSystem {
+          system = "x86_64-linux";
+
+          meta = {
+            isRemote = true;
+            isGraphical = false;
+          };
+          extraModules = [ ./hosts/icarus/configuration.nix ];
+        };
+
         athena = mkSystem {
           system = "x86_64-linux";
 
