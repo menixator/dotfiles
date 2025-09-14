@@ -16,6 +16,7 @@ in
   home.packages = with pkgs; [
     jellyfin-media-player
     _64gram
+    wl-clipboard
     (pkgs.callPackage "${self}/pkgs/json-to-nix/json-to-nix.nix" { })
   ];
 
