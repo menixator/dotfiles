@@ -1,6 +1,9 @@
 { modulesPath, ... }:
 {
-  imports = [ (modulesPath + "/virtualisation/proxmox-lxc.nix") ];
+  imports = [
+    (modulesPath + "/virtualisation/proxmox-lxc.nix")
+    ./caesar.nix
+  ];
   # turn off man pages
   documentation.man.enable = false;
 
@@ -27,5 +30,4 @@
   };
 
   system.stateVersion = "24.11";
-
 }

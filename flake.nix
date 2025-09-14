@@ -86,13 +86,17 @@
     nix-index-database.url = "github:nix-community/nix-index-database";
     nix-index-database.inputs.nixpkgs.follows = "nixpkgs";
     disko = {
-
       url = "github:nix-community/disko/latest";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
     nur = {
       url = "github:nix-community/NUR";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    caesar = {
+      url = "git+ssh://git@github.com/menixator/caesar.git?ref=main";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
