@@ -59,7 +59,7 @@
 
       "icarus" = {
         hostname = "10.0.1.30";
-        user = "root";
+        user = "menixator";
         identityFile = "~/.ssh/id_ed25519";
         identitiesOnly = true;
         extraOptions = {
