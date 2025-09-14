@@ -428,6 +428,17 @@
           ];
         };
 
+        "menixator@icarus" = mkHome {
+          system = "x86_64-linux";
+
+          meta = {
+            isRemote = true;
+            isGraphical = false;
+          };
+
+          extraModules = [ ./home/home.nix ];
+        };
+
         "menixator@titan" = mkHome {
           system = "aarch64-linux";
 
