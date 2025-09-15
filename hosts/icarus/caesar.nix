@@ -32,6 +32,7 @@ in
       WorkingDirectory = "/var/lib/caesar";
       StateDirectory = "caesar";
     };
+    restartIfChanged = true;
   };
 
   networking.firewall.interfaces.eth0.allowedTCPPorts = [ 3000 ];
