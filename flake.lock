@@ -26,11 +26,11 @@
         "rust-overlay": "rust-overlay"
       },
       "locked": {
-        "lastModified": 1757964596,
-        "narHash": "sha256-lyPaQN9TZ12q2KSZAfPHjrxIGusLR+1hRGjq8i1bkLo=",
+        "lastModified": 1757972836,
+        "narHash": "sha256-TYkyXm+CZMiICgmHU7i9cipLx2WRyOddr/gpikrAIHo=",
         "ref": "main",
-        "rev": "238c3721416fd2cba0f09eac5d3f20d8861c9c40",
-        "revCount": 60,
+        "rev": "7f80ff1c33182a675e9b0a989f907dd7db760600",
+        "revCount": 63,
         "type": "git",
         "url": "ssh://git@github.com/menixator/caesar.git"
       },
