@@ -33,4 +33,6 @@ in
       StateDirectory = "caesar";
     };
   };
+
+  networking.firewall.interfaces.eth0.allowedTCPPorts = [ 3000 ];
 }
