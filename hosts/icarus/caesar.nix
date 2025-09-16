@@ -19,7 +19,7 @@ in
     description = "Medianet restreamer";
     wantedBy = [ "multi-user.target" ];
     environment = {
-      CAESAR_USE_STATIC_RECONTINUATION_PARAMS = "1";
+      CAESAR_USE_STATIC_RECONTINUATION_PARAMS = "true";
       CAESAR_STATE_FILE = "/var/lib/caesar/state.json";
       CAESAR_BIND_ADDR = "0.0.0.0:3000";
       CAESAR_TMP_DIR = "/tmp/caesar";
