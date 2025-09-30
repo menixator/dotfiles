@@ -86,7 +86,6 @@ in
               ipv4.enable = true;
               ipv4.entries = [
                 config.hush.badalchemy.ip
-                "192.0.2.1"
               ];
               ipv6.enable = true;
             };
