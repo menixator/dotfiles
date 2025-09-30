@@ -20,7 +20,7 @@
     ./jellyseerr.nix
     ./postgres.nix
     #./rclone.nix
-    ./cloudflared.nix
+    #./cloudflared.nix
     ./nginx.nix
     ./arr-stack.nix
     ./wireguard.nix
@@ -40,7 +40,8 @@
     ./overlay.nix
     ./tailscale.nix
     ./webdav-share.nix
-    ./iptv-proxy.nix
+    #./iptv-proxy.nix
+    ./prioritise-ipv4.nix
     ./threadfin.nix
   ];
 
