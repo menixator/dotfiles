@@ -10,6 +10,11 @@
     sopsFile = "${self}/secrets/wg.yaml";
   };
 
+  sops.secrets."wg/sarlink" = {
+    format = "yaml";
+    sopsFile = "${self}/secrets/wg.yaml";
+  };
+
   networking.firewall.interfaces.wg-de.allowedTCPPorts = [
     50924
     50925
@@ -94,6 +99,16 @@
           privateKeyFile = config.sops.secrets."wg/singapore".path;
           endpoint = "185.200.116.250:1443";
           publicKey = "/cNNtNWox9Rdj9/uAWczhzP9butjmExaf0/pAKWb4GY=";
+        };
+
+        wg-sarlink = generateWireguardConfig {
+          ip = "10.1.0.11";
+          interfaceName = "wg-sarlink";
+          tableId = "42";
+
+          privateKeyFile = config.sops.secrets."wg/sarlink".path;
+          publicKey = "NIsg+zgerdYqmUknd0ulng544J9AFdmfMqHpWkij/Co=";
+          endpoint = "203.104.31.105:5200"; # vpn.sarlink.net
         };
       };
     };

@@ -249,7 +249,6 @@ in
                 # (talos fetch dbip-country-lite     |polars collect) | polars filter-with  ( $in.country == "MV" or $in.country == "TH" and ( $in.country | polars is-in (["US" "MY"] | polars into-df) ) )  | polars collect
                 ''
                   talos fetch ${set.source}
-                  | polars collect
                   | do { polars filter-with (${filters})  }
                   | talos serialize ${set.source} ${set.table.family} ${set.table.name} ${setName} ${type}  --extra ${builtins.toJSON extra}
                   | append "\n"
