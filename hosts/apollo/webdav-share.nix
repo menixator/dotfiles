@@ -13,6 +13,10 @@ in
     sopsFile = "${self}/secrets/webdav.env";
   };
 
+  services.talos.tables.talos.sets.wl_public.variants.ipv4.entries = [
+    "192.0.2.1"
+  ];
+
   services.webdav = {
     enable = true;
     user = "webdav";
