@@ -74,6 +74,11 @@ creation_rules:
     - age:
       - *menixator
       - *titan
+  - path_regex: secrets/mizora/[^/]+\.(yaml|env)$
+    key_groups:
+    - age:
+      - *menixator
+      - *mizora
 
   - path_regex: secrets/mizora/[^/]+\.env$
     key_groups:
