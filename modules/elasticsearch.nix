@@ -1,29 +1,20 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  self,
+  ...
+}:
 
 with lib;
 
 let
   cfg = config.services.elasticsearch;
-
-  es7 = builtins.compareVersions cfg.package.version "7" >= 0;
-
-  esConfig = ''
-    network.host: ${cfg.listenAddress}
-    cluster.name: ${cfg.cluster_name}
-    ${lib.optionalString cfg.single_node "discovery.type: single-node"}
-
-    http.port: ${toString cfg.port}
-    transport.port: ${toString cfg.tcp_port}
-
-    ${cfg.extraConf}
-  '';
+  yaml = pkgs.formats.yaml { };
 
   configDir = cfg.dataDir + "/config";
 
-  elasticsearchYml = pkgs.writeTextFile {
-    name = "elasticsearch.yml";
-    text = esConfig;
-  };
+  elasticsearchYml = yaml.generate "elasticsearch.yml" cfg.config;
 
   loggingConfigFilename = "log4j2.properties";
   loggingConfigFile = pkgs.writeTextFile {
@@ -52,7 +43,7 @@ in
 
     package = mkOption {
       description = lib.mdDoc "Elasticsearch package to use.";
-      default = pkgs.elasticsearch;
+      default = pkgs.callPackage "${self}/pkgs/elasticsearch.nix" { };
       defaultText = literalExpression "pkgs.elasticsearch";
       type = types.package;
     };
@@ -85,6 +76,12 @@ in
       description = lib.mdDoc "Start a single-node cluster";
       default = true;
       type = types.bool;
+    };
+
+    config = mkOption {
+      description = "Configuration for elasticsearch";
+      inherit (yaml) type;
+      default = { };
     };
 
     extraConf = mkOption {
@@ -159,11 +156,25 @@ in
   ###### implementation
 
   config = mkIf cfg.enable {
+
+    services.elasticsearch.config = lib.attrsets.mapAttrsRecursive (_: value: lib.mkDefault value) {
+      network.host = cfg.listenAddress;
+      cluster.name = cfg.cluster_name;
+
+      http.port = cfg.port;
+      transport.port = cfg.tcp_port;
+
+      #discovery.type = lib.mkIf cfg.single_node "single-node";
+    };
     systemd.services.elasticsearch = {
       description = "Elasticsearch Daemon";
       wantedBy = [ "multi-user.target" ];
       after = [ "network.target" ];
-      path = [ pkgs.inetutils ];
+      path = [
+        pkgs.inetutils
+        pkgs.nushell
+        cfg.package
+      ];
       inherit (cfg) restartIfChanged;
       environment = {
         ES_HOME = cfg.dataDir;
@@ -175,59 +186,81 @@ in
         User = "elasticsearch";
         PermissionsStartOnly = true;
         LimitNOFILE = "1024000";
-        Restart = "always";
-        TimeoutStartSec = "infinity";
+        TimeoutStartSec = "Infinity";
       };
-      preStart = ''
-        ${optionalString (!config.boot.isContainer) ''
-          # Only set vm.max_map_count if lower than ES required minimum
-          # This avoids conflict if configured via boot.kernel.sysctl
-          if [ `${pkgs.procps}/bin/sysctl -n vm.max_map_count` -lt 262144 ]; then
-            ${pkgs.procps}/bin/sysctl -w vm.max_map_count=262144
-          fi
-        ''}
+      preStart =
 
-        mkdir -m 0700 -p ${cfg.dataDir}
-
-        # Install plugins
-        ln -sfT ${esPlugins}/plugins ${cfg.dataDir}/plugins
-        ln -sfT ${cfg.package}/lib ${cfg.dataDir}/lib
-        ln -sfT ${cfg.package}/modules ${cfg.dataDir}/modules
-
-        # elasticsearch needs to create the elasticsearch.keystore in the config directory
-        # so this directory needs to be writable.
-        mkdir -m 0700 -p ${configDir}
-
-        # Note that we copy config files from the nix store instead of symbolically linking them
-        # because otherwise X-Pack Security will raise the following exception:
-        # java.security.AccessControlException:
-        # access denied ("java.io.FilePermission" "/var/lib/elasticsearch/config/elasticsearch.yml" "read")
-
-        cp ${elasticsearchYml} ${configDir}/elasticsearch.yml
-        # Make sure the logging configuration for old elasticsearch versions is removed:
-        rm -f "${configDir}/logging.yml"
-        cp ${loggingConfigFile} ${configDir}/${loggingConfigFilename}
-        mkdir -p ${configDir}/scripts
-        cp ${cfg.package}/config/jvm.options ${configDir}/jvm.options
-        # redirect jvm logs to the data directory
-        mkdir -m 0700 -p ${cfg.dataDir}/logs
-        ${pkgs.sd}/bin/sd 'logs/gc.log' '${cfg.dataDir}/logs/gc.log' ${configDir}/jvm.options \
-
-        if [ "$(id -u)" = 0 ]; then chown -R elasticsearch:elasticsearch ${cfg.dataDir}; fi
+        ''
+          ${optionalString (!config.boot.isContainer) ''
+            # Only set vm.max_map_count if lower than ES required minimum
+            # This avoids conflict if configured via boot.kernel.sysctl
+            if [ `${pkgs.procps}/bin/sysctl -n vm.max_map_count` -lt 262144 ]; then
+              ${pkgs.procps}/bin/sysctl -w vm.max_map_count=262144
+            fi
+          ''}
+          mkdir -m 0700 -p ${cfg.dataDir}
 
 
-        # required for enrolment
-        touch "${configDir}/users"
-        touch "${configDir}/users_role"
 
-      '';
-      postStart = ''
-        # Make sure elasticsearch is up and running before dependents
-        # are started
-        while ! ${pkgs.curl}/bin/curl -sS -f http://${cfg.listenAddress}:${toString cfg.port} 2>/dev/null; do
-          sleep 1
-        done
-      '';
+          # Install plugins
+          ln -sfT ${esPlugins}/plugins ${cfg.dataDir}/plugins
+          ln -sfT ${cfg.package}/lib ${cfg.dataDir}/lib
+          ln -sfT ${cfg.package}/modules ${cfg.dataDir}/modules
+
+          # elasticsearch needs to create the elasticsearch.keystore in the config directory
+          # so this directory needs to be writable.
+          mkdir -m 0700 -p ${configDir}
+
+          # Note that we copy config files from the nix store instead of symbolically linking them
+          # because otherwise X-Pack Security will raise the following exception:
+          # java.security.AccessControlException:
+          # access denied ("java.io.FilePermission" "/var/lib/elasticsearch/config/elasticsearch.yml" "read")
+
+          cp ${elasticsearchYml} ${configDir}/elasticsearch.yml
+          # Make sure the logging configuration for old elasticsearch versions is removed:
+          rm -f "${configDir}/logging.yml"
+          cp ${loggingConfigFile} ${configDir}/${loggingConfigFilename}
+          mkdir -p ${configDir}/scripts
+          cp ${cfg.package}/config/jvm.options ${configDir}/jvm.options
+          # redirect jvm logs to the data directory
+          mkdir -m 0700 -p ${cfg.dataDir}/logs
+          ${pkgs.sd}/bin/sd 'logs/gc.log' '${cfg.dataDir}/logs/gc.log' ${configDir}/jvm.options \
+
+          if [ "$(id -u)" = 0 ]; then chown -R elasticsearch:elasticsearch ${cfg.dataDir}; fi
+
+          # required for enrolment
+          touch "${configDir}/users"
+          touch "${configDir}/users_roles"
+
+
+        '';
+      postStart =
+        let
+          setPasswordScript =
+            pkgs.writeText "set-passwords.nu"
+              #nu
+              ''
+                loop {
+                  try {
+                    http get --max-time 1sec --full --allow-errors http://localhost:9200
+                  } catch {|err|
+                    if $err.msg == "Network failure" {
+                      sleep 1sec
+                      continue
+                    }
+                  }
+                  print "reachable!"
+                  break
+                }
+                open /run/secrets/elk.yaml  | get "elk.users" | transpose |rename name password | each {|user|
+                  let res = echo $"($user.password)\n($user.password)" | elasticsearch-reset-password -b -i -u $user.name | complete
+                }
+              '';
+        in
+
+        ''
+          nu ${setPasswordScript}
+        '';
     };
 
     environment.systemPackages = [ cfg.package ];
@@ -237,7 +270,6 @@ in
       users.elasticsearch = {
         uid = config.ids.uids.elasticsearch;
         description = "Elasticsearch daemon user";
-        home = cfg.dataDir;
         group = "elasticsearch";
       };
     };
