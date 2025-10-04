@@ -1,10 +1,10 @@
-{ pkgs, import', lib, ... }: {
+{ import', lib, ... }:
+{
   imports = [
     (import' /overlays/elk.nix)
     (import' /modules/elasticsearch.nix)
     (import' /modules/kibana.nix)
   ];
-
 
   services.elasticsearch.enable = true;
   services.elasticsearch.extraConf = ''

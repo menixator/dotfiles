@@ -1,4 +1,11 @@
-{ config, lib, options, pkgs, ... }:
+{
+  config,
+  lib,
+  options,
+  pkgs,
+  self,
+  ...
+}:
 
 with lib;
 
@@ -9,24 +16,28 @@ let
   ge7 = builtins.compareVersions cfg.package.version "7" >= 0;
   lt6_6 = builtins.compareVersions cfg.package.version "6.6" < 0;
 
-  cfgFile = pkgs.writeText "kibana.json" (builtins.toJSON (
-    (filterAttrsRecursive (n: v: v != null && v != [ ]) ({
-      server.host = cfg.listenAddress;
-      server.port = cfg.port;
-      server.ssl.certificate = cfg.cert;
-      server.ssl.key = cfg.key;
+  cfgFile = pkgs.writeText "kibana.json" (
+    builtins.toJSON (
+      filterAttrsRecursive (_n: v: v != null && v != [ ]) (
+        {
+          server.host = cfg.listenAddress;
+          server.port = cfg.port;
+          server.ssl.certificate = cfg.cert;
+          server.ssl.key = cfg.key;
 
-      elasticsearch.url = cfg.elasticsearch.url;
-      elasticsearch.hosts = cfg.elasticsearch.hosts;
-      elasticsearch.username = cfg.elasticsearch.username;
-      elasticsearch.password = cfg.elasticsearch.password;
+          elasticsearch.url = cfg.elasticsearch.url;
+          elasticsearch.hosts = cfg.elasticsearch.hosts;
+          elasticsearch.username = cfg.elasticsearch.username;
+          elasticsearch.password = cfg.elasticsearch.password;
 
-      elasticsearch.ssl.certificate = cfg.elasticsearch.cert;
-      elasticsearch.ssl.key = cfg.elasticsearch.key;
-      elasticsearch.ssl.certificateAuthorities = cfg.elasticsearch.certificateAuthorities;
-    } // cfg.extraConf)
+          elasticsearch.ssl.certificate = cfg.elasticsearch.cert;
+          elasticsearch.ssl.key = cfg.elasticsearch.key;
+          elasticsearch.ssl.certificateAuthorities = cfg.elasticsearch.certificateAuthorities;
+        }
+        // cfg.extraConf
+      )
     )
-  ));
+  );
 
 in
 {
@@ -56,7 +67,6 @@ in
       default = null;
       type = types.nullOr types.path;
     };
-
 
     elasticsearch = {
       url = mkOption {
@@ -140,7 +150,7 @@ in
 
     package = mkOption {
       description = lib.mdDoc "Kibana package to use";
-      default = pkgs.kibana;
+      default = pkgs.callPackage "${self}/pkgs/kibana.nix" { };
       defaultText = literalExpression "pkgs.kibana";
       type = types.package;
     };
@@ -158,30 +168,32 @@ in
     };
   };
 
-  config = mkIf (cfg.enable) {
+  config = mkIf cfg.enable {
     assertions = [
       {
         assertion = ge7 -> cfg.elasticsearch.url == null;
         message =
-          "The option services.kibana.elasticsearch.url has been removed when using kibana >= 7.0.0. " +
-          "Please use option services.kibana.elasticsearch.hosts instead.";
+          "The option services.kibana.elasticsearch.url has been removed when using kibana >= 7.0.0. "
+          + "Please use option services.kibana.elasticsearch.hosts instead.";
       }
       {
         assertion = lt6_6 -> cfg.elasticsearch.hosts == null;
-        message =
-          "The option services.kibana.elasticsearch.hosts is only valid for kibana >= 6.6.";
+        message = "The option services.kibana.elasticsearch.hosts is only valid for kibana >= 6.6.";
       }
     ];
     systemd.services.kibana = {
       description = "Kibana Service";
       wantedBy = [ "multi-user.target" ];
-      after = [ "network.target" "elasticsearch.service" ];
-      environment = { BABEL_CACHE_PATH = "${cfg.dataDir}/.babelcache.json"; KBN_PATH_CONF = cfg.dataDir; };
+      after = [
+        "network.target"
+        "elasticsearch.service"
+      ];
+      environment = {
+        BABEL_CACHE_PATH = "${cfg.dataDir}/.babelcache.json";
+        KBN_PATH_CONF = cfg.dataDir;
+      };
       serviceConfig = {
-        ExecStart =
-          "${cfg.package}/bin/kibana" +
-          " --config ${cfgFile}" +
-          " --path.data ${cfg.dataDir}";
+        ExecStart = "${cfg.package}/bin/kibana" + " --config ${cfgFile}" + " --path.data ${cfg.dataDir}";
         User = "kibana";
         WorkingDirectory = cfg.dataDir;
       };

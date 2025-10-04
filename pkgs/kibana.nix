@@ -1,27 +1,25 @@
-{ enableUnfree ? true
-, lib
-, stdenv
-, makeWrapper
-, fetchurl
-, nodejs_18
-, coreutils
-, which
-,
+{
+  lib,
+  stdenv,
+  makeWrapper,
+  fetchurl,
+  nodejs,
+  coreutils,
+  which,
+  nushell,
+  pkgs,
 }:
 
-let elkVersion = "8.12.0";
-in
-
 let
-  nodejs = nodejs_18;
+  elkVersion = "9.1.4";
+
   inherit (builtins) elemAt;
   info = lib.splitString "-" stdenv.hostPlatform.system;
   arch = elemAt info 0;
   plat = elemAt info 1;
-  hashes =
-    {
-      x86_64-linux = "sha512-KGyycnTC8K5g/FCl5SUqVNXBQZF7jWsi+JJykJl1aZizcFiGhzZetubb2paUfYFOpKiLwdG2SCNOoJRZOcsGWw==";
-    };
+  hashes = {
+    x86_64-linux = "sha256-IhdCSkvgTtZyV3YVOwjZzTXcmcYuwEQYX+7p20jf7Cw=";
+  };
 
 in
 stdenv.mkDerivation rec {
@@ -39,33 +37,54 @@ stdenv.mkDerivation rec {
     # disable the version check.
   ];
 
+  buildInputs = [ nushell ];
   nativeBuildInputs = [ makeWrapper ];
 
-  installPhase = ''
-    mkdir -p $out/libexec/kibana $out/bin
-    mv * $out/libexec/kibana/
-    rm -r $out/libexec/kibana/node
-    makeWrapper $out/libexec/kibana/bin/kibana $out/bin/kibana \
-      --prefix PATH : "${lib.makeBinPath [ nodejs coreutils which ]}"
-    makeWrapper $out/libexec/kibana/bin/kibana-keystore $out/bin/kibana-keystore \
-      --prefix PATH : "${lib.makeBinPath [ nodejs coreutils which ]}"
+  installPhase =
 
-    makeWrapper $out/libexec/kibana/bin/kibana-verification-code $out/bin/kibana-verification-code \
-      --prefix PATH : "${lib.makeBinPath [ nodejs coreutils which ]}"
+    let
+      fudgeVersionScript =
+        pkgs.writeText "fudge-kibana-node-version.nu"
+          #nu
+          ''
+            open package.json | merge { engines: { node: $env.KIBANA_NODEJS_VERSION } } | save --force package.json
+          '';
+    in
+    #bash
+    ''
+      mkdir -p $out/libexec/kibana $out/bin
+      env KIBANA_NODEJS_VERSION=${nodejs.version} nu ${fudgeVersionScript}
 
-    sed -i 's@NODE=.*@NODE=${nodejs}/bin/node@' $out/libexec/kibana/bin/*
+      mv * $out/libexec/kibana/
+      rm -r $out/libexec/kibana/node
+      for binary in kibana kibana-encryption-keys kibana-health-gateway kibana-keystore kibana-plugin kibana-setup kibana-verification-code;
+      do
+      makeWrapper $out/libexec/kibana/bin/$binary $out/bin/$binary \
+        --prefix PATH : "${
+          lib.makeBinPath [
+            nodejs
+            coreutils
+            which
+          ]
+        }"
+      done
 
-    sed -i 's@--openssl-legacy-provider@# --openssl-legacy-provider \#removed by derivation@' $out/libexec/kibana/config/node.options
+      sed -i 's@NODE=.*@NODE=${nodejs}/bin/node@' $out/libexec/kibana/bin/*
 
-    # Kibana prioritizes this directory if it exists for some fucking reason
-    rm -rf $out/libexec/kibana/data
-  '';
+      sed -i 's@--openssl-legacy-provider@# --openssl-legacy-provider \#removed by derivation@' $out/libexec/kibana/config/node.options
+
+      # Kibana prioritizes this directory if it exists for some fucking reason
+      rm -rf $out/libexec/kibana/data
+    '';
 
   meta = with lib; {
     description = "Visualize logs and time-stamped data";
     homepage = "http://www.elasticsearch.org/overview/kibana";
     license = licenses.elastic20;
-    maintainers = with maintainers; [ offline basvandijk ];
+    maintainers = with maintainers; [
+      offline
+      basvandijk
+    ];
     platforms = with platforms; unix;
   };
 }
