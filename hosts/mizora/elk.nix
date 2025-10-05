@@ -16,11 +16,15 @@ in
 
   services.elasticsearch.enable = true;
   services.elasticsearch.config = {
+    #xpack.security.http.ssl.enabled = true;
     xpack.security.autoconfiguration.enabled = false;
     path = {
       data = "/tmp/elastic";
       logs = "/var/lib/elasticsearch/logs";
     };
+
+    http.port = 9200;
+    transport.port = 9300;
   };
 
   sops.secrets."kibana.env" = {
