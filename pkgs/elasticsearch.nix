@@ -82,6 +82,11 @@ stdenv.mkDerivation rec {
 
   installPhase = ''
     mkdir -p $out
+    # This shit keeps screaming in the logs
+    # I could very easily add a policy like so: https://medium.com/@sairaju.atukuri123/resolving-notentitledexception-in-self-hosted-elasticsearch-64da406ff76a
+    # But I'd rather remove it
+    rm -rf modules/repository-s3
+
     cp -R bin config lib modules plugins $out
 
     chmod +x $out/bin/*
