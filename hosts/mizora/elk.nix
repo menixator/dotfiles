@@ -33,6 +33,7 @@ in
   services.kibana = {
     enable = true;
     elasticsearch = {
+      local = true;
       hosts = [ "http://127.0.0.1:9200" ];
       username = fromEnv "KBN_ELASTIC_USERNAME";
       password = fromEnv "KBN_ELASTIC_PASSWORD";
