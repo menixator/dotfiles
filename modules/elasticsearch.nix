@@ -173,81 +173,37 @@ in
     services.elasticsearch.config = {
       discovery.type = lib.mkIf cfg.single_node (lib.mkDefault "single-node");
     };
-    systemd.services.elasticsearch = {
-      description = "Elasticsearch Daemon";
+
+    systemd.targets.elasticsearch = {
+      description = "Elasticsearch";
+      requires = [
+        "elasticsearch.service"
+        "elasticsearch-user-sync.service"
+      ];
+      after = [
+        "elasticsearch.service"
+        "elasticsearch-user-sync.service"
+      ];
+      upheldBy = [
+        "elasticsearch.service"
+        "elasticsearch-user-sync.service"
+      ];
+    };
+
+    systemd.services.elasticsearch-user-sync = {
+      description = "Syncs elasticsearch users";
+      requires = [ "elasticsearch.service" ];
+      after = [
+        "network.target"
+        "elasticsearch.service"
+      ];
       wantedBy = [ "multi-user.target" ];
-      after = [ "network.target" ];
       path = [
-        pkgs.inetutils
         pkgs.nushell
-        pkgs.procps
         pkgs.iproute2
         cfg.package
       ];
-      inherit (cfg) restartIfChanged;
-      environment = {
-        ES_HOME = cfg.dataDir;
-        ES_JAVA_OPTS = toString cfg.extraJavaOptions;
-        ES_PATH_CONF = configDir;
-      };
-      serviceConfig = {
-        ExecStart = "${cfg.package}/bin/elasticsearch ${toString cfg.extraCmdLineOptions}";
-        User = "elasticsearch";
-        PermissionsStartOnly = true;
-        LimitNOFILE = "1024000";
-        TimeoutStartSec = "Infinity";
-      };
-      preStart =
-
-        ''
-          ${optionalString (!config.boot.isContainer)
-            #bash
-            ''
-              # Only set vm.max_map_count if lower than ES required minimum
-              # This avoids conflict if configured via boot.kernel.sysctl
-              max_map_count=$(sysctl -n vm.max_map_count)
-              if [ $max_map_count -lt 262144 ]; then
-                # TODO: change this to a proper multi-line and maybe output this to stderr
-                echo Elasticsearch uses a mmapfs directory by default to store its indices. The configured system limit\($max_map_count\) on mmap counts is too low, which may result in out of memory exceptions. See https://www.elastic.co/docs/deploy-manage/deploy/self-managed/vm-max-map-count for details.
-                echo Refusing to start on the account of low mmap counts.
-                exit 1
-              fi
-            ''
-          }
-          mkdir -m 0700 -p ${cfg.dataDir}
-
-
-
-          # Install plugins
-          ln -sfT ${esPlugins}/plugins ${cfg.dataDir}/plugins
-          ln -sfT ${cfg.package}/lib ${cfg.dataDir}/lib
-          ln -sfT ${cfg.package}/modules ${cfg.dataDir}/modules
-
-          # elasticsearch needs to create the elasticsearch.keystore in the config directory
-          # so this directory needs to be writable.
-          mkdir -m 0700 -p ${configDir}
-
-          # Note that we copy config files from the nix store instead of symbolically linking them
-          # because otherwise X-Pack Security will raise the following exception:
-          # java.security.AccessControlException:
-          # access denied ("java.io.FilePermission" "/var/lib/elasticsearch/config/elasticsearch.yml" "read")
-
-          cp ${configurationFile} ${configDir}/elasticsearch.yml
-          # Make sure the logging configuration for old elasticsearch versions is removed:
-          rm -f "${configDir}/logging.yml"
-          cp ${loggingConfigFile} ${configDir}/${loggingConfigFilename}
-          mkdir -p ${configDir}/scripts
-          cp ${cfg.package}/config/jvm.options ${configDir}/jvm.options
-          # redirect jvm logs to the data directory
-          mkdir -m 0700 -p ${cfg.dataDir}/logs
-
-          # required for enrolment
-          touch "${configDir}/users"
-          touch "${configDir}/users_roles"
-
-
-        '';
-      postStart =
+      script =
         let
           setPasswordScript =
             pkgs.writeText "set-passwords.nu"
@@ -360,6 +316,81 @@ in
         #bash
         ''
           nu ${setPasswordScript}
+        '';
+    };
+
+    systemd.services.elasticsearch = {
+      description = "Elasticsearch Daemon";
+      wantedBy = [ "multi-user.target" ];
+      after = [ "network.target" ];
+      path = [
+        # TODO: necessary?
+        pkgs.inetutils
+        pkgs.procps
+        cfg.package
+      ];
+      inherit (cfg) restartIfChanged;
+      environment = {
+        ES_HOME = cfg.dataDir;
+        ES_JAVA_OPTS = toString cfg.extraJavaOptions;
+        ES_PATH_CONF = configDir;
+      };
+      serviceConfig = {
+        ExecStart = "${cfg.package}/bin/elasticsearch ${toString cfg.extraCmdLineOptions}";
+        User = "elasticsearch";
+        PermissionsStartOnly = true;
+        LimitNOFILE = "1024000";
+        TimeoutStartSec = "Infinity";
+      };
+      preStart =
+
+        ''
+          ${optionalString (!config.boot.isContainer)
+            #bash
+            ''
+              # Only set vm.max_map_count if lower than ES required minimum
+              # This avoids conflict if configured via boot.kernel.sysctl
+              max_map_count=$(sysctl -n vm.max_map_count)
+              if [ $max_map_count -lt 262144 ]; then
+                # TODO: change this to a proper multi-line and maybe output this to stderr
+                echo Elasticsearch uses a mmapfs directory by default to store its indices. The configured system limit\($max_map_count\) on mmap counts is too low, which may result in out of memory exceptions. See https://www.elastic.co/docs/deploy-manage/deploy/self-managed/vm-max-map-count for details.
+                echo Refusing to start on the account of low mmap counts.
+                exit 1
+              fi
+            ''
+          }
+          mkdir -m 0700 -p ${cfg.dataDir}
+
+
+
+          # Install plugins
+          ln -sfT ${esPlugins}/plugins ${cfg.dataDir}/plugins
+          ln -sfT ${cfg.package}/lib ${cfg.dataDir}/lib
+          ln -sfT ${cfg.package}/modules ${cfg.dataDir}/modules
+
+          # elasticsearch needs to create the elasticsearch.keystore in the config directory
+          # so this directory needs to be writable.
+          mkdir -m 0700 -p ${configDir}
+
+          # Note that we copy config files from the nix store instead of symbolically linking them
+          # because otherwise X-Pack Security will raise the following exception:
+          # java.security.AccessControlException:
+          # access denied ("java.io.FilePermission" "/var/lib/elasticsearch/config/elasticsearch.yml" "read")
+
+          cp ${configurationFile} ${configDir}/elasticsearch.yml
+          # Make sure the logging configuration for old elasticsearch versions is removed:
+          rm -f "${configDir}/logging.yml"
+          cp ${loggingConfigFile} ${configDir}/${loggingConfigFilename}
+          mkdir -p ${configDir}/scripts
+          cp ${cfg.package}/config/jvm.options ${configDir}/jvm.options
+          # redirect jvm logs to the data directory
+          mkdir -m 0700 -p ${cfg.dataDir}/logs
+
+          # required for enrolment
+          touch "${configDir}/users"
+          touch "${configDir}/users_roles"
+
+
         '';
     };
 
