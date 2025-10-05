@@ -156,6 +156,19 @@ in
   ###### implementation
 
   config = mkIf cfg.enable {
+    assertions = [
+      {
+        assertion =
+          let
+            mapCountLimit = builtins.toString config.boot.kernel.sysctl."vm.max_map_count";
+          in
+          (!config.boot.isContainer && config.boot.kernel.sysctl ? "vm.max_map_count")
+          -> (lib.toIntBase10 mapCountLimit) < 262144;
+        message = ''
+          Elasticsearch uses a mmapfs directory by default to store its indices. The configured system limit(${mapCountLimit}) on mmap counts is too low, which may result in out of memory exceptions. See https://www.elastic.co/docs/deploy-manage/deploy/self-managed/vm-max-map-count for details.
+        '';
+      }
+    ];
 
     services.elasticsearch.config = lib.attrsets.mapAttrsRecursive (_: value: lib.mkDefault value) {
       network.host = cfg.listenAddress;
@@ -173,6 +186,7 @@ in
       path = [
         pkgs.inetutils
         pkgs.nushell
+        pkgs.procps
         cfg.package
       ];
       inherit (cfg) restartIfChanged;
@@ -191,13 +205,20 @@ in
       preStart =
 
         ''
-          ${optionalString (!config.boot.isContainer) ''
-            # Only set vm.max_map_count if lower than ES required minimum
-            # This avoids conflict if configured via boot.kernel.sysctl
-            if [ `${pkgs.procps}/bin/sysctl -n vm.max_map_count` -lt 262144 ]; then
-              ${pkgs.procps}/bin/sysctl -w vm.max_map_count=262144
-            fi
-          ''}
+          ${optionalString (!config.boot.isContainer)
+            #bash
+            ''
+              # Only set vm.max_map_count if lower than ES required minimum
+              # This avoids conflict if configured via boot.kernel.sysctl
+              max_map_count=$(sysctl -n vm.max_map_count)
+              if [ $max_map_count -lt 262144 ]; then
+                # TODO: change this to a proper multi-line and maybe output this to stderr
+                echo Elasticsearch uses a mmapfs directory by default to store its indices. The configured system limit($max_map_count) on mmap counts is too low, which may result in out of memory exceptions. See https://www.elastic.co/docs/deploy-manage/deploy/self-managed/vm-max-map-count for details.
+                echo Refusing to start on the account of low mmap counts.
+                exit 1
+              fi
+            ''
+          }
           mkdir -m 0700 -p ${cfg.dataDir}
 
 
@@ -224,9 +245,6 @@ in
           cp ${cfg.package}/config/jvm.options ${configDir}/jvm.options
           # redirect jvm logs to the data directory
           mkdir -m 0700 -p ${cfg.dataDir}/logs
-          ${pkgs.sd}/bin/sd 'logs/gc.log' '${cfg.dataDir}/logs/gc.log' ${configDir}/jvm.options \
-
-          if [ "$(id -u)" = 0 ]; then chown -R elasticsearch:elasticsearch ${cfg.dataDir}; fi
 
           # required for enrolment
           touch "${configDir}/users"
@@ -249,7 +267,6 @@ in
                       continue
                     }
                   }
-                  print "reachable!"
                   break
                 }
                 open /run/secrets/elk.yaml  | get "elk.users" | transpose |rename name password | each {|user|
@@ -258,6 +275,7 @@ in
               '';
         in
 
+        #bash
         ''
           nu ${setPasswordScript}
         '';
