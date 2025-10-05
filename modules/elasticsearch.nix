@@ -14,7 +14,7 @@ let
 
   configDir = cfg.dataDir + "/config";
 
-  elasticsearchYml = yaml.generate "elasticsearch.yml" cfg.config;
+  configurationFile = yaml.generate "elasticsearch.yml" cfg.config;
 
   loggingConfigFilename = "log4j2.properties";
   loggingConfigFile = pkgs.writeTextFile {
@@ -231,7 +231,7 @@ in
           # java.security.AccessControlException:
           # access denied ("java.io.FilePermission" "/var/lib/elasticsearch/config/elasticsearch.yml" "read")
 
-          cp ${elasticsearchYml} ${configDir}/elasticsearch.yml
+          cp ${configurationFile} ${configDir}/elasticsearch.yml
           # Make sure the logging configuration for old elasticsearch versions is removed:
           rm -f "${configDir}/logging.yml"
           cp ${loggingConfigFile} ${configDir}/${loggingConfigFilename}
