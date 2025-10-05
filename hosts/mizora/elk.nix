@@ -1,6 +1,7 @@
 { self, config, ... }:
 let
   kibanaEnv = config.sops.secrets."kibana.env".path;
+  fromEnv = str: "\${${str}}";
 in
 {
   imports = [
@@ -33,14 +34,14 @@ in
     enable = true;
     elasticsearch = {
       hosts = [ "http://127.0.0.1:9200" ];
-      username = "\${KBN_ELASTIC_USERNAME}";
-      password = "\${KBN_ELASTIC_PASSWORD}";
+      username = fromEnv "KBN_ELASTIC_USERNAME";
+      password = fromEnv "KBN_ELASTIC_PASSWORD";
       #certificateAuthorities = [ "/var/lib/kibana/http_ca.crt" ];
     };
     extraConf = {
-      "xpack.encryptedSavedObjects.encryptionKey" = "\${KBN_XPACK_ENCRYPTED_SAVED_OBJECTS_KEY}";
-      "xpack.reporting.encryptionKey" = "\${KBN_XPACK_REPORTING_KEY}";
-      "xpack.security.encryptionKey" = "\${KBN_SECURITY_KEY}";
+      "xpack.encryptedSavedObjects.encryptionKey" = fromEnv "KBN_XPACK_ENCRYPTED_SAVED_OBJECTS_KEY";
+      "xpack.reporting.encryptionKey" = fromEnv "KBN_XPACK_REPORTING_KEY";
+      "xpack.security.encryptionKey" = fromEnv "KBN_SECURITY_KEY";
     };
   };
 }
