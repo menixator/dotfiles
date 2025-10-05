@@ -8,8 +8,8 @@ let
     src = pkgs.fetchFromGitHub {
       owner = "nushell";
       repo = "tree-sitter-nu";
-      rev = "a073ba8cd854318ca5d56e97279fc330f194be8a";
-      hash = "sha256-PuoSH6MV9xWF9wm2xJZN4PBJvvUnvc3mWPU3t6URkEI=";
+      rev = "0e6c59c46db3c246eaf86ce5b325da1247e971a5";
+      hash = "sha256-qGKQTdMrxhsMSSY7ghFkc/32O6Fhps9b9oG1wo0m1NA=";
     };
     meta.homepage = "https://github.com/nushell/tree-sitter-nu";
   };
