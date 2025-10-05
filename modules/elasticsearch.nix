@@ -173,7 +173,7 @@ in
 
       }
       // {
-        discovery.type = lib.mkIf cfg.single_node "single-node";
+        discovery.type = lib.mkIf cfg.single_node (lib.mkDefault "single-node");
       };
     systemd.services.elasticsearch = {
       description = "Elasticsearch Daemon";
