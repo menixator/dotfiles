@@ -45,7 +45,7 @@ in
 
       # Disable telemetry.
       telemetry.optIn = false;
-      telementry.allowChangingOptInStatus = false;
+      telemetry.allowChangingOptInStatus = false;
       xpack.apm.telemetryCollectionEnabled = false;
     };
   };
