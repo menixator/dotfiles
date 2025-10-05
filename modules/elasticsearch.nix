@@ -221,7 +221,7 @@ in
                 let http_port = ($config | get http?.port?) | default "9200-9300"         
 
                 # parsing the port/port-range
-                let port_parse_result = $http_port | parse --regex r#'^(?<port>\d+)$|^(?<start>\d+)\s*-\s*(?<end>\d+)$'# | get 0? | default null;
+                let port_parse_result = $http_port | into string | parse --regex r#'^(?<port>\d+)$|^(?<start>\d+)\s*-\s*(?<end>\d+)$'# | get 0? | default null;
 
                 if $port_parse_result == null {
                   print "invalid http port"
