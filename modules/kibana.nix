@@ -69,6 +69,13 @@ in
     };
 
     elasticsearch = {
+      local = mkOption {
+        description = ''
+          Whether the elasticsearch is a local instance. This would make kibana wait till the elasticsearch.target has been reached
+        '';
+        type = types.bool;
+      };
+
       url = mkOption {
         description = lib.mdDoc ''
           Elasticsearch url.
@@ -186,8 +193,8 @@ in
       wantedBy = [ "multi-user.target" ];
       after = [
         "network.target"
-        "elasticsearch.service"
-      ];
+      ]
+      ++ (lib.optional cfg.elasticsearch.local "elasticsearch.target");
       environment = {
         BABEL_CACHE_PATH = "${cfg.dataDir}/.babelcache.json";
         KBN_PATH_CONF = cfg.dataDir;
