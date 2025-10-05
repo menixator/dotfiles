@@ -42,6 +42,11 @@ in
       xpack.encryptedSavedObjects.encryptionKey = fromEnv "KBN_XPACK_ENCRYPTED_SAVED_OBJECTS_KEY";
       xpack.reporting.encryptionKey = fromEnv "KBN_XPACK_REPORTING_KEY";
       xpack.security.encryptionKey = fromEnv "KBN_SECURITY_KEY";
+
+      # Disable telemetry.
+      telemetry.optIn = false;
+      telementry.allowChangingOptInStatus = false;
+      xpack.apm.telemetryCollectionEnabled = false;
     };
   };
 }
