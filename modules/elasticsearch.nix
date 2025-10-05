@@ -84,17 +84,6 @@ in
       default = { };
     };
 
-    extraConf = mkOption {
-      description = lib.mdDoc "Extra configuration for elasticsearch.";
-      default = "";
-      type = types.str;
-      example = ''
-        node.name: "elasticsearch"
-        node.master: true
-        node.data: false
-      '';
-    };
-
     logging = mkOption {
       description = lib.mdDoc "Elasticsearch logging configuration.";
       default = ''
