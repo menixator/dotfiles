@@ -146,28 +146,35 @@ in
 
   config = mkIf cfg.enable {
     assertions = [
-      {
-        assertion =
-          let
-            mapCountLimit = builtins.toString config.boot.kernel.sysctl."vm.max_map_count";
-          in
-          (!config.boot.isContainer && config.boot.kernel.sysctl ? "vm.max_map_count")
-          -> (lib.toIntBase10 mapCountLimit) < 262144;
-        message = ''
-          Elasticsearch uses a mmapfs directory by default to store its indices. The configured system limit(${mapCountLimit}) on mmap counts is too low, which may result in out of memory exceptions. See https://www.elastic.co/docs/deploy-manage/deploy/self-managed/vm-max-map-count for details.
-        '';
-      }
+
+      (
+
+        let
+          mapCountLimit = builtins.toString config.boot.kernel.sysctl."vm.max_map_count";
+        in
+        {
+          assertion =
+            (!config.boot.isContainer && config.boot.kernel.sysctl ? "vm.max_map_count")
+            -> (lib.toIntBase10 mapCountLimit) > 262144;
+          message = ''
+            Elasticsearch uses a mmapfs directory by default to store its indices. The configured system limit(${mapCountLimit}) on mmap counts is too low, which may result in out of memory exceptions. See https://www.elastic.co/docs/deploy-manage/deploy/self-managed/vm-max-map-count for details.
+          '';
+        }
+      )
     ];
 
-    services.elasticsearch.config = lib.attrsets.mapAttrsRecursive (_: value: lib.mkDefault value) {
-      network.host = cfg.listenAddress;
-      cluster.name = cfg.cluster_name;
+    services.elasticsearch.config =
+      lib.attrsets.mapAttrsRecursive (_: value: lib.mkDefault value) {
+        network.host = cfg.listenAddress;
+        cluster.name = cfg.cluster_name;
 
-      http.port = cfg.port;
-      transport.port = cfg.tcp_port;
+        http.port = cfg.port;
+        transport.port = cfg.tcp_port;
 
-      #discovery.type = lib.mkIf cfg.single_node "single-node";
-    };
+      }
+      // {
+        discovery.type = lib.mkIf cfg.single_node "single-node";
+      };
     systemd.services.elasticsearch = {
       description = "Elasticsearch Daemon";
       wantedBy = [ "multi-user.target" ];
@@ -202,7 +209,7 @@ in
               max_map_count=$(sysctl -n vm.max_map_count)
               if [ $max_map_count -lt 262144 ]; then
                 # TODO: change this to a proper multi-line and maybe output this to stderr
-                echo Elasticsearch uses a mmapfs directory by default to store its indices. The configured system limit($max_map_count) on mmap counts is too low, which may result in out of memory exceptions. See https://www.elastic.co/docs/deploy-manage/deploy/self-managed/vm-max-map-count for details.
+                echo Elasticsearch uses a mmapfs directory by default to store its indices. The configured system limit\($max_map_count\) on mmap counts is too low, which may result in out of memory exceptions. See https://www.elastic.co/docs/deploy-manage/deploy/self-managed/vm-max-map-count for details.
                 echo Refusing to start on the account of low mmap counts.
                 exit 1
               fi
