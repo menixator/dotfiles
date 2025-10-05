@@ -48,30 +48,6 @@ in
       type = types.package;
     };
 
-    listenAddress = mkOption {
-      description = "Elasticsearch listen address.";
-      default = "127.0.0.1";
-      type = types.str;
-    };
-
-    port = mkOption {
-      description = "Elasticsearch port to listen for HTTP traffic.";
-      default = 9200;
-      type = types.port;
-    };
-
-    tcp_port = mkOption {
-      description = "Elasticsearch port for the node to node communication.";
-      default = 9300;
-      type = types.int;
-    };
-
-    cluster_name = mkOption {
-      description = "Elasticsearch name that identifies your cluster for auto-discovery.";
-      default = "elasticsearch";
-      type = types.str;
-    };
-
     single_node = mkOption {
       description = "Start a single-node cluster";
       default = true;
@@ -80,7 +56,37 @@ in
 
     config = mkOption {
       description = "Configuration for elasticsearch";
-      inherit (yaml) type;
+
+      type = lib.types.submodule {
+        freeformType = yaml.type;
+
+        options = {
+          transport.port = mkOption {
+            description = "Elasticsearch port for the node to node communication. Can be a range";
+            default = 9300;
+            type = types.either types.port types.str;
+          };
+
+          network.host = mkOption {
+            description = "Elasticsearch listen address.";
+            default = "127.0.0.1";
+            type = types.str;
+          };
+
+          cluster.name = mkOption {
+            description = "Elasticsearch name that identifies your cluster for auto-discovery.";
+            default = "elasticsearch";
+            type = types.str;
+          };
+
+          http.port = mkOption {
+            description = "Elasticsearch port to listen for HTTP traffic.";
+            default = 9200;
+            type = types.either types.port types.str;
+          };
+
+        };
+      };
       default = { };
     };
 
@@ -163,18 +169,9 @@ in
       )
     ];
 
-    services.elasticsearch.config =
-      lib.attrsets.mapAttrsRecursive (_: value: lib.mkDefault value) {
-        network.host = cfg.listenAddress;
-        cluster.name = cfg.cluster_name;
-
-        http.port = cfg.port;
-        transport.port = cfg.tcp_port;
-
-      }
-      // {
-        discovery.type = lib.mkIf cfg.single_node (lib.mkDefault "single-node");
-      };
+    services.elasticsearch.config = {
+      discovery.type = lib.mkIf cfg.single_node (lib.mkDefault "single-node");
+    };
     systemd.services.elasticsearch = {
       description = "Elasticsearch Daemon";
       wantedBy = [ "multi-user.target" ];
