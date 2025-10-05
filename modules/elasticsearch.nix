@@ -61,10 +61,11 @@ in
         freeformType = yaml.type;
 
         options = {
-          transport.port = mkOption {
-            description = "Elasticsearch port for the node to node communication. Can be a range";
-            default = 9300;
-            type = types.either types.port types.str;
+
+          cluster.name = mkOption {
+            description = "Elasticsearch name that identifies your cluster for auto-discovery.";
+            default = "elasticsearch";
+            type = types.str;
           };
 
           network.host = mkOption {
@@ -73,10 +74,10 @@ in
             type = types.str;
           };
 
-          cluster.name = mkOption {
-            description = "Elasticsearch name that identifies your cluster for auto-discovery.";
-            default = "elasticsearch";
-            type = types.str;
+          transport.port = mkOption {
+            description = "Elasticsearch port for the node to node communication. Can be a range";
+            default = 9300;
+            type = types.either types.port types.str;
           };
 
           http.port = mkOption {
