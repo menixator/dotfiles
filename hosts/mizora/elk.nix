@@ -16,7 +16,7 @@ in
 
   services.elasticsearch.enable = true;
   services.elasticsearch.config = {
-    "xpack.security.autoconfiguration.enabled" = false;
+    xpack.security.autoconfiguration.enabled = false;
     path = {
       data = "/tmp/elastic";
       logs = "/var/lib/elasticsearch/logs";
@@ -39,9 +39,9 @@ in
       #certificateAuthorities = [ "/var/lib/kibana/http_ca.crt" ];
     };
     extraConf = {
-      "xpack.encryptedSavedObjects.encryptionKey" = fromEnv "KBN_XPACK_ENCRYPTED_SAVED_OBJECTS_KEY";
-      "xpack.reporting.encryptionKey" = fromEnv "KBN_XPACK_REPORTING_KEY";
-      "xpack.security.encryptionKey" = fromEnv "KBN_SECURITY_KEY";
+      xpack.encryptedSavedObjects.encryptionKey = fromEnv "KBN_XPACK_ENCRYPTED_SAVED_OBJECTS_KEY";
+      xpack.reporting.encryptionKey = fromEnv "KBN_XPACK_REPORTING_KEY";
+      xpack.security.encryptionKey = fromEnv "KBN_SECURITY_KEY";
     };
   };
 }
