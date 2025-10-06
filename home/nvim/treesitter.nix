@@ -4,7 +4,7 @@ let
   #example of adding your own grammar:
   treesitter-nu-grammar = pkgs.tree-sitter.buildGrammar {
     language = "nu";
-    version = "0.0.0+rev=a073ba8c";
+    version = "0.0.0+rev=0e6c59c4";
     src = pkgs.fetchFromGitHub {
       owner = "nushell";
       repo = "tree-sitter-nu";
