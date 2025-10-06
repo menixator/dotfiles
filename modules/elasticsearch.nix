@@ -727,7 +727,7 @@ in
                 loop {
                   # Get a filtered ss list
                   let res = echo "cgroup = /system.slice/elasticsearch.service" | ss -tln -F- | complete
-                  # If its a non-zero request, that means the cgroup does not exist. (The service is down)
+                  # If its a non-zero exit code, that means the cgroup does not exist. (The service is down)
                   if $res.exit_code != 0 {
                     print "could not find cgroup: '/system.slice/elasticsearch.service'"
                     exit 1
