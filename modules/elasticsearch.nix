@@ -247,11 +247,11 @@ in
             ######## Server -  old style pattern ###########
             type = "RollingFile";
             name = "rolling_old";
-            fileName = stringifyPath "${var "es.logs.base_path"}/${var "es.logs.cluster_name"}.log";
+            fileName = base + ".log";
             layout.type = "PatternLayout";
             layout.pattern = "[%d{ISO8601}][%-5p][%-25c{1.}] [%node_name]%marker %m%n";
 
-            filePattern = stringifyPath "${var "es.logs.base_path"}/${var "es.logs.cluster_name"}-%d{yyyy-MM-dd}-%i.log.gz";
+            filePattern = base + "-%d{yyyy-MM-dd}-%i.log.gz";
             policies = {
               type = "Policies";
               time.type = "TimeBasedTriggeringPolicy";
@@ -279,7 +279,6 @@ in
           };
           ################################################
           rootLogger = {
-
             level = "info";
             appenderRef = {
               console.ref = "console";
@@ -292,7 +291,7 @@ in
           appender.deprecation_rolling = {
             type = "RollingFile";
             name = "deprecation_rolling";
-            fileName = stringifyPath "${var "es.logs.base_path"}/${var "es.logs.cluster_name"}_deprecation.json";
+            fileName = base + "_deprecation.json";
             layout = {
               type = "ECSJsonLayout";
               # Intentionally follows a different pattern to above
@@ -300,7 +299,7 @@ in
             };
             filter.rate_limit.type = "RateLimitingFilter";
 
-            filePattern = stringifyPath "${var "es.logs.base_path"}/${var "es.logs.cluster_name"}_deprecation-%i.json.gz";
+            filePattern = base + "_deprecation-%i.json.gz";
             policies = {
               type = "Policies";
               size = {
