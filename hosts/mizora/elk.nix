@@ -17,6 +17,8 @@ in
   services.elasticsearch.enable = true;
   services.elasticsearch.config = {
     #xpack.security.http.ssl.enabled = true;
+    # enable audit logging
+    xpack.security.audit.enabled = true;
     xpack.security.autoconfiguration.enabled = false;
     path = {
       data = "/tmp/elastic";
