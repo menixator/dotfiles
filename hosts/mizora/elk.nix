@@ -9,25 +9,53 @@ in
     "${self}/modules/kibana.nix"
   ];
 
+  security.acme.defaults.dnsResolver = "1.1.1.1:53";
+
+  security.acme.primaryEntries = [
+    {
+      fqdn = "elastic.${config.hush.primarySLD}";
+      publicized = true;
+    }
+    {
+      fqdn = "kibana.${config.hush.primarySLD}";
+      publicized = true;
+    }
+  ];
+
   sops.secrets."elk.yaml" = {
     format = "binary";
     sopsFile = "${self}/secrets/mizora/elk.yaml";
   };
 
   services.elasticsearch.enable = true;
-  services.elasticsearch.config = {
-    #xpack.security.http.ssl.enabled = true;
-    # enable audit logging
-    xpack.security.audit.enabled = true;
-    xpack.security.autoconfiguration.enabled = false;
-    path = {
-      data = "/tmp/elastic";
-      logs = "/var/lib/elasticsearch/logs";
-    };
+  services.elasticsearch.config =
+    let
+      cert = config.security.acme.certs."elastic.${config.hush.primarySLD}".directory;
+    in
+    {
+      # enable ssl for http port
+      xpack.security.http.ssl.enabled = true;
+      xpack.security.http.ssl.certificate = "${cert}/fullchain.pem";
+      xpack.security.http.ssl.key = "${cert}/privkey.pem";
+      xpack.security.http.ssl.certificate_authorities = "${cert}/chain.pem";
 
-    http.port = 9200;
-    transport.port = 9300;
-  };
+      # enable ssl for transport port
+      xpack.security.transport.ssl.enabled = true;
+      xpack.security.transport.ssl.certificate = "${cert}/fullchain.pem";
+      xpack.security.transport.ssl.key = "${cert}/privkey.pem";
+      xpack.security.transport.ssl.certificate_authorities = "${cert}/chain.pem";
+      xpack.security.transport.ssl.verification_mode = "certificate";
+      # enable audit logging
+      xpack.security.audit.enabled = true;
+      xpack.security.autoconfiguration.enabled = false;
+      path = {
+        data = "/tmp/elastic";
+        logs = "/var/lib/elasticsearch/logs";
+      };
+
+      http.port = 9200;
+      transport.port = 9300;
+    };
 
   sops.secrets."kibana.env" = {
     format = "dotenv";
