@@ -61,44 +61,51 @@ in
     let
       cfg = config;
       inherit (cfg.security) acme;
+      anyEntries = ((builtins.length acme.primaryEntries) + (builtins.length acme.secondaryEntries)) > 0;
     in
-    lib.mkIf (((builtins.length acme.primaryEntries) + (builtins.length acme.secondaryEntries)) > 0) {
-      sops.secrets."acme/menixator_token" = lib.mkIf ((builtins.length acme.primaryEntries) > 0) {
-        format = "yaml";
-        sopsFile = "${self}/secrets/acme.yaml";
+    lib.mkMerge [
+      (lib.mkIf anyEntries {
+        sops.secrets."acme/menixator_token" = lib.mkIf ((builtins.length acme.primaryEntries) > 0) {
+          format = "yaml";
+          sopsFile = "${self}/secrets/acme.yaml";
 
-        # only acme user / a user who belongs to acme group can read it
-        owner = config.users.users.acme.name;
-        inherit (config.users.users.acme) group;
-      };
-
-      sops.secrets."acme/cloudflare_token" = lib.mkIf ((builtins.length acme.secondaryEntries) > 0) {
-        format = "yaml";
-        sopsFile = "${self}/secrets/acme.yaml";
-
-        # only acme user / a user who belongs to acme group can read it
-        owner = config.users.users.acme.name;
-        inherit (config.users.users.acme) group;
-      };
-
-      # allow nginx to access certs
-      users.users."${config.services.nginx.user}".extraGroups = lib.mkIf cfg.services.nginx.enable [
-        config.security.acme.defaults.group
-      ];
-
-      security.acme =
-        let
-          entriesToCertOptions = certOptions: entry: {
-            name = entry.fqdn;
-            value = certOptions;
-          };
-        in
-        {
-          acceptTerms = true;
-          certs = builtins.listToAttrs (
-            (map (entriesToCertOptions menixatorCertOptions) acme.primaryEntries)
-            ++ (map (entriesToCertOptions cloudflareCertOptions) acme.secondaryEntries)
-          );
+          # only acme user / a user who belongs to acme group can read it
+          owner = config.users.users.acme.name;
+          inherit (config.users.users.acme) group;
         };
-    };
+
+        sops.secrets."acme/cloudflare_token" = lib.mkIf ((builtins.length acme.secondaryEntries) > 0) {
+          format = "yaml";
+          sopsFile = "${self}/secrets/acme.yaml";
+
+          # only acme user / a user who belongs to acme group can read it
+          owner = config.users.users.acme.name;
+          inherit (config.users.users.acme) group;
+        };
+
+        security.acme =
+          let
+            entriesToCertOptions = certOptions: entry: {
+              name = entry.fqdn;
+              value = certOptions;
+            };
+          in
+          {
+            acceptTerms = true;
+            certs = builtins.listToAttrs (
+              (map (entriesToCertOptions menixatorCertOptions) acme.primaryEntries)
+              ++ (map (entriesToCertOptions cloudflareCertOptions) acme.secondaryEntries)
+            );
+          };
+      })
+      (lib.mkIf cfg.services.nginx.enable {
+
+        # allow nginx to access certs
+        users.users."${config.services.nginx.user}".extraGroups = [
+          config.security.acme.defaults.group
+        ];
+      }
+
+      )
+    ];
 }
