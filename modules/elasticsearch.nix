@@ -177,11 +177,10 @@ in
         var = name: "\${sys:${name}}";
         base = stringifyPath "${var "es.logs.base_path"}/${var "es.logs.cluster_name"}";
       in
-      {
+      lib.attrsets.mapAttrsRecursive (_path: val: (lib.mkDefault val)) {
 
         status = "error";
         appender.console = {
-
           type = "Console";
           name = "console";
           layout = {
@@ -190,47 +189,45 @@ in
           };
         };
 
-        appender.rolling =
+        appender.rolling = {
 
-          {
+          ######## Server JSON ############################
+          type = "RollingFile";
+          name = "rolling";
+          fileName = base + "_server.json";
+          layout = {
+            type = "ECSJsonLayout";
+            dataset = "elasticsearch.server";
+          };
 
-            ######## Server JSON ############################
-            type = "RollingFile";
-            name = "rolling";
-            fileName = base + "_server.json";
-            layout = {
-              type = "ECSJsonLayout";
-              dataset = "elasticsearch.server";
+          filePattern = base + "-%d{yyyy-MM-dd}-%i.json.gz";
+          policies = {
+            type = "Policies";
+            time = {
+              type = "TimeBasedTriggeringPolicy";
+              interval = "1";
+              modulate = "true";
             };
-
-            filePattern = base + "-%d{yyyy-MM-dd}-%i.json.gz";
-            policies = {
-              type = "Policies";
-              time = {
-                type = "TimeBasedTriggeringPolicy";
-                interval = "1";
-                modulate = "true";
-              };
-              size = {
-                type = "SizeBasedTriggeringPolicy";
-                size = "128MB";
-              };
+            size = {
+              type = "SizeBasedTriggeringPolicy";
+              size = "128MB";
             };
-            strategy = {
-              type = "DefaultRolloverStrategy";
-              fileIndex = "nomax";
-              action = {
-                type = "Delete";
-                basepath = "\${sys:es.logs.base_path}";
-                condition = {
-                  type = "IfFileName";
-                  glob = "\${sys:es.logs.cluster_name}-*";
-                  nested_condition.type = "IfAccumulatedFileSize";
-                  nested_condition.exceeds = "2GB";
-                };
+          };
+          strategy = {
+            type = "DefaultRolloverStrategy";
+            fileIndex = "nomax";
+            action = {
+              type = "Delete";
+              basepath = "\${sys:es.logs.base_path}";
+              condition = {
+                type = "IfFileName";
+                glob = "\${sys:es.logs.cluster_name}-*";
+                nested_condition.type = "IfAccumulatedFileSize";
+                nested_condition.exceeds = "2GB";
               };
             };
           };
+        };
         appender.rolling_old = {
           ################################################
           ######## Server -  old style pattern ###########
