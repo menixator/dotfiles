@@ -45,6 +45,7 @@ creation_rules:
       - *badalchemy
       - *apollo
       - *fallenbagel
+      - *mizora
 
   - path_regex: secrets/[^/]+\.key$
     key_groups:
