@@ -84,9 +84,10 @@ in
 
     entitlementPolicies = mkOption {
       type = lib.types.submodule {
-        freeformType = yaml.type;
+        freeformType = with lib.types; attrsOf (attrsOf (listOf (attrsOf yaml.type)));
       };
       description = "Extra entitlementPolicies";
+      default = { };
     };
 
     paths = mkOption {
@@ -267,6 +268,40 @@ in
       }
     ];
 
+    services.elasticsearch.entitlementPolicies =
+
+      let
+        certPaths = lib.lists.unique (
+          (lib.optional cfg.acme.http.enable config.security.acme.certs."${cfg.acme.http.name}".directory)
+          ++ (lib.optional cfg.acme.transport.enable
+            config.security.acme.certs."${cfg.acme.transport.name}".directory
+          )
+        );
+
+        policy = builtins.map (path: {
+          inherit path;
+          mode = "read";
+        }) certPaths;
+      in
+      lib.mkIf (cfg.acme.http.enable || cfg.acme.transport.enable) {
+        x-pack-core = {
+          "org.elasticsearch.sslconfig" =
+
+            [
+              {
+                files = policy;
+              }
+            ];
+        };
+
+        server = {
+          "org.elasticsearch.server" = [
+            {
+              files = policy;
+            }
+          ];
+        };
+      };
     services.elasticsearch.config = {
 
       discovery.type = lib.mkIf cfg.single_node (lib.mkDefault "single-node");

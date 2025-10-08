@@ -2,7 +2,6 @@
 let
   kibanaEnv = config.sops.secrets."kibana.env".path;
   fromEnv = str: "\${${str}}";
-  elasticCertLocation = config.security.acme.certs."elastic.${config.hush.primarySLD}".directory;
   kibanaCertLocation = config.security.acme.certs."kibana.${config.hush.primarySLD}".directory;
 in
 {
@@ -49,31 +48,6 @@ in
   services.elasticsearch = {
     enable = true;
     entitlementPolicies = {
-      x-pack-core = {
-        "org.elasticsearch.sslconfig" = [
-          {
-            files = [
-              {
-                path = elasticCertLocation;
-                mode = "read";
-              }
-            ];
-          }
-        ];
-      };
-
-      server = {
-        "org.elasticsearch.server" = [
-          {
-            files = [
-              {
-                path = elasticCertLocation;
-                mode = "read";
-              }
-            ];
-          }
-        ];
-      };
     };
     config = {
       # enable audit logging
@@ -87,11 +61,18 @@ in
       transport.port = 9300;
     };
 
-    acme.http.enable = true;
-    acme.http.name = "elastic.${config.hush.primarySLD}";
+    acme = {
 
-    acme.transport.enable = true;
-    acme.transport.name = "elastic.${config.hush.primarySLD}";
+      http = {
+        enable = true;
+        name = "elastic.${config.hush.primarySLD}";
+      };
+
+      transport = {
+        enable = true;
+        name = "elastic.${config.hush.primarySLD}";
+      };
+    };
   };
 
   sops.secrets."kibana.env" = {
