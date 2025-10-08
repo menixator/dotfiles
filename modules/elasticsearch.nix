@@ -48,7 +48,7 @@ let
   policyOverridesFile =
     let
       options = lib.attrsets.mapAttrsToList (
-        module: policy: "-Des.entitlements.policy.${x}=${policyToBase64 module policy}"
+        module: policy: "-Des.entitlements.policy.${module}=${policyToBase64 module policy}"
       ) cfg.entitlementPolicies;
 
     in
@@ -130,37 +130,51 @@ in
     config = mkOption {
       description = "Configuration for elasticsearch";
 
-      type = lib.types.submodule {
-        freeformType = yaml.type;
+      type = lib.types.submodule (
+        { name, ... }:
+        {
+          freeformType = yaml.type;
 
-        options = {
+          options = {
 
-          cluster.name = mkOption {
-            description = "Elasticsearch name that identifies your cluster for auto-discovery.";
-            default = "elasticsearch";
-            type = types.str;
+            cluster.name = mkOption {
+              description = "Elasticsearch name that identifies your cluster for auto-discovery.";
+              default = "elasticsearch";
+              type = types.str;
+            };
+
+            network.host = mkOption {
+              description = "Elasticsearch listen address.";
+              default = "127.0.0.1";
+              type = types.str;
+            };
+
+            transport.port = mkOption {
+              description = "Elasticsearch port for the node to node communication. Can be a range";
+              default = 9300;
+              type = types.either types.port types.str;
+            };
+
+            http.port = mkOption {
+              description = "Elasticsearch port to listen for HTTP traffic.";
+              default = 9200;
+              type = types.either types.port types.str;
+            };
+
+            path.logs = mkOption {
+              visible = false;
+              default = cfg.paths.logs;
+              readOnly = true;
+            };
+
+            path.data = mkOption {
+              visible = false;
+              default = cfg.paths.data;
+              readOnly = true;
+            };
           };
-
-          network.host = mkOption {
-            description = "Elasticsearch listen address.";
-            default = "127.0.0.1";
-            type = types.str;
-          };
-
-          transport.port = mkOption {
-            description = "Elasticsearch port for the node to node communication. Can be a range";
-            default = 9300;
-            type = types.either types.port types.str;
-          };
-
-          http.port = mkOption {
-            description = "Elasticsearch port to listen for HTTP traffic.";
-            default = 9200;
-            type = types.either types.port types.str;
-          };
-
-        };
-      };
+        }
+      );
       default = { };
     };
 
@@ -230,10 +244,6 @@ in
     services.elasticsearch.config = {
 
       discovery.type = lib.mkIf cfg.single_node (lib.mkDefault "single-node");
-      path = {
-        data = lib.mkForce cfg.paths.data;
-        logs = lib.mkForce cfg.paths.logs;
-      };
     };
 
     services.elasticsearch.logging =
