@@ -2,7 +2,6 @@
 let
   kibanaEnv = config.sops.secrets."kibana.env".path;
   fromEnv = str: "\${${str}}";
-  kibanaCertLocation = config.security.acme.certs."kibana.${config.hush.primarySLD}".directory;
 in
 {
   imports = [
@@ -94,6 +93,8 @@ in
     enable = true;
 
     waitForElasticsearch = true;
+    acme.enable = true;
+    acme.name = "kibana.${config.hush.primarySLD}";
 
     config = {
       elasticsearch = {
@@ -108,13 +109,7 @@ in
       };
 
       server.publicBaseUrl = "https://kibana.${config.hush.primarySLD}";
-
       server.host = "127.0.0.1";
-      server.ssl = {
-        enabled = true;
-        certificate = "${kibanaCertLocation}/fullchain.pem";
-        key = "${kibanaCertLocation}/key.pem";
-      };
 
       xpack.encryptedSavedObjects.encryptionKey = fromEnv "KBN_XPACK_ENCRYPTED_SAVED_OBJECTS_KEY";
       xpack.reporting.encryptionKey = fromEnv "KBN_XPACK_REPORTING_KEY";
