@@ -727,7 +727,7 @@ in
                 # a function to check if a given url is hosting an elastic instance
                 def is-elasticsearch [url:string] { 
                     try {
-                      let res = http get --max-time 1sec --full --allow-errors $url
+                      let res = http get --insecure --max-time 1sec --full --allow-errors $url
                       # if its a successful request and 401 is returned, its likely elastic
                       if $res.status == 401 { "yes" } else { "no" }
                     } catch {|err|
@@ -774,6 +774,15 @@ in
 
                   # check if any of the listening ports are http
                   let results = $candidate_addrs 
+                    # map ipv4-mapped-ipv6 addresses back into ipv4
+                    | each { |addr| 
+                      let parse_result = $addr.ip | parse "[::ffff:{host}]"
+                      if ($parse_result | is-empty) {
+                        $addr
+                      } else {
+                        $addr | merge { ip: ($parse_result.host | get 0) }
+                      }
+                    }
                     | upsert host { |addr| $"($addr.ip):($addr.port)" } 
                     # do not try an already rejected option
                     | filter {|candidate| not ( $candidate.host in $rejected_clone )} 
@@ -783,7 +792,6 @@ in
 
                   # get the first candidate
                   let potential_candidate = $results | where is-elasticsearch == "yes" | get 0?.host? | default null
-
                   # break out of loop if there was a candidate
                   if $potential_candidate != null {
                     $final_candidate = $potential_candidate
