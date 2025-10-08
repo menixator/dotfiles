@@ -30,6 +30,31 @@ let
     paths = cfg.plugins;
     postBuild = "${pkgs.coreutils}/bin/mkdir -p $out/plugins";
   };
+  policyToBase64 =
+    module: policy:
+    let
+      yaml = pkgs.formats.yaml { };
+      fullPolicy = {
+        versions = [ cfg.package.version ];
+        inherit policy;
+      };
+
+      policyPatch = pkgs.runCommand "elasticsearch-${module}-policy-patch.options" { } ''
+        cat "${yaml.generate "elasticsearch-${module}-policy-patch.yaml" fullPolicy}" | ${pkgs.coreutils}/bin/base64 -w0 > $out
+      '';
+    in
+    builtins.readFile policyPatch;
+
+  policyOverridesFile =
+    let
+      options = lib.attrsets.mapAttrsToList (
+        x: y: "-Des.entitlements.policy.${x}=${policyToBase64 x y}"
+      ) cfg.entitlementPolicies;
+
+    in
+    pkgs.writeText "overide.options" (lib.strings.concatStringsSep "\n" options)
+
+  ;
 
 in
 {
@@ -55,6 +80,13 @@ in
       description = "Start a single-node cluster";
       default = true;
       type = types.bool;
+    };
+
+    entitlementPolicies = mkOption {
+      type = lib.types.submodule {
+        freeformType = yaml.type;
+      };
+      description = "Extra entitlementPolicies";
     };
 
     config = mkOption {
@@ -789,13 +821,13 @@ in
       inherit (cfg) restartIfChanged;
       environment = {
         ES_HOME = cfg.dataDir;
-        ES_JAVA_OPTS = toString cfg.extraJavaOptions;
+        ES_JAVA_OPTS = lib.strings.escapeShellArgs cfg.extraJavaOptions;
         ES_PATH_CONF = configDir;
       };
       serviceConfig = {
         ExecStart = "${cfg.package}/bin/elasticsearch ${toString cfg.extraCmdLineOptions}";
         User = "elasticsearch";
-        PermissionsStartOnly = true;
+        StateDirectory = "elasticsearch";
 
         # StandardOutput is configured to redirect to journalctl since
         # some error messages may be logged in standard output before
@@ -866,17 +898,25 @@ in
           # so this directory needs to be writable.
           mkdir -m 0700 -p ${configDir}
 
+          mkdir -m 0700 -p ${configDir}/jvm.options.d
+
+          rm -f ${configDir}/jvm.options.d/99-server-policy-patch.options
+          cp ${policyOverridesFile} ${configDir}/jvm.options.d/99-server-policy-patch.options
+
           # Note that we copy config files from the nix store instead of symbolically linking them
           # because otherwise X-Pack Security will raise the following exception:
           # java.security.AccessControlException:
           # access denied ("java.io.FilePermission" "/var/lib/elasticsearch/config/elasticsearch.yml" "read")
 
+          rm -f ${configDir}/elasticsearch.yml
           cp ${configurationFile} ${configDir}/elasticsearch.yml
           # Make sure the logging configuration for old elasticsearch versions is removed:
           rm -f "${configDir}/logging.yml"
+          rm -f ${configDir}/${loggingConfigFilename}
+
           cp ${loggingConfigFile} ${configDir}/${loggingConfigFilename}
           mkdir -p ${configDir}/scripts
-          cp ${cfg.package}/config/jvm.options ${configDir}/jvm.options
+          cp -f ${cfg.package}/config/jvm.options ${configDir}/jvm.options
           # redirect jvm logs to the data directory
           mkdir -m 0700 -p ${cfg.dataDir}/logs
 
