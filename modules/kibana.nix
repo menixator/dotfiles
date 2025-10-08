@@ -159,16 +159,34 @@ in
       type = types.package;
     };
 
-    dataDir = mkOption {
-      description = "Kibana data directory";
-      default = "/var/lib/kibana";
-      type = types.path;
-    };
-
     config = mkOption {
       description = "Kibana extra configuration";
       default = { };
       type = types.attrs;
+    };
+
+    paths = mkOption {
+      description = "Path related options for elasticsearch";
+
+      type = lib.types.submodule {
+        options = {
+          data = mkOption {
+            description = "path.data in kibana.yaml";
+            default = "/var/lib/kibana";
+            type = types.str;
+            apply = lib.strings.removeSuffix "/";
+          };
+
+          config = mkOption {
+            description = "KBN_PATH_CONF";
+            default = "/etc/kibana";
+            type = types.str;
+            apply = lib.strings.removeSuffix "/";
+          };
+        };
+
+      };
+      default = { };
     };
   };
 
@@ -182,14 +200,28 @@ in
       ]
       ++ (lib.optional cfg.elasticsearch.local "elasticsearch.target");
       environment = {
-        BABEL_CACHE_PATH = "${cfg.dataDir}/.babelcache.json";
-        KBN_PATH_CONF = cfg.dataDir;
+        BABEL_CACHE_PATH = "${cfg.paths.data}/.babelcache.json";
+        KBN_PATH_CONF = cfg.paths.config;
       };
       serviceConfig = {
-        ExecStart = "${cfg.package}/bin/kibana" + " --config ${cfgFile}" + " --path.data ${cfg.dataDir}";
+        ExecStart = "${cfg.package}/bin/kibana --config ${cfgFile}  --path.data ${cfg.paths.data}";
         User = "kibana";
-        WorkingDirectory = cfg.dataDir;
+        WorkingDirectory = cfg.paths.data;
       };
+    };
+    systemd.tmpfiles.settings.kibana = {
+      "${cfg.paths.config}".d = {
+        group = "kibana";
+        user = "kibana";
+        mode = "2750";
+      };
+
+      "${cfg.paths.data}".d = {
+        group = "kibana";
+        user = "kibana";
+        mode = "2750";
+      };
+
     };
 
     environment.systemPackages = [ cfg.package ];
@@ -197,8 +229,6 @@ in
     users.users.kibana = {
       isSystemUser = true;
       description = "Kibana service user";
-      home = cfg.dataDir;
-      createHome = true;
       group = "kibana";
     };
     users.groups.kibana = { };
