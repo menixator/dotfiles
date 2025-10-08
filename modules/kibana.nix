@@ -34,7 +34,7 @@ let
           elasticsearch.ssl.key = cfg.elasticsearch.key;
           elasticsearch.ssl.certificateAuthorities = cfg.elasticsearch.certificateAuthorities;
         }
-        // cfg.extraConf
+        // cfg.config
       )
     )
   );
@@ -168,7 +168,7 @@ in
       type = types.path;
     };
 
-    extraConf = mkOption {
+    config = mkOption {
       description = lib.mdDoc "Kibana extra configuration";
       default = { };
       type = types.attrs;
