@@ -127,6 +127,32 @@ in
       default = { };
     };
 
+    acme.http = mkOption {
+      type = lib.types.submodule {
+        options = {
+          enable = mkEnableOption "Use security.acme generated certs for transport";
+          name = mkOption {
+            description = "hostname";
+            type = types.str;
+          };
+        };
+      };
+      default = { };
+    };
+
+    acme.transport = mkOption {
+      type = lib.types.submodule {
+        options = {
+          enable = mkEnableOption "Use security.acme generated certs for transport";
+          name = mkOption {
+            description = "hostname";
+            type = types.str;
+          };
+        };
+      };
+      default = { };
+    };
+
     config = mkOption {
       description = "Configuration for elasticsearch";
 
@@ -244,6 +270,35 @@ in
     services.elasticsearch.config = {
 
       discovery.type = lib.mkIf cfg.single_node (lib.mkDefault "single-node");
+
+      # enable ssl for http port
+      xpack.security.http.ssl =
+        let
+          certs = config.security.acme.certs."${cfg.acme.http.name}".directory;
+        in
+
+        lib.mkIf cfg.acme.http.enable
+
+          {
+            enabled = true;
+            certificate = "${certs}/fullchain.pem";
+            key = "${certs}/key.pem";
+            certificate_authorities = "${certs}/chain.pem";
+          };
+
+      # enable ssl for transport port
+      xpack.security.transport.ssl =
+
+        let
+          certs = config.security.acme.certs."${cfg.acme.transport.name}".directory;
+        in
+        {
+          enabled = true;
+          certificate = "${certs}/fullchain.pem";
+          key = "${certs}/key.pem";
+          certificate_authorities = "${certs}/chain.pem";
+          verification_mode = "certificate";
+        };
     };
 
     services.elasticsearch.logging =
