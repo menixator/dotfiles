@@ -2,7 +2,8 @@
 let
   kibanaEnv = config.sops.secrets."kibana.env".path;
   fromEnv = str: "\${${str}}";
-  certificateLocation = config.security.acme.certs."elastic.${config.hush.primarySLD}".directory;
+  elasticCertLocation = config.security.acme.certs."elastic.${config.hush.primarySLD}".directory;
+  kibanaCertLocation = config.security.acme.certs."kibana.${config.hush.primarySLD}".directory;
 in
 {
   imports = [
@@ -28,10 +29,18 @@ in
     sopsFile = "${self}/secrets/mizora/elk.yaml";
   };
 
-  # FIXME: use a new group for these
+  # Create a separate group for the certificates
   users.users.elasticsearch.extraGroups = [
-    config.security.acme.defaults.group
+    "acme-elastic"
   ];
+  # TODO: split these out
+  users.users.acme.extraGroups = [
+    "acme-elastic"
+    "acme-kibana"
+  ];
+  security.acme.certs."elastic.${config.hush.primarySLD}".group = "acme-elastic";
+
+  users.groups.acme-elastic = { };
 
   networking.extraHosts = ''
     127.0.0.1 elastic.${config.hush.primarySLD} 
@@ -45,7 +54,7 @@ in
           {
             files = [
               {
-                path = certificateLocation;
+                path = elasticCertLocation;
                 mode = "read";
               }
             ];
@@ -58,7 +67,7 @@ in
           {
             files = [
               {
-                path = certificateLocation;
+                path = elasticCertLocation;
                 mode = "read";
               }
             ];
@@ -71,17 +80,17 @@ in
       # enable ssl for http port
       xpack.security.http.ssl = {
         enabled = true;
-        certificate = "${certificateLocation}/fullchain.pem";
-        key = "${certificateLocation}/key.pem";
-        certificate_authorities = "${certificateLocation}/chain.pem";
+        certificate = "${elasticCertLocation}/fullchain.pem";
+        key = "${elasticCertLocation}/key.pem";
+        certificate_authorities = "${elasticCertLocation}/chain.pem";
       };
 
       # enable ssl for transport port
       xpack.security.transport.ssl = {
         enabled = true;
-        certificate = "${certificateLocation}/fullchain.pem";
-        key = "${certificateLocation}/key.pem";
-        certificate_authorities = "${certificateLocation}/chain.pem";
+        certificate = "${elasticCertLocation}/fullchain.pem";
+        key = "${elasticCertLocation}/key.pem";
+        certificate_authorities = "${elasticCertLocation}/chain.pem";
         verification_mode = "certificate";
       };
 
@@ -108,6 +117,14 @@ in
 
   systemd.services.kibana.serviceConfig.EnvironmentFile = [ kibanaEnv ];
 
+  # Create a separate group for the certificates
+  users.users.kibana.extraGroups = [
+    "acme-kibana"
+  ];
+  security.acme.certs."kibana.${config.hush.primarySLD}".group = "acme-kibana";
+
+  users.groups.acme-kibana = { };
+
   services.kibana = {
     enable = true;
     elasticsearch = {
@@ -118,6 +135,13 @@ in
       #certificateAuthorities = [ "/var/lib/kibana/http_ca.crt" ];
     };
     extraConf = {
+      server.host = "127.0.0.1";
+      server.ssl = {
+        enabled = true;
+        certificate = "${kibanaCertLocation}/fullchain.pem";
+        key = "${kibanaCertLocation}/key.pem";
+      };
+
       xpack.encryptedSavedObjects.encryptionKey = fromEnv "KBN_XPACK_ENCRYPTED_SAVED_OBJECTS_KEY";
       xpack.reporting.encryptionKey = fromEnv "KBN_XPACK_REPORTING_KEY";
       xpack.security.encryptionKey = fromEnv "KBN_SECURITY_KEY";
