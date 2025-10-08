@@ -100,11 +100,7 @@ in
       # prevent elastic from autoconfiguring shit
       xpack.security.autoconfiguration.enabled = false;
 
-      path = {
-        data = "/tmp/elastic";
-        logs = "/var/lib/elasticsearch/logs";
-      };
-
+      http.publish_host = "elastic.${config.hush.primarySLD}";
       http.port = 9200;
       transport.port = 9300;
     };
