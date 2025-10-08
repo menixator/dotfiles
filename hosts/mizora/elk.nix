@@ -76,24 +76,6 @@ in
       };
     };
     config = {
-
-      # enable ssl for http port
-      xpack.security.http.ssl = {
-        enabled = true;
-        certificate = "${elasticCertLocation}/fullchain.pem";
-        key = "${elasticCertLocation}/key.pem";
-        certificate_authorities = "${elasticCertLocation}/chain.pem";
-      };
-
-      # enable ssl for transport port
-      xpack.security.transport.ssl = {
-        enabled = true;
-        certificate = "${elasticCertLocation}/fullchain.pem";
-        key = "${elasticCertLocation}/key.pem";
-        certificate_authorities = "${elasticCertLocation}/chain.pem";
-        verification_mode = "certificate";
-      };
-
       # enable audit logging
       xpack.security.audit.enabled = true;
 
@@ -104,6 +86,12 @@ in
       http.port = 9200;
       transport.port = 9300;
     };
+
+    acme.http.enable = true;
+    acme.http.name = "elastic.${config.hush.primarySLD}";
+
+    acme.transport.enable = true;
+    acme.transport.name = "elastic.${config.hush.primarySLD}";
   };
 
   sops.secrets."kibana.env" = {
