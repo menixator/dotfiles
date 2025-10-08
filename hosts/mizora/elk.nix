@@ -44,15 +44,7 @@ in
         {
           files = [
             {
-              path = certificateLocation + "/chain.pem";
-              mode = "read";
-            }
-            {
-              path = certificateLocation + "/key.pem";
-              mode = "read";
-            }
-            {
-              path = certificateLocation + "/fullchain.pem";
+              path = certificateLocation;
               mode = "read";
             }
           ];
@@ -65,15 +57,7 @@ in
         {
           files = [
             {
-              path = certificateLocation + "/chain.pem";
-              mode = "read";
-            }
-            {
-              path = certificateLocation + "/key.pem";
-              mode = "read";
-            }
-            {
-              path = certificateLocation + "/fullchain.pem";
+              path = certificateLocation;
               mode = "read";
             }
           ];
