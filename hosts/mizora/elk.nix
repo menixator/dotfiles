@@ -37,57 +37,68 @@ in
     127.0.0.1 elastic.${config.hush.primarySLD} 
     127.0.0.1 kibana.${config.hush.primarySLD} 
   '';
-  services.elasticsearch.enable = true;
-  services.elasticsearch.entitlementPolicies = {
-    x-pack-core = {
-      "org.elasticsearch.sslconfig" = [
-        {
-          files = [
-            {
-              path = certificateLocation;
-              mode = "read";
-            }
-          ];
-        }
-      ];
-    };
+  services.elasticsearch = {
+    enable = true;
+    entitlementPolicies = {
+      x-pack-core = {
+        "org.elasticsearch.sslconfig" = [
+          {
+            files = [
+              {
+                path = certificateLocation;
+                mode = "read";
+              }
+            ];
+          }
+        ];
+      };
 
-    server = {
-      "org.elasticsearch.server" = [
-        {
-          files = [
-            {
-              path = certificateLocation;
-              mode = "read";
-            }
-          ];
-        }
-      ];
+      server = {
+        "org.elasticsearch.server" = [
+          {
+            files = [
+              {
+                path = certificateLocation;
+                mode = "read";
+              }
+            ];
+          }
+        ];
+      };
     };
-  };
-  services.elasticsearch.config = {
-    # enable ssl for http port
-    xpack.security.http.ssl.enabled = true;
-    xpack.security.http.ssl.certificate = "${certificateLocation}/fullchain.pem";
-    xpack.security.http.ssl.key = "${certificateLocation}/key.pem";
-    xpack.security.http.ssl.certificate_authorities = "${certificateLocation}/chain.pem";
+    config = {
 
-    # enable ssl for transport port
-    xpack.security.transport.ssl.enabled = true;
-    xpack.security.transport.ssl.certificate = "${certificateLocation}/fullchain.pem";
-    xpack.security.transport.ssl.key = "${certificateLocation}/key.pem";
-    xpack.security.transport.ssl.certificate_authorities = "${certificateLocation}/chain.pem";
-    xpack.security.transport.ssl.verification_mode = "certificate";
-    # enable audit logging
-    xpack.security.audit.enabled = true;
-    xpack.security.autoconfiguration.enabled = false;
-    path = {
-      data = "/tmp/elastic";
-      logs = "/var/lib/elasticsearch/logs";
+      # enable ssl for http port
+      xpack.security.http.ssl = {
+        enabled = true;
+        certificate = "${certificateLocation}/fullchain.pem";
+        key = "${certificateLocation}/key.pem";
+        certificate_authorities = "${certificateLocation}/chain.pem";
+      };
+
+      # enable ssl for transport port
+      xpack.security.transport.ssl = {
+        enabled = true;
+        certificate = "${certificateLocation}/fullchain.pem";
+        key = "${certificateLocation}/key.pem";
+        certificate_authorities = "${certificateLocation}/chain.pem";
+        verification_mode = "certificate";
+      };
+
+      # enable audit logging
+      xpack.security.audit.enabled = true;
+
+      # prevent elastic from autoconfiguring shit
+      xpack.security.autoconfiguration.enabled = false;
+
+      path = {
+        data = "/tmp/elastic";
+        logs = "/var/lib/elasticsearch/logs";
+      };
+
+      http.port = 9200;
+      transport.port = 9300;
     };
-
-    http.port = 9200;
-    transport.port = 9300;
   };
 
   sops.secrets."kibana.env" = {
