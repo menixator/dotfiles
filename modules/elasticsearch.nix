@@ -805,6 +805,10 @@ in
                         $in.local | parse --regex "^(?<ip>.+):(?<port>.+)$" 
                       } 
                       | each { into record }
+                      # map ipv4-mapped-ipv6 addresses back into ipv4
+                      | update ip {|row|
+                        $row.ip | parse "[::ffff:{host}]" | get 0?.host? | default $row.ip
+                      }
 
                   # filter the addresses it could potentially be.
                   let candidate_addrs = $ports | filter {|addr|
@@ -821,15 +825,6 @@ in
 
                   # check if any of the listening ports are http
                   let results = $candidate_addrs 
-                    # map ipv4-mapped-ipv6 addresses back into ipv4
-                    | each { |addr| 
-                      let parse_result = $addr.ip | parse "[::ffff:{host}]"
-                      if ($parse_result | is-empty) {
-                        $addr
-                      } else {
-                        $addr | merge { ip: ($parse_result.host | get 0) }
-                      }
-                    }
                     | upsert host { |addr| $"(if $proto == "https" { $https_host } else { $addr.ip }):($addr.port)" } 
                     # do not try an already rejected option
                     | filter {|candidate| not ( $candidate.host in $rejected_clone )} 
