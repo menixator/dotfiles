@@ -26,6 +26,19 @@ in
       default = false;
     };
 
+    acme = mkOption {
+      type = lib.types.submodule {
+        options = {
+          enable = mkEnableOption "Use security.acme generated certs";
+          name = mkOption {
+            description = "hostname";
+            type = types.str;
+          };
+        };
+      };
+      default = { };
+    };
+
     package = mkOption {
       description = "Kibana package to use";
       default = pkgs.callPackage "${self}/pkgs/kibana.nix" { };
@@ -68,6 +81,19 @@ in
 
   config = mkIf cfg.enable {
 
+    services.kibana.config =
+
+      let
+        certs = config.security.acme.certs."${cfg.acme.name}".directory;
+      in
+
+      lib.mkIf cfg.acme.enable {
+        server.ssl = {
+          enabled = true;
+          certificate = "${certs}/fullchain.pem";
+          key = "${certs}/key.pem";
+        };
+      };
     systemd.services.kibana = {
       description = "Kibana Service";
       wantedBy = [ "multi-user.target" ];
