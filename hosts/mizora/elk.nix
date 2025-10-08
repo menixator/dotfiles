@@ -130,7 +130,7 @@ in
       password = fromEnv "KBN_ELASTIC_PASSWORD";
       #certificateAuthorities = [ "/var/lib/kibana/http_ca.crt" ];
     };
-    extraConf = {
+    config = {
       server.host = "127.0.0.1";
       server.ssl = {
         enabled = true;
