@@ -17,19 +17,19 @@ let
     inherit pkgs;
   } { };
 
-  configDir = cfg.dataDir + "/config";
-
   configurationFile = yaml.generate "elasticsearch.yml" cfg.config;
-
   loggingConfigFilename = "log4j2.properties";
-
   loggingConfigFile = javaProperties.generate loggingConfigFilename cfg.logging;
 
+  # deadnix: skip
   esPlugins = pkgs.buildEnv {
     name = "elasticsearch-plugins";
     paths = cfg.plugins;
     postBuild = "${pkgs.coreutils}/bin/mkdir -p $out/plugins";
   };
+
+  # TODO: merge this with elastic's package
+
   policyToBase64 =
     module: policy:
     let
@@ -48,7 +48,7 @@ let
   policyOverridesFile =
     let
       options = lib.attrsets.mapAttrsToList (
-        x: y: "-Des.entitlements.policy.${x}=${policyToBase64 x y}"
+        module: policy: "-Des.entitlements.policy.${x}=${policyToBase64 module policy}"
       ) cfg.entitlementPolicies;
 
     in
@@ -87,6 +87,44 @@ in
         freeformType = yaml.type;
       };
       description = "Extra entitlementPolicies";
+    };
+
+    paths = mkOption {
+      description = "Path related options for elasticsearch";
+
+      type = lib.types.submodule {
+        options = {
+          home = mkOption {
+            description = "ES_HOME";
+            default = builtins.toString cfg.package;
+            type = types.str;
+            apply = lib.strings.removeSuffix "/";
+          };
+
+          data = mkOption {
+            description = "path.data in elasticsearch.yaml";
+            default = "/var/lib/elasticsearch";
+            type = types.str;
+            apply = lib.strings.removeSuffix "/";
+          };
+
+          logs = mkOption {
+            description = "path.logs in elasticsearch.yaml";
+            default = "/var/log/elasticsearch";
+            type = types.str;
+            apply = lib.strings.removeSuffix "/";
+          };
+
+          config = mkOption {
+            description = "ES_PATH_CONF";
+            default = "/etc/elasticsearch";
+            type = types.str;
+            apply = lib.strings.removeSuffix "/";
+          };
+        };
+
+      };
+      default = { };
     };
 
     config = mkOption {
@@ -137,14 +175,6 @@ in
       default = { };
     };
 
-    dataDir = mkOption {
-      type = types.path;
-      default = "/var/lib/elasticsearch";
-      description = ''
-        Data directory for elasticsearch.
-      '';
-    };
-
     extraCmdLineOptions = mkOption {
       description = "Extra command line options for the elasticsearch launcher.";
       default = [ ];
@@ -163,17 +193,6 @@ in
       default = [ ];
       type = types.listOf types.package;
       example = lib.literalExpression "[ pkgs.elasticsearchPlugins.discovery-ec2 ]";
-    };
-
-    restartIfChanged = mkOption {
-      type = types.bool;
-      description = ''
-        Automatically restart the service on config change.
-        This can be set to false to defer restarts on a server or cluster.
-        Please consider the security implications of inadvertently running an older version,
-        and the possibility of unexpected behavior caused by inconsistent versions across a cluster when disabling this option.
-      '';
-      default = true;
     };
 
   };
@@ -197,10 +216,24 @@ in
           '';
         }
       )
+
+      {
+        assertion =
+          lib.attrsets.attrByPath [ "xpack" "security" "http" "ssl" "enabled" ] false cfg.config
+          -> lib.attrsets.hasAttrByPath [ "http" "publish_host" ] cfg.config;
+        message = ''
+          Turning on `services.elasticsearch.config.xpack.security.http.ssl.enabled` requires `http.publish_host` to be defined and resolvable.
+        '';
+      }
     ];
 
     services.elasticsearch.config = {
+
       discovery.type = lib.mkIf cfg.single_node (lib.mkDefault "single-node");
+      path = {
+        data = lib.mkForce cfg.paths.data;
+        logs = lib.mkForce cfg.paths.logs;
+      };
     };
 
     services.elasticsearch.logging =
@@ -690,6 +723,13 @@ in
         pkgs.iproute2
         cfg.package
       ];
+
+      environment = {
+        ES_HOME = cfg.paths.home;
+        ES_JAVA_OPTS = lib.strings.escapeShellArgs cfg.extraJavaOptions;
+        ES_PATH_CONF = cfg.paths.config;
+      };
+
       script =
         let
           setPasswordScript =
@@ -699,6 +739,12 @@ in
                 let config = open ${configurationFile}
                 # when ssl is enabled, this property should be true
                 let use_https = ($config | get xpack?.security?.http?.ssl?.enabled? | default false)
+                let https_host = ($config | get http?.publish_host | default null)
+                if $https_host == null {
+                  print "if `xpack.security.http.ssl.enabled` is `true`, an `http.publish_host` is required to configure users"
+                  exit 1
+                }
+
                 let proto = if $use_https { "https" } else { "http" }
 
                 # find the host that elastic is listening at
@@ -727,6 +773,7 @@ in
                 # a function to check if a given url is hosting an elastic instance
                 def is-elasticsearch [url:string] { 
                     try {
+                      print checking $url
                       let res = http get --insecure --max-time 1sec --full --allow-errors $url
                       # if its a successful request and 401 is returned, its likely elastic
                       if $res.status == 401 { "yes" } else { "no" }
@@ -783,7 +830,7 @@ in
                         $addr | merge { ip: ($parse_result.host | get 0) }
                       }
                     }
-                    | upsert host { |addr| $"($addr.ip):($addr.port)" } 
+                    | upsert host { |addr| $"(if $proto == "https" { $https_host } else { $addr.ip }):($addr.port)" } 
                     # do not try an already rejected option
                     | filter {|candidate| not ( $candidate.host in $rejected_clone )} 
                     | upsert is-elasticsearch {|candidate|
@@ -801,9 +848,19 @@ in
                   $rejected = $rejected ++ ($results | where is-elasticsearch == "no" | get host)
                   sleep 1sec
                 }
-                print $"final candidate: ($proto)://($final_candidate)"
+                let url = $"($proto)://($final_candidate)"
+
+                print $"final url: ($url)"
+
                 open /run/secrets/elk.yaml  | get "elk.users" | transpose |rename name password | each {|user|
-                  let res = echo $"($user.password)\n($user.password)" | elasticsearch-reset-password -b -i -u $user.name | complete
+                  let res = echo $"($user.password)\n($user.password)" | elasticsearch-reset-password -b -i -u $user.name --url $url | complete
+                  
+                  if $res.exit_code == 0 {
+                    print $"update the password of '($user.name)' successfully"
+                  } else {
+                    print $"failed to update the password of '($user.name)'"
+                    print $res
+                  }
                 }
               '';
         in
@@ -826,11 +883,11 @@ in
         pkgs.procps
         cfg.package
       ];
-      inherit (cfg) restartIfChanged;
+      restartIfChanged = true;
       environment = {
-        ES_HOME = cfg.dataDir;
+        ES_HOME = cfg.paths.home;
         ES_JAVA_OPTS = lib.strings.escapeShellArgs cfg.extraJavaOptions;
-        ES_PATH_CONF = configDir;
+        ES_PATH_CONF = cfg.paths.config;
       };
       serviceConfig = {
         ExecStart = "${cfg.package}/bin/elasticsearch ${toString cfg.extraCmdLineOptions}";
@@ -893,47 +950,67 @@ in
               fi
             ''
           }
-          mkdir -m 0700 -p ${cfg.dataDir}
-
-
-
-          # Install plugins
-          ln -sfT ${esPlugins}/plugins ${cfg.dataDir}/plugins
-          ln -sfT ${cfg.package}/lib ${cfg.dataDir}/lib
-          ln -sfT ${cfg.package}/modules ${cfg.dataDir}/modules
-
-          # elasticsearch needs to create the elasticsearch.keystore in the config directory
-          # so this directory needs to be writable.
-          mkdir -m 0700 -p ${configDir}
-
-          mkdir -m 0700 -p ${configDir}/jvm.options.d
-
-          rm -f ${configDir}/jvm.options.d/99-server-policy-patch.options
-          cp ${policyOverridesFile} ${configDir}/jvm.options.d/99-server-policy-patch.options
-
-          # Note that we copy config files from the nix store instead of symbolically linking them
-          # because otherwise X-Pack Security will raise the following exception:
-          # java.security.AccessControlException:
-          # access denied ("java.io.FilePermission" "/var/lib/elasticsearch/config/elasticsearch.yml" "read")
-
-          rm -f ${configDir}/elasticsearch.yml
-          cp ${configurationFile} ${configDir}/elasticsearch.yml
-          # Make sure the logging configuration for old elasticsearch versions is removed:
-          rm -f "${configDir}/logging.yml"
-          rm -f ${configDir}/${loggingConfigFilename}
-
-          cp ${loggingConfigFile} ${configDir}/${loggingConfigFilename}
-          mkdir -p ${configDir}/scripts
-          cp -f ${cfg.package}/config/jvm.options ${configDir}/jvm.options
-          # redirect jvm logs to the data directory
-          mkdir -m 0700 -p ${cfg.dataDir}/logs
-
-          # required for enrolment
-          touch "${configDir}/users"
-          touch "${configDir}/users_roles"
-
-
         '';
+    };
+
+    systemd.tmpfiles.settings.elasticsearch = {
+      "${cfg.paths.logs}".d = {
+        group = "elasticsearch";
+        user = "elasticsearch";
+        mode = "2750";
+      };
+
+      "${cfg.paths.config}".d = {
+        group = "elasticsearch";
+        user = "elasticsearch";
+        mode = "2750";
+      };
+
+      "${cfg.paths.config}/scripts".d = {
+        group = "elasticsearch";
+        user = "elasticsearch";
+        mode = "0750";
+      };
+
+      "${cfg.paths.config}/jvm.options.d".d = {
+        group = "elasticsearch";
+        user = "elasticsearch";
+        mode = "0750";
+      };
+
+      "${cfg.paths.config}/jvm.options"."L+" = {
+        argument = "${cfg.package}/config/jvm.options";
+      };
+
+      "${cfg.paths.config}/elasticsearch.yml"."L+" = {
+        argument = builtins.toString configurationFile;
+      };
+
+      "${cfg.paths.config}/jvm.options.d/99-server-policy-patch.options"."L+" = {
+        argument = builtins.toString policyOverridesFile;
+      };
+
+      "${cfg.paths.config}/log4j2.properties"."L+" = {
+        argument = builtins.toString loggingConfigFile;
+      };
+
+      "${cfg.paths.config}/users".f = {
+        group = "elasticsearch";
+        user = "elasticsearch";
+        mode = "0640";
+      };
+
+      "${cfg.paths.config}/users_roles".f = {
+        group = "elasticsearch";
+        user = "elasticsearch";
+        mode = "0640";
+      };
+
+      "${cfg.paths.data}".d = {
+        group = "elasticsearch";
+        user = "elasticsearch";
+        mode = "0750";
+      };
     };
 
     environment.systemPackages = [ cfg.package ];
