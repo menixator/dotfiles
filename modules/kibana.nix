@@ -42,28 +42,28 @@ let
 in
 {
   options.services.kibana = {
-    enable = mkEnableOption (lib.mdDoc "kibana service");
+    enable = mkEnableOption "kibana service";
 
     listenAddress = mkOption {
-      description = lib.mdDoc "Kibana listening host";
+      description = "Kibana listening host";
       default = "127.0.0.1";
       type = types.str;
     };
 
     port = mkOption {
-      description = lib.mdDoc "Kibana listening port";
+      description = "Kibana listening port";
       default = 5601;
       type = types.port;
     };
 
     cert = mkOption {
-      description = lib.mdDoc "Kibana ssl certificate.";
+      description = "Kibana ssl certificate.";
       default = null;
       type = types.nullOr types.path;
     };
 
     key = mkOption {
-      description = lib.mdDoc "Kibana ssl key.";
+      description = "Kibana ssl key.";
       default = null;
       type = types.nullOr types.path;
     };
@@ -77,7 +77,7 @@ in
       };
 
       url = mkOption {
-        description = lib.mdDoc ''
+        description = ''
           Elasticsearch url.
 
           Defaults to `"http://localhost:9200"`.
@@ -91,7 +91,7 @@ in
       };
 
       hosts = mkOption {
-        description = lib.mdDoc ''
+        description = ''
           The URLs of the Elasticsearch instances to use for all your queries.
           All nodes listed here must be on the same cluster.
 
@@ -104,19 +104,19 @@ in
       };
 
       username = mkOption {
-        description = lib.mdDoc "Username for elasticsearch basic auth.";
+        description = "Username for elasticsearch basic auth.";
         default = null;
         type = types.nullOr types.str;
       };
 
       password = mkOption {
-        description = lib.mdDoc "Password for elasticsearch basic auth.";
+        description = "Password for elasticsearch basic auth.";
         default = null;
         type = types.nullOr types.str;
       };
 
       ca = mkOption {
-        description = lib.mdDoc ''
+        description = ''
           CA file to auth against elasticsearch.
 
           It's recommended to use the {option}`certificateAuthorities` option
@@ -127,7 +127,7 @@ in
       };
 
       certificateAuthorities = mkOption {
-        description = lib.mdDoc ''
+        description = ''
           CA files to auth against elasticsearch.
 
           Please use the {option}`ca` option when using kibana \< 5.4
@@ -143,33 +143,33 @@ in
       };
 
       cert = mkOption {
-        description = lib.mdDoc "Certificate file to auth against elasticsearch.";
+        description = "Certificate file to auth against elasticsearch.";
         default = null;
         type = types.nullOr types.path;
       };
 
       key = mkOption {
-        description = lib.mdDoc "Key file to auth against elasticsearch.";
+        description = "Key file to auth against elasticsearch.";
         default = null;
         type = types.nullOr types.path;
       };
     };
 
     package = mkOption {
-      description = lib.mdDoc "Kibana package to use";
+      description = "Kibana package to use";
       default = pkgs.callPackage "${self}/pkgs/kibana.nix" { };
       defaultText = literalExpression "pkgs.kibana";
       type = types.package;
     };
 
     dataDir = mkOption {
-      description = lib.mdDoc "Kibana data directory";
+      description = "Kibana data directory";
       default = "/var/lib/kibana";
       type = types.path;
     };
 
     config = mkOption {
-      description = lib.mdDoc "Kibana extra configuration";
+      description = "Kibana extra configuration";
       default = { };
       type = types.attrs;
     };
