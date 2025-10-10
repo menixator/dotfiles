@@ -18,6 +18,7 @@ in
     _64gram
     wl-clipboard
     (pkgs.callPackage "${self}/pkgs/json-to-nix/json-to-nix.nix" { })
+    claude-code
   ];
 
   programs.mpv.enable = true;
