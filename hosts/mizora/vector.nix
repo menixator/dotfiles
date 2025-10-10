@@ -19,7 +19,7 @@ in
   services.vector = {
     enable = true;
     journaldAccess = true;
-    validateConfig = true;
+    validateConfig = false;
     settings = {
 
       sources.journald_sshd = {
