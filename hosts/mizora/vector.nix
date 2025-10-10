@@ -49,7 +49,7 @@ in
                     # ${field} = ${journalField}
                     if exists(event.${journalField}) {
                       parsed_int, err = to_int(del(.${journalField}))
-                      if err != null {
+                      if err == null {
                         event = set!(event, ${builtins.toJSON (lib.strings.splitString "." field)}, parsed_int)
                       }
                     }
@@ -66,7 +66,7 @@ in
                     # ${field} = ${journalField}
                     if exists(event.${journalField}) {
                       parsed_int, err = to_int(del(.${journalField}))
-                      if err != null {
+                      if err == null {
                         event = set!(event, ${builtins.toJSON (lib.strings.splitString "." field)}, parsed_int/1000000)
                       }
                     }
@@ -216,72 +216,6 @@ in
                 "_SOURCE_REALTIME_TIMESTAMP"
               ]
 
-              key_map = {
-                # from vector
-                "host":["host", "name"],
-                "message":["message"],
-                "timestamp": ["@timestamp"],
-
-                "_BOOT_ID":["host","boot_id"],
-                "_MACHINE_ID":["host", "id"],
-                "SYSLOG_IDENTIFIER":["log", "syslog", "appname"],
-                "SYSLOG_PID":["log", "syslog", "procid"],
-                "SYSLOG_FACILITY":["log", "syslog", "facility", "code"],
-                "_RUNTIME_SCOPE": [ "systemd", "runtime_scope"],
-                "PRIORITY":["log", "syslog", "priority"],
-                "_SYSTEMD_CGROUP":["systemd", "cgroup"],
-                "_SYSTEMD_INVOCATION_ID":["systemd", "invocation_id"],
-                "_SYSTEMD_SLICE":["systemd", "slice"],
-                "_TRANSPORT":["systemd", "transport"],
-                "_SYSTEMD_UNIT":["systemd", "unit"],
-                "__MONOTONIC_TIMESTAMP":["host","uptime"],
-                "JOB_TYPE": ["systemd", "job", "type"],
-                "JOB_ID": ["systemd", "job", "id"],
-                "JOB_RESULT": ["systemd", "job", "result"],
-                "MESSAGE_ID": [ "systemd", "message_id" ],
-                "CODE_FUNC": [ "log", "origin", "function" ],
-                "CODE_FILE": [ "log", "origin", "file", "name" ],
-                #integer
-                "CODE_LINE": [ "log", "origin", "file", "line" ],
-
-                "_CAP_EFFECTIVE":["process", "capabilites"],
-                "_CMDLINE":["process", "cmd"],
-                "_EXE":["process", "executable"],
-                "_COMM":["process", "name"],
-                #integer?
-                "_PID":["process", "pid"],
-                "_UID":["process", "uid"],
-                "_GID":["process", "gid"],
-                "TID": ["process", "threadid"],
-
-                # all integers
-
-                "IO_METRIC_WRITE_OPERATIONS": ["process", "io", "write", "operations"],
-                "IO_METRIC_READ_OPERATIONS": ["process", "io", "read", "operations"],
-                "IO_METRIC_WRITE_BYTES": ["process", "io", "write", "bytes"],
-                "IO_METRIC_READ_BYTES": ["process", "io", "read", "bytes"],
-
-                "IP_METRIC_INGRESS_PACKETS": ["systemd", "metrics", "ip", "ingress", "packets"],
-                "IP_METRIC_EGRESS_BYTES": ["systemd", "metrics", "ip", "egress", "bytes"],
-                "IP_METRIC_EGRESS_PACKETS": ["systemd", "metrics", "ip", "egress", "packets"],
-                "IP_METRIC_INGRESS_BYTES": ["systemd", "metrics", "ip", "ingress", "bytes"],
-
-                "MEMORY_SWAP_PEAK": ["systemd", "metrics", "memory_swap_peak"],
-                "CPU_USAGE_NSEC": ["systemd", "metrics", "cpu_usage_nsec"],
-                "MEMORY_PEAK": ["systemd", "metrics", "memory_peak"],
-
-                # int
-                "EXIT_STATUS": ["process", "exit_code" ],
-                "N_RESTARTS": [ "systemd", "n_restarts"],
-                # I see ExecStart here. So this might indicate which field of the unit that the command that failed belonged to
-                "COMMAND": ["systemd", "command"],
-                # this is text
-                "EXIT_CODE": ["systemd", "exit_status"],
-                # seems to describe what killed the unit
-                # I see "exit-code" and "signal"
-                "UNIT_RESULT": ["systemd", "unit_result"],
-
-              };
 
 
               # https://www.elastic.co/docs/reference/beats/filebeat/filebeat-input-journald
@@ -293,28 +227,15 @@ in
               #.network.packets = to_int!(.IP_METRIC_INGRESS_PACKETS) + to_int!(.IP_METRIC_EGRESS_PACKETS)
 
 
-
-              for_each(.) -> |key, value| {
-
-                  new_field_name = array(get!(key_map, [key])) ?? null
-
-                  if new_field_name == null {
-                    event = set!(event, ["journal", key], value)  
-                  } else {
-                    event = set!(event, new_field_name, value)  
-                  }
-              }
-
               for_each(fields_to_exclude) -> |_key, field_name| {
-                  event = remove!(event, [ "journal", field_name ])
+                  . = remove!(., [ field_name ])
               }
 
-
-              event.host.uptime = del(event.host.uptime)
-              #event = set(event, ["host", "uptime"], to_int(to_int(del(event.host.uptime))/1000000))
-
+              journal = .
 
               . = event
+
+              set!(., ["journal"], journal)
 
               if !exists(.systemd.invocation_id) && exists(.journal.INVOCATION_ID) {
                 .systemd.invocation_id = del(.journal.INVOCATION_ID)
