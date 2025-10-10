@@ -28,6 +28,24 @@ in
   programs.firefox.enable = true;
   programs.wofi.enable = true;
 
+  programs.tmux =
+
+    let
+      tmux-tokyonight-storm = pkgs.tmuxPlugins.mkTmuxPlugin {
+        pluginName = "tokyonight_storm";
+        inherit (pkgs.vimPlugins.tokyonight-nvim) version;
+        src = "${pkgs.vimPlugins.tokyonight-nvim}/extras/tmux";
+      };
+    in
+    {
+      enable = true;
+      shell = "${pkgs.fish}/bin/fish";
+      plugins = [ ];
+      extraConfig = ''
+        source-file ${tmux-tokyonight-storm}/share/tmux-plugins/tokyonight_storm/tokyonight_storm.tmux
+      '';
+
+    };
   home.pointerCursor = {
     gtk.enable = true;
     x11.enable = true;
