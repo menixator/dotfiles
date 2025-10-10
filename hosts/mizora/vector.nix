@@ -64,7 +64,7 @@ in
                   ''
 
                     # ${field} = ${journalField}
-                    if exists(event.${journalField}) {
+                    if exists(.${journalField}) {
                       parsed_int, err = to_int(del(.${journalField}))
                       if err == null {
                         event = set!(event, ${builtins.toJSON (lib.strings.splitString "." field)}, parsed_int/1000000)
