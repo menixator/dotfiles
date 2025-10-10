@@ -7,6 +7,7 @@ in
   imports = [
     "${self}/modules/elasticsearch.nix"
     "${self}/modules/kibana.nix"
+    ./vector.nix
   ];
 
   security.acme.defaults.dnsResolver = "1.1.1.1:53";
