@@ -145,11 +145,13 @@
         private.nixosModules.hush
         sops.homeManagerModules.sops
         nix-index-database.homeModules.nix-index
+        ./home/modules/less-colors.nix
       ];
 
       extraArgs = attrs // {
         inputs = attrs;
         inherit (private) hush;
+        kit = import ./kit { inherit (attrs.nixpkgs) lib; };
       };
 
       # NOTE: system.extraDependencies adds stuff to the derivation without adding it

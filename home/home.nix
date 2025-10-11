@@ -1,4 +1,9 @@
-{ config, pkgs, ... }:
+{
+  config,
+  pkgs,
+  kit,
+  ...
+}:
 {
   imports = [
     ./nvim/nvim.nix
@@ -19,7 +24,7 @@
   #};
 
   programs.less.enable = true;
-  programs.lesspipe.enable = true;
+  #programs.lesspipe.enable = true;
 
   #programs.xserver.enable = true;
 
@@ -75,6 +80,41 @@
     nix-direnv.enable = true;
   };
 
+  programs.less.colors = {
+    enable = true;
+
+    # -Dd+m: bold text with preserve formatting in magenta
+    bold = {
+      foreground = "magenta";
+      preserveFormatting = true; # The + modifier
+    };
+
+    # -Du+g: underlined text with preserve formatting in green
+    underlined = {
+      foreground = "green";
+      preserveFormatting = true; # The + modifier
+    };
+
+    # -DPb~: prompts in blue with standout attribute
+    prompts = {
+      foreground = "blue";
+      attributes = [ "standout" ]; # ~ means standout
+    };
+
+    # -DEkr: errors in black foreground on red background
+    errors = {
+      foreground = "black";
+      background = "red";
+    };
+
+    # -DS+y~: search results in yellow with standout attribute
+    # Note: S is uppercase so + doesn't apply (preserve formatting only works for lowercase)
+    # The + in the original flag might be an error or misunderstanding
+    searchResults = {
+      foreground = "yellow";
+      attributes = [ "standout" ]; # ~ means standout
+    };
+  };
   #
   programs.fish = {
     enable = true;
@@ -102,38 +142,96 @@
     shellInit =
       # fish
       ''
-        # Hide the welcome message
-        set fish_greeting
+          # Hide the welcome message
+          set fish_greeting
 
-        # set the theme
-        source ${pkgs.vimPlugins.tokyonight-nvim}/extras/fish/tokyonight_storm.fish
+          # set the theme
+          source ${pkgs.vimPlugins.tokyonight-nvim}/extras/fish/tokyonight_storm.fish
 
-        # shows the journalctl logs of the last invocation of the service only
-        function jc  -d "Shows the journalctl logs of the last invocation of the service only" -w journalctl
-            command journalctl _SYSTEMD_INVOCATION_ID=$(systemctl show -p InvocationID --value $argv[1] ) $argv[2..-1]
-        end
+          # shows the journalctl logs of the last invocation of the service only
+          function jc  -d "Shows the journalctl logs of the last invocation of the service only" -w journalctl
+              command journalctl _SYSTEMD_INVOCATION_ID=$(systemctl show -p InvocationID --value $argv[1] ) $argv[2..-1]
+          end
 
 
-        # renew a cert
-        function renew-cert -d "Renews a LetsEncrypt Cert"
-          echo nix-shell -p certbot --run "sudo certbot certonly --manual --preferred-challenges dns -d $argv[1]"
-          command nix-shell -p certbot --run "sudo certbot certonly --manual --preferred-challenges dns -d $argv[1]"
-        end
+          # renew a cert
+          function renew-cert -d "Renews a LetsEncrypt Cert"
+            echo nix-shell -p certbot --run "sudo certbot certonly --manual --preferred-challenges dns -d $argv[1]"
+            command nix-shell -p certbot --run "sudo certbot certonly --manual --preferred-challenges dns -d $argv[1]"
+          end
 
-        # better ip command
-        function i  -d "Better ip command" -w ip
-            command ip -br -color=always $argv[1..-1]
-        end
+          # better ip command
+          function i  -d "Better ip command" -w ip
+              command ip -br -color=always $argv[1..-1]
+          end
 
-        alias d="git diff"
-        alias s="git status"
+          alias d="git diff"
+          alias s="git status"
 
-        alias gc="git checkout"
-        alias gd="git diff"
-        alias gds="git diff --staged"
-        alias gs="git status"
+          alias gc="git checkout"
+          alias gd="git diff"
+          alias gds="git diff --staged"
+          alias gs="git status"
+
+        set -xg MANPAGER 'less -R --use-color -Dd+m -Du+g'
+        set -xg MANROFFOPT '-P -c'
+
+        set -gx LESS '-R -s'
+        set -gx GROFF_NO_SGR yes # fedora
+
+        # reverse video mode
       '';
   };
+
+  home.sessionVariables =
+
+    let
+      ansi = seq: "$(printf \"${seq}\")";
+    in
+    {
+
+      #https://gist.github.com/izabera/9903f9d942e2667ef2cb
+      # https://man.freebsd.org/cgi/man.cgi?query=termcap&sektion=5&format=html
+      # https://github.com/decors/fish-colored-man/blob/master/functions/man.fish
+      # https://wiki.archlinux.org/title/Color_output_in_console#man
+
+      # turn on half-bright mode
+      LESS_TERMCAP_mh = ansi (kit.ansi.combine [ kit.ansi.dim ]);
+      #export LESS_TERMCAP_ZN="$(tput ssubm)"
+      #export LESS_TERMCAP_ZV="$(tput rsubm)"
+      #export LESS_TERMCAP_ZO="$(tput ssupm)"
+      #export LESS_TERMCAP_ZW="$(tput rsupm)"
+      # reverse video mode
+      LESS_TERMCAP_mr = ansi (kit.ansi.combine [ kit.ansi.reverse ]);
+
+      # blink
+      LESS_TERMCAP_mb = ansi (kit.ansi.combine [ (kit.ansi.fgHex "#5fafd7") ]);
+      # bold
+      LESS_TERMCAP_md = ansi (
+        kit.ansi.combine [
+          kit.ansi.bold
+          (kit.ansi.fg "magenta")
+        ]
+      );
+      # reset
+      LESS_TERMCAP_me = ansi kit.ansi.reset;
+      # standout
+      LESS_TERMCAP_so = ansi (kit.ansi.combine [ (kit.ansi.fgHex "#949494") ]);
+      # exit standout mode
+      LESS_TERMCAP_se = ansi kit.ansi.reset;
+
+      # underline start
+      LESS_TERMCAP_us = ansi (
+        kit.ansi.combine [
+          (kit.ansi.fg "green")
+          kit.ansi.underline
+        ]
+      );
+      # underline end
+      LESS_TERMCAP_ue = ansi kit.ansi.reset;
+
+      EDITOR = "nvim";
+    };
 
   programs.fzf = {
     enable = true;
@@ -220,41 +318,10 @@
         exec ${pkgs.i3}/bin/i3
       '';
   };
-
-  home.sessionVariables.EDITOR = "nvim";
   home.sessionVariablesExtra =
     # bash
     ''
 
-      # https://man.freebsd.org/cgi/man.cgi?query=termcap&sektion=5&format=html
-      # https://github.com/decors/fish-colored-man/blob/master/functions/man.fish
-      # https://wiki.archlinux.org/title/Color_output_in_console#man
-      ### TODO: move them to less config
-      ### TODO: convert these to proper variables
-      #### begin blinking
-      #export LESS_TERMCAP_mb=$'\E[0;103m'
-      ### begin bold
-      #export LESS_TERMCAP_md=$'\E[0;93m'
-      ###turn off bold, blink and underline
-      #export LESS_TERMCAP_me=$'\E[0m'
-
-      ###stop standout
-      #export LESS_TERMCAP_se=$'\E[0m'
-
-      ### begin standout-mode - info box
-      #export LESS_TERMCAP_so="$(tput setaf 0; tput setab 3)"
-
-      ### begin underline
-      #export LESS_TERMCAP_us=$'\E[04;32m'
-      ### end underline
-      #export LESS_TERMCAP_ue=$'\E[0m'
-
-      #export LESS_TERMCAP_mr="$(tput rev)"
-      #export LESS_TERMCAP_mh="$(tput dim)"
-      #export LESS_TERMCAP_ZN="$(tput ssubm)"
-      #export LESS_TERMCAP_ZV="$(tput rsubm)"
-      #export LESS_TERMCAP_ZO="$(tput ssupm)"
-      #export LESS_TERMCAP_ZW="$(tput rsupm)"
 
     '';
 

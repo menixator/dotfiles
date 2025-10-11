@@ -41,11 +41,18 @@ in
       enable = true;
       shell = "${pkgs.fish}/bin/fish";
       plugins = [ ];
+
+      keyMode = "vi";
+      mouse = true;
+      newSession = true;
+
       extraConfig = ''
         source-file ${tmux-tokyonight-storm}/share/tmux-plugins/tokyonight_storm/tokyonight_storm.tmux
       '';
 
     };
+  programs.fzf.tmux.enableShellIntegration = true;
+
   home.pointerCursor = {
     gtk.enable = true;
     x11.enable = true;
