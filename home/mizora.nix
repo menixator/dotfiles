@@ -30,13 +30,6 @@ in
 
   programs.tmux =
 
-    let
-      tmux-tokyonight-storm = pkgs.tmuxPlugins.mkTmuxPlugin {
-        pluginName = "tokyonight_storm";
-        inherit (pkgs.vimPlugins.tokyonight-nvim) version;
-        src = "${pkgs.vimPlugins.tokyonight-nvim}/extras/tmux";
-      };
-    in
     {
       enable = true;
       shell = "${pkgs.fish}/bin/fish";
@@ -44,11 +37,69 @@ in
 
       keyMode = "vi";
       mouse = true;
-      newSession = true;
+      newSession = false;
 
-      extraConfig = ''
-        source-file ${tmux-tokyonight-storm}/share/tmux-plugins/tokyonight_storm/tokyonight_storm.tmux
-      '';
+      extraConfig =
+        #tmux
+        ''
+          # Alt-Enter to open a new window
+          bind-key -n M-Enter new-window
+          bind-key -n M-l next-window
+          bind-key -n M-h previous-window
+          bind-key -T copy-mode-vi y send-keys -X copy-pipe-and-cancel
+          bind-key -n M-r source-file ~/.config/tmux/tmux.conf
+
+          # excluding - from the default word-separators
+          set-option -g word-separators ' @\"=()[]:'
+
+          set -g escape-time 0
+
+          # Use emacs style keys in the command prompt.
+          # https://github.com/tmux/tmux/issues/2426
+          # Without enabling this escape doesn't seem to work in the command prompt
+          set-option -g status-keys emacs
+          set -g monitor-activity on
+          set -g activity-action off
+          set -g bell-action other
+
+          set -g @color_1 "#3b4261"
+          set -g @color_2 "#7aa2f7"
+          set -g @bg_color "#24283B"
+          set -g @comment_color "#565f89"
+
+          set -g mode-style "fg=#{@color_2},bg=#{@color_1}"
+
+          set -g message-style "fg=#{@color_2},bg=#{@color_1}"
+          set -g message-command-style "fg=#{@color_2},bg=#{@color_1}"
+
+          set -g pane-border-style "fg=#{@color_1}"
+          set -g pane-active-border-style "fg=#{@color_2}"
+
+          set -g status "on"
+          set -g status-justify "left"
+
+          set -g status-style "fg=#{@comment_color},bg=#{@bg_color}"
+
+          set -g status-right-length "100"
+          set -g status-right-style NONE
+          set -g status-right ""
+
+          set -g status-left-length "100"
+          set -g status-left-style "fg=#{@comment_color}"
+          set -g status-left " #S "
+
+          set -g window-status-activity-style "underscore,fg=#{@comment_color},bg=#{@bg_color}"
+          set -g window-status-separator " "
+
+          set -g window-status-format " #W #{p1:window_flags} "
+          set -g window-status-style "NONE,fg=#{@comment_color},bg=#{@bg_color}"
+
+          set -g window-status-current-format " #W #{p1:window_flags} "
+          set -g window-status-current-style "bg=#{@color_1},fg=white"
+
+          # set the background for the command prompt
+          set -g message-style "bg=#{@bg_color},fg=white"
+        '';
 
     };
   programs.fzf.tmux.enableShellIntegration = true;
