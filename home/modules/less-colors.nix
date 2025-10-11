@@ -252,11 +252,18 @@ in
     home.sessionVariables.LESS =
       let
         colorFlags = generateColorFlags cfg;
-        useColorFlag = if colorFlags != [ ] then [ "--use-color" ] else [ ];
+        # -R is required otherwise it breaks things like git log/diff
+        useColorFlag =
+          if colorFlags != [ ] then
+            [
+              "-R"
+              "--use-color"
+            ]
+          else
+            [ ];
       in
       lib.strings.concatStringsSep " " (useColorFlag ++ colorFlags);
 
-    home.sessionVariables.MANROFFOPT = "-P -c";
     programs.less = {
       enable = mkDefault true;
     };

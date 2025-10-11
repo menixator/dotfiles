@@ -2,6 +2,7 @@
   config,
   pkgs,
   kit,
+  lib,
   ...
 }:
 {
@@ -83,33 +84,26 @@
   programs.less.colors = {
     enable = true;
 
-    # -Dd+m: bold text with preserve formatting in magenta
     bold = {
       foreground = "magenta";
-      preserveFormatting = true; # The + modifier
+      preserveFormatting = true;
     };
 
-    # -Du+g: underlined text with preserve formatting in green
     underlined = {
       foreground = "green";
-      preserveFormatting = true; # The + modifier
+      preserveFormatting = false;
     };
 
-    # -DPb~: prompts in blue with standout attribute
     prompts = {
       foreground = "blue";
-      attributes = [ "standout" ]; # ~ means standout
+      attributes = [ "standout" ];
     };
 
-    # -DEkr: errors in black foreground on red background
     errors = {
       foreground = "black";
       background = "red";
     };
 
-    # -DS+y~: search results in yellow with standout attribute
-    # Note: S is uppercase so + doesn't apply (preserve formatting only works for lowercase)
-    # The + in the original flag might be an error or misunderstanding
     searchResults = {
       foreground = "yellow";
       attributes = [ "standout" ]; # ~ means standout
@@ -142,94 +136,89 @@
     shellInit =
       # fish
       ''
-          # Hide the welcome message
-          set fish_greeting
+        # Hide the welcome message
+        set fish_greeting
 
-          # set the theme
-          source ${pkgs.vimPlugins.tokyonight-nvim}/extras/fish/tokyonight_storm.fish
-
-          # shows the journalctl logs of the last invocation of the service only
-          function jc  -d "Shows the journalctl logs of the last invocation of the service only" -w journalctl
-              command journalctl _SYSTEMD_INVOCATION_ID=$(systemctl show -p InvocationID --value $argv[1] ) $argv[2..-1]
-          end
+        # set the theme
+        source ${pkgs.vimPlugins.tokyonight-nvim}/extras/fish/tokyonight_storm.fish
 
 
-          # renew a cert
-          function renew-cert -d "Renews a LetsEncrypt Cert"
-            echo nix-shell -p certbot --run "sudo certbot certonly --manual --preferred-challenges dns -d $argv[1]"
-            command nix-shell -p certbot --run "sudo certbot certonly --manual --preferred-challenges dns -d $argv[1]"
-          end
+        # better ip command
+        function i  -d "Better ip command" -w ip
+            command ip -br -color=always $argv[1..-1]
+        end
 
-          # better ip command
-          function i  -d "Better ip command" -w ip
-              command ip -br -color=always $argv[1..-1]
-          end
+        alias d="git diff"
+        alias s="git status"
 
-          alias d="git diff"
-          alias s="git status"
+        alias gc="git checkout"
+        alias gd="git diff"
+        alias gds="git diff --staged"
+        alias gs="git status"
 
-          alias gc="git checkout"
-          alias gd="git diff"
-          alias gds="git diff --staged"
-          alias gs="git status"
+          #set -xg MANPAGER 'less -R --use-color -Dd+m -Du+g'
+          # set -xg MANROFFOPT '-P -c'
 
-        set -xg MANPAGER 'less -R --use-color -Dd+m -Du+g'
-        set -xg MANROFFOPT '-P -c'
-
-        set -gx LESS '-R -s'
-        set -gx GROFF_NO_SGR yes # fedora
-
-        # reverse video mode
+          #set -gx LESS '-R -s'
       '';
   };
 
-  home.sessionVariables =
-
+  programs.less.keys =
     let
-      ansi = seq: "$(printf \"${seq}\")";
-    in
-    {
 
+      # Termcap overrides for less
       #https://gist.github.com/izabera/9903f9d942e2667ef2cb
       # https://man.freebsd.org/cgi/man.cgi?query=termcap&sektion=5&format=html
       # https://github.com/decors/fish-colored-man/blob/master/functions/man.fish
-      # https://wiki.archlinux.org/title/Color_output_in_console#man
+      termCap = {
+        # turn on half-bright mode
+        mh = kit.ansi.combine [ kit.ansi.dim ];
+        #export ZN="$(tput ssubm)"
+        #export ZV="$(tput rsubm)"
+        #export ZO="$(tput ssupm)"
+        #export ZW="$(tput rsupm)"
+        # reverse video mode
+        mr = kit.ansi.combine [ kit.ansi.reverse ];
 
-      # turn on half-bright mode
-      LESS_TERMCAP_mh = ansi (kit.ansi.combine [ kit.ansi.dim ]);
-      #export LESS_TERMCAP_ZN="$(tput ssubm)"
-      #export LESS_TERMCAP_ZV="$(tput rsubm)"
-      #export LESS_TERMCAP_ZO="$(tput ssupm)"
-      #export LESS_TERMCAP_ZW="$(tput rsupm)"
-      # reverse video mode
-      LESS_TERMCAP_mr = ansi (kit.ansi.combine [ kit.ansi.reverse ]);
-
-      # blink
-      LESS_TERMCAP_mb = ansi (kit.ansi.combine [ (kit.ansi.fgHex "#5fafd7") ]);
-      # bold
-      LESS_TERMCAP_md = ansi (
-        kit.ansi.combine [
+        # blink
+        mb = kit.ansi.combine [ (kit.ansi.fgHex "#5fafd7") ];
+        # bold
+        md = kit.ansi.combine [
           kit.ansi.bold
-          (kit.ansi.fg "magenta")
-        ]
-      );
-      # reset
-      LESS_TERMCAP_me = ansi kit.ansi.reset;
-      # standout
-      LESS_TERMCAP_so = ansi (kit.ansi.combine [ (kit.ansi.fgHex "#949494") ]);
-      # exit standout mode
-      LESS_TERMCAP_se = ansi kit.ansi.reset;
+          kit.ansi.fg.magenta
+        ];
+        # reset
+        me = kit.ansi.reset;
+        # standout
+        #so = kit.ansi.combine [ (kit.ansi.fgHex "#949494") ];
 
-      # underline start
-      LESS_TERMCAP_us = ansi (
-        kit.ansi.combine [
-          (kit.ansi.fg "green")
+        # exit standout mode
+        se = kit.ansi.reset;
+
+        # underline start
+        us = kit.ansi.combine [
+          kit.ansi.fg.green
           kit.ansi.underline
-        ]
-      );
-      # underline end
-      LESS_TERMCAP_ue = ansi kit.ansi.reset;
+        ];
+        # underline end
+        ue = kit.ansi.reset;
+      };
 
+      env = lib.attrsets.mapAttrsToList (cap: ansi: "LESS_TERMCAP_${cap} = ${ansi}") termCap;
+    in
+    ''
+      #env 
+      ${lib.strings.concatStringsSep "\n" env}
+    '';
+  home.sessionVariables =
+
+    {
+
+      # See this for details
+      # https://felipec.wordpress.com/2021/06/05/adventures-with-man-color/
+      # https://wiki.archlinux.org/title/Color_output_in_console#man
+      MANROFFOPT = "-P -c";
+      GROFF_NO_SGR = "1";
       EDITOR = "nvim";
     };
 
