@@ -3,6 +3,7 @@
   lib,
   pkgs,
   self,
+  kit,
   ...
 }:
 
@@ -12,10 +13,7 @@ let
   cfg = config.services.elasticsearch;
   yaml = pkgs.formats.yaml { };
 
-  javaProperties = import "${self}/utils/formats/java-properties.nix" {
-    inherit lib;
-    inherit pkgs;
-  } { };
+  inherit (kit.formats) javaProperties;
 
   configurationFile = yaml.generate "elasticsearch.yml" cfg.config;
   loggingConfigFilename = "log4j2.properties";
