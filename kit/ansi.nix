@@ -126,6 +126,7 @@ rec {
       g
       b
     ];
+  parseHex = num: (builtins.fromTOML "value=${num}").value;
 
   # Convenience function to parse hex colors
   # fgHex "ff8000" -> "\\e[38;2;255;128;0m"
@@ -135,9 +136,9 @@ rec {
       # Remove # if present
       cleanHex = lib.removePrefix "#" hex;
       # Parse hex to RGB
-      r = lib.toInt ("0x" + lib.substring 0 2 cleanHex);
-      g = lib.toInt ("0x" + lib.substring 2 2 cleanHex);
-      b = lib.toInt ("0x" + lib.substring 4 2 cleanHex);
+      r = parseHex ("0x" + lib.substring 0 2 cleanHex);
+      g = parseHex ("0x" + lib.substring 2 2 cleanHex);
+      b = parseHex ("0x" + lib.substring 4 2 cleanHex);
     in
     fgRgb r g b;
 
@@ -145,9 +146,9 @@ rec {
     hex:
     let
       cleanHex = lib.removePrefix "#" hex;
-      r = lib.toInt ("0x" + lib.substring 0 2 cleanHex);
-      g = lib.toInt ("0x" + lib.substring 2 2 cleanHex);
-      b = lib.toInt ("0x" + lib.substring 4 2 cleanHex);
+      r = parseHex ("0x" + lib.substring 0 2 cleanHex);
+      g = parseHex ("0x" + lib.substring 2 2 cleanHex);
+      b = parseHex ("0x" + lib.substring 4 2 cleanHex);
     in
     bgRgb r g b;
 
