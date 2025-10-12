@@ -59,7 +59,7 @@ in
           # Without enabling this escape doesn't seem to work in the command prompt
           set-option -g status-keys emacs
           set -g monitor-activity on
-          set -g activity-action off
+          set -g activity-action other
           set -g bell-action other
 
           set -g @color_1 "#3b4261"
