@@ -13,7 +13,7 @@ let
   cfg = config.services.elasticsearch;
   yaml = pkgs.formats.yaml { };
 
-  inherit (kit.formats) javaProperties;
+  javaProperties = kit.formats.javaProperties { };
 
   configurationFile = yaml.generate "elasticsearch.yml" cfg.config;
   loggingConfigFilename = "log4j2.properties";
