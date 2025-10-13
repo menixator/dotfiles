@@ -170,11 +170,17 @@
         ./overlays/nushell-wrapped.nix
       ];
 
-      extraArgs = attrs // {
-        inputs = attrs;
-        inherit (private) hush;
-        kit = import ./kit { inherit (attrs.nixpkgs) lib; };
-      };
+      mkExtraArgs =
+        pkgs:
+        attrs
+        // {
+          inputs = attrs;
+          inherit (private) hush;
+          kit = import ./kit {
+            inherit (attrs.nixpkgs) lib;
+            inherit pkgs;
+          };
+        };
 
       # NOTE: system.extraDependencies adds stuff to the derivation without adding it
       # to the path anywhere
@@ -232,7 +238,7 @@
         }:
         nixpkgs.lib.nixosSystem {
           inherit system;
-          specialArgs = extraArgs // {
+          specialArgs = (mkExtraArgs nixpkgsMap."${system}") // {
             inherit meta;
           };
           modules = commonSystemModules ++ extraModules;
@@ -253,7 +259,7 @@
 
           # Optionally use extraSpecialArgs
           # to pass through arguments to home.nix
-          extraSpecialArgs = extraArgs // {
+          extraSpecialArgs = (mkExtraArgs nixpkgsMap."${system}") // {
             inherit meta;
           };
         };
