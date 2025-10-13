@@ -46,6 +46,15 @@ in
           bind-key -n M-Enter new-window
           bind-key -n M-l next-window
           bind-key -n M-h previous-window
+
+          bind-key -n M-j switch-client -p
+          bind-key -n M-k switch-client -n
+
+          bind-key -n M-j switch-client -p
+          bind-key -n M-k switch-client -n
+          bind-key -n M-H swap-window -t -1
+          bind-key -n M-L swap-window -t +1
+
           bind-key -T copy-mode-vi y send-keys -X copy-pipe-and-cancel
           bind-key -n M-r source-file ~/.config/tmux/tmux.conf
 
