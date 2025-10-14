@@ -4,49 +4,34 @@ let
 in
 {
   # diagnostic reporting
-  programs.nixvim.extraConfigLuaPre =
-    let
-      config = {
-        virtual_lines.only_current_line = true;
-        virtual_text = false;
-        severity_sort = true;
-        signs = true;
-        update_in_insert = false;
-        underline = false;
+  programs.nixvim.diagnostic.settings = {
+    virtual_lines.only_current_line = true;
+    virtual_text = false;
+    severity_sort = true;
+    update_in_insert = false;
+    underline = false;
+
+    signs = {
+      text = lua'.utils.toRawKeys {
+        "vim.diagnostic.severity.ERROR" = "";
+        "vim.diagnostic.severity.WARN" = "";
+        "vim.diagnostic.severity.INFO" = "";
+        "vim.diagnostic.severity.HINT" = "";
       };
-      configLua = lua'.toLuaObject config;
-    in
-    # lua
-    ''
-      vim.diagnostic.config(${configLua})
 
+      linehl = lua'.utils.toRawKeys {
+        "vim.diagnostic.severity.ERROR" = "DiagnosticError";
+        "vim.diagnostic.severity.WARN" = "DiagnosticWarn";
+        "vim.diagnostic.severity.INFO" = "DiagnosticInfo";
+        "vim.diagnostic.severity.HINT" = "DiagnosticHint";
+      };
 
-      -- Diagnostics gutter signs
-      vim.fn.sign_define("DiagnosticSignError", {
-        text = "",
-        numhl = "DiagnosticError",
-        texthl = "DiagnosticError",
-
-      })
-      vim.fn.sign_define("DiagnosticSignWarn", {
-        text = "",
-        numhl = "DiagnosticWarn",
-        texthl = "DiagnosticWarn",
-      })
-
-      vim.fn.sign_define("DiagnosticSignInfo", {
-        text = "",
-        numhl = "DiagnosticInfo",
-        texthl = "DiagnosticInfo",
-      })
-
-      vim.fn.sign_define("DiagnosticSignHint", {
-        text = "",
-        numhl = "DiagnosticHint",
-        texthl = "DiagnosticHint",
-      })
-    '';
-
-  # TODO: use this option when it lands in 24.05
-  # programs.nixvim.diagnostics = {};
+      numhl = lua'.utils.toRawKeys {
+        "vim.diagnostic.severity.ERROR" = "DiagnosticError";
+        "vim.diagnostic.severity.WARN" = "DiagnosticWarn";
+        "vim.diagnostic.severity.INFO" = "DiagnosticInfo";
+        "vim.diagnostic.severity.HINT" = "DiagnosticHint";
+      };
+    };
+  };
 }
