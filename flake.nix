@@ -284,19 +284,9 @@
 
       nixosSummary.titan = summarize self.nixosConfigurations.titan;
       nixosSummary.apollo = summarize self.nixosConfigurations.apollo;
-      nixosSummary.artemis = summarize self.nixosConfigurations.artemis;
       nixosSummary.mizora = summarize self.nixosConfigurations.mizora;
 
       nixosConfigurations = {
-        artemis = mkSystem {
-          system = "x86_64-linux";
-
-          meta = {
-            isRemote = false;
-            isGraphical = true;
-          };
-          extraModules = [ ./hosts/artemis/configuration.nix ];
-        };
 
         mizora = mkSystem {
           system = "x86_64-linux";
@@ -387,23 +377,6 @@
             ./home/kitty.nix
             ./home/ssh.nix
             ./home/mizora.nix
-          ];
-        };
-
-        "menixator@artemis" = mkHome {
-          system = "x86_64-linux";
-
-          meta = {
-            isRemote = false;
-            isGraphical = true;
-          };
-
-          extraModules = [
-            ./home/home.nix
-            ./home/fonts.nix
-            ./home/kitty.nix
-            ./home/xorg-utils.nix
-            ./home/ssh.nix
           ];
         };
 
