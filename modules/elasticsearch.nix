@@ -945,7 +945,9 @@ in
 
                 print $"final url: ($url)"
 
-                open /run/secrets/elk.yaml  | get "elk.users" | transpose |rename name password | each {|user|
+                let auth = open /run/secrets/elk.yaml  | get "elk.users" | transpose |rename name password
+
+                $auth | each {|user|
                   let res = echo $"($user.password)\n($user.password)" | elasticsearch-reset-password -b -i -u $user.name --url $url | complete
                   
                   if $res.exit_code == 0 {
