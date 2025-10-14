@@ -19,13 +19,6 @@ in
         "vim.diagnostic.severity.HINT" = "";
       };
 
-      linehl = lua'.utils.toRawKeys {
-        "vim.diagnostic.severity.ERROR" = "DiagnosticError";
-        "vim.diagnostic.severity.WARN" = "DiagnosticWarn";
-        "vim.diagnostic.severity.INFO" = "DiagnosticInfo";
-        "vim.diagnostic.severity.HINT" = "DiagnosticHint";
-      };
-
       numhl = lua'.utils.toRawKeys {
         "vim.diagnostic.severity.ERROR" = "DiagnosticError";
         "vim.diagnostic.severity.WARN" = "DiagnosticWarn";
