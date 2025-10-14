@@ -36,6 +36,12 @@ in
         end
       '';
 
+      settings = {
+        nix.flake = {
+          autoEvalInputs = true;
+          nixpkgsInputName = "nixpkgs";
+        };
+      };
       # TODO: use personal alejandra for formatting
       # FIXME: this is disabled because I stopped using it
       # formatting.command = ["nixpkgs-format"];
