@@ -75,7 +75,6 @@ in
       metadata = {
       };
       roles = [ "superuser" ];
-      password = "hello_world";
     };
 
     auth.roles.hello = {
