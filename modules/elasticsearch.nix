@@ -19,6 +19,16 @@ let
   loggingConfigFilename = "log4j2.properties";
   loggingConfigFile = javaProperties.generate loggingConfigFilename cfg.logging;
 
+  mkDisallowedOptionModule =
+    optionName: justification:
+    { options, ... }:
+    {
+      options = setAttrByPath optionName (mkOption {
+        visible = false;
+        apply = _x: throw "Setting the option `${showOption optionName}' is disallowed. ${justification}";
+      });
+    };
+
   # deadnix: skip
   esPlugins = pkgs.buildEnv {
     name = "elasticsearch-plugins";
@@ -85,6 +95,97 @@ in
         freeformType = with lib.types; attrsOf (attrsOf (listOf (attrsOf yaml.type)));
       };
       description = "Extra entitlementPolicies";
+      default = { };
+    };
+
+    auth.passwordsFile = mkOption {
+      description = ''
+        Load passwords from a file. Expects the root value to be an object with keys of usernames mapped to passwords.
+        Can be either yaml or json. YAML parsing will be tried first. If it fails, json will be tried. The extension of the file will be respected.
+      '';
+      type = types.nullOr type.str;
+      default = null;
+    };
+
+    auth.enabledReservedUsers = mkOption {
+      description = "List of reserved users to enable. Passwords are expected to be in services.elasticsearch.auth.passwordsFile";
+      type = types.listOf (
+        types.oneOf [
+          "apm_system"
+          "kibana_system"
+          "logstash_system"
+          "beats_system"
+          "remote_monitoring_user"
+          "elastic"
+          "kibana"
+        ]
+      );
+      default = [ ];
+    };
+
+    auth.roles = mkOption {
+      type = lib.types.attrsOf (
+        lib.types.submodule {
+          options = {
+            propertiesFile = mkOption {
+              description = "Load properties from a file. Can be either yaml or json. YAML parsing will be tried first. If it fails, json will be tried. The extension will be respected.";
+              type = types.nullOr type.str;
+              default = null;
+            };
+
+            properties = mkOption {
+              description = ''
+                Role properties. If both the file and the descriptor are provided, the properties will be deep merged into the values in the file.
+              '';
+              type = lib.types.submodule {
+                freeformType = with lib.types; attrsOf yaml.type;
+              };
+              default = { };
+            };
+          };
+        }
+      );
+      default = { };
+    };
+
+    auth.users = mkOption {
+      type = lib.types.attrsOf (
+        lib.types.submodule {
+          options = {
+            propertiesFile = mkOption {
+              description = "Load properties from a file. Can be either yaml or json. YAML parsing will be tried first. If it fails, json will be tried. The extension will be respected.";
+              type = types.nullOr types.str;
+              default = null;
+            };
+
+            passwordFile = mkOption {
+              description = "Load password from a file";
+              type = types.nullOr types.str;
+              default = null;
+            };
+
+            properties = mkOption {
+              description = "User properties. If both the file and the descriptor are provided, the descriptor will override the config in the files";
+              type = lib.types.submoduleWith {
+                modules =
+
+                  [
+                    {
+                      freeformType = with lib.types; attrsOf yaml.type;
+                    }
+
+                    (mkDisallowedOptionModule [ "password" ] ''
+                      Setting the password in nix config will move it to the nix store and is therefore unsafe.
+                      Use one of the alternatives: services.auth.users.<name>.{file, passwordFile, passwordEnv}
+                    '')
+                  ];
+              };
+
+              default = { };
+            };
+          };
+        }
+      );
       default = { };
     };
 
@@ -945,13 +1046,13 @@ in
 
                 print $"final url: ($url)"
 
-                let auth = open /run/secrets/elk.yaml  | get "elk.users" | transpose |rename name password
+                let auth = open {cfg.auth.passwordsFile}  | transpose | rename name password
 
                 $auth | each {|user|
                   let res = echo $"($user.password)\n($user.password)" | elasticsearch-reset-password -b -i -u $user.name --url $url | complete
                   
                   if $res.exit_code == 0 {
-                    print $"update the password of '($user.name)' successfully"
+                    print $"updated the password of '($user.name)' successfully"
                   } else {
                     print $"failed to update the password of '($user.name)'"
                     print $res

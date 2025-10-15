@@ -1,6 +1,7 @@
 { self, config, ... }:
 let
   kibanaEnv = config.sops.secrets."kibana.env".path;
+  passwordsFile = config.sops.secrets."elk.yaml".path;
   fromEnv = str: "\${${str}}";
 in
 {
@@ -59,6 +60,118 @@ in
       http.publish_host = "elastic.${config.hush.primarySLD}";
       http.port = 9200;
       transport.port = 9300;
+    };
+
+    auth.enabledReservedUsers = [
+      "elastic"
+    ];
+
+    auth.passwordsFile = passwordsFile;
+
+    auth.users.menixator.properties = {
+      email = "user@example.org";
+      enabled = true;
+      full_name = null;
+      metadata = {
+      };
+      roles = [ "superuser" ];
+      password = "hello_world";
+    };
+
+    auth.roles.hello = {
+      descriptor = {
+        applications = [
+          {
+            application = "kibana-.kibana";
+            privileges = [ "all" ];
+            resources = [ "*" ];
+          }
+        ];
+        cluster = [ ];
+        description = "Grants full access to all features in Kibana (including Solutions) and read-only access to data indices.";
+        indices = [
+          {
+            allow_restricted_indices = false;
+            names = [ "/~(([.]|ilm-history-).*)/" ];
+            privileges = [
+              "read"
+              "view_index_metadata"
+            ];
+          }
+          {
+            allow_restricted_indices = false;
+            names = [ "observability-annotations" ];
+            privileges = [
+              "read"
+              "view_index_metadata"
+              "write"
+            ];
+          }
+          {
+            allow_restricted_indices = false;
+            names = [ ".slo-observability.*" ];
+            privileges = [
+              "read"
+              "view_index_metadata"
+              "write"
+              "manage"
+            ];
+          }
+          {
+            allow_restricted_indices = false;
+            names = [
+              ".siem-signals*"
+              ".lists-*"
+              ".items-*"
+              ".reindexed-v8-siem-signals*"
+              ".reindexed-v8-lists-*"
+              ".reindexed-v8-items-*"
+            ];
+            privileges = [
+              "read"
+              "view_index_metadata"
+              "write"
+              "maintenance"
+            ];
+          }
+          {
+            allow_restricted_indices = false;
+            names = [
+              ".internal.alerts*"
+              ".reindexed-v8-internal.alerts*"
+              ".alerts*"
+              ".internal.preview.alerts*"
+              ".reindexed-v8-internal.preview.alerts*"
+              ".preview.alerts*"
+              ".internal.adhoc.alerts*"
+              ".adhoc.alerts*"
+            ];
+            privileges = [
+              "read"
+              "view_index_metadata"
+              "write"
+              "maintenance"
+            ];
+          }
+          {
+            allow_restricted_indices = false;
+            names = [
+              "profiling-*"
+              ".profiling-*"
+            ];
+            privileges = [
+              "read"
+              "view_index_metadata"
+            ];
+          }
+        ];
+        metadata = {
+        };
+        run_as = [ ];
+        transient_metadata = {
+          enabled = true;
+        };
+      };
     };
 
     acme = {
