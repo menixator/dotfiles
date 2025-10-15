@@ -59,7 +59,17 @@ def main [variables_file: string] {
 
   let elastic_credentials = $auth | where name == "elastic" | get 0
 
-  let res = http post --insecure --full --user $elastic_credentials.name --password $elastic_credentials.password --content-type application/json $bulk_create_roles_url { roles: $bulk_create_roles_body }
+  let res = (
+    http post 
+      --insecure 
+      --full 
+      --user $elastic_credentials.name --password $elastic_credentials.password 
+      --content-type application/json 
+      $bulk_create_roles_url 
+      {
+        roles: $bulk_create_roles_body 
+      }
+  )
   if ( $res.body.errors? | is-not-empty ) {
     log error "failed to create roles"
     log error $"request.body: ($res.body | to json)"
