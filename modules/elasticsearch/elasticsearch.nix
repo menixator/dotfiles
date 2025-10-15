@@ -20,12 +20,14 @@ let
   loggingConfigFile = javaProperties.generate loggingConfigFilename cfg.logging;
 
   mkDisallowedOptionModule =
-    optionName: justification:
+    prefix: optionName: justification:
     { options, ... }:
     {
       options = setAttrByPath optionName (mkOption {
         visible = false;
-        apply = _x: throw "Setting the option `${showOption optionName}' is disallowed. ${justification}";
+        apply =
+          _x:
+          throw "Setting the option `${showOption (prefix ++ optionName)}' is disallowed. ${justification}";
       });
     };
 
@@ -175,7 +177,7 @@ in
                       freeformType = with lib.types; attrsOf yaml.type;
                     }
 
-                    (mkDisallowedOptionModule [ "password" ] ''
+                    (mkDisallowedOptionModule [ "services" "elasticsearch" "auth" "users" "<name>" ] [ "password" ] ''
                       Setting the password in nix config will move it to the nix store and is therefore unsafe.
                       Use one of the alternatives: services.auth.users.<name>.{file, passwordFile, passwordEnv}
                     '')
