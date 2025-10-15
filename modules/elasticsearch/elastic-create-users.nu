@@ -1,5 +1,5 @@
 def main [variables: string] {
-  let variables = open $variables | from json
+  let variables = open $variables
 
   let config = open $variables.configuration_file
 
