@@ -6,7 +6,7 @@ let
 in
 {
   imports = [
-    "${self}/modules/elasticsearch.nix"
+    "${self}/modules/elasticsearch"
     "${self}/modules/kibana.nix"
     ./vector.nix
   ];
