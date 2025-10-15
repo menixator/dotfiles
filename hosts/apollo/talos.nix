@@ -47,6 +47,7 @@ in
           publicCountries = [
             "MV"
             "MY"
+            "NP"
           ];
           countryFilter = mkCountryFilter publicCountries;
         in
