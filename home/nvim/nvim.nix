@@ -54,6 +54,28 @@ in
 
         -- syntax on for file types that do not have tree-sitter parsers
         vim.cmd([[ syntax on ]])
+
+        -- set the shadafile based on cwd
+        vim.opt.exrc = true
+        vim.opt.secure = true
+        local cache_dir = vim.fn.stdpath("data")
+        local git_pattern = require("lspconfig/util").root_pattern(".git")
+        local root = git_pattern(vim.fn.getcwd())
+
+        if root == null then
+          root = "root"
+        else
+          root = vim.fn.sha256(root)
+        end
+
+        local shada_root = cache_dir .. "/shada/"
+
+        if vim.fn.isdirectory(shada_root) == 0 then
+          vim.fn.mkdir(shada_root, "p")
+        end
+
+        local shada_location =  shada_root .. root .. ".shada"
+        vim.opt.shadafile = shada_location
       '';
     opts = {
       # show relative numbers
