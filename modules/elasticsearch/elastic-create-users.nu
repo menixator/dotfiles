@@ -1,7 +1,162 @@
-def main [variables: string] {
-  let variables = open $variables
+use std log
 
-  let config = open $variables.configuration_file
+export-env {
+  $env.NU_LOG_FORMAT = "%ANSI_START%|%LEVEL%|%MSG%%ANSI_STOP%"
+  $env.NU_LOG_LEVEL = "DEBUG"
+}
+const BUILT_IN_USERS = [
+  "elastic"
+  "apm_system"
+  "kibana_system"
+  "logstash_system"
+  "beats_system"
+  "remote_monitoring_user"
+  "kibana"
+]
+
+def main [variables_file: string] {
+  log info $"loading variables from '($variables_file)'"
+
+  if not ($variables_file | path exists) {
+    log error "variables file does not exist"
+    exit 1
+  }
+
+  let variables = open $variables_file
+
+  let auth = open-yaml-or-json "passwords" $variables.passwords_file | transpose | rename name password
+
+  if ( ( $auth | where name == "elastic" | is-empty) and ( $auth | where name not-in $BUILT_IN_USERS )) {
+    log error $"a password for the user 'elastic' is required to be set to setup normal users. no password for 'elastic' was found in '($variables.passwords_file)'"
+    exit 1
+  }
+
+  let url = find-elasticsearch $variables.configuration_file
+
+
+  $auth | where name in $BUILT_IN_USERS | each {|user|
+    let res = echo $"($user.password)\n($user.password)" | elasticsearch-reset-password -b -i -u $user.name --url $url | complete
+    
+    if $res.exit_code == 0 {
+      log info $"updated the password of '($user.name)' successfully"
+    } else {
+      log error $"failed to update the password of '($user.name)'"
+      print $res
+      exit 1
+    }
+  }
+
+  #  bulk create/update roles was added in 8.15.0
+  let bulk_create_roles_body = $variables.roles | transpose  | rename name config | update config {|role|
+    let role_properties_from_file = if $role.config.propertiesFile != null {
+      open-yaml-or-json $"role properties for '($role.name)'" $role.config.propertiesFile 
+    } else { {} }
+
+     $role_properties_from_file | merge deep $role.config.properties | merge deep { metadata : { managedBy: "nix" } }
+  } | transpose --ignore-titles -r -d
+
+  let bulk_create_roles_url = $url | url parse | update path "/_security/role" | url join
+
+  let elastic_credentials = $auth | where name == "elastic" | get 0
+
+  let res = http post --insecure --full --user $elastic_credentials.name --password $elastic_credentials.password --content-type application/json $bulk_create_roles_url { roles: $bulk_create_roles_body }
+  if ( $res.body.errors? | is-not-empty ) {
+    log error "failed to create roles"
+    log error $"request.body: ($res.body | to json)"
+    exit 1
+  }
+
+  log info "successfully created roles"
+}
+
+# a function to check if a given url is hosting an elastic instance
+def is-elasticsearch [url:string] { 
+    try {
+      print checking $url
+      let res = http get --insecure --max-time 1sec --full --allow-errors $url
+      # if its a successful request and 401 is returned, its likely elastic
+      if $res.status == 401 { "yes" } else { "no" }
+    } catch {|err|
+      match $err.msg {
+        "Network failure" => { "maybe"} 
+        # I/O errors will be thrown on elastic's transport port
+        "I/O error" => { "no"} 
+      }
+    }
+}
+
+def open-yaml-or-json [ type:string, file: string ] {
+  log info $"loading ($type) from '($file)'"
+
+  if not ($file | path exists) {
+    log error $"file '($file)' does not exist"
+    exit 1
+  }
+
+  let file = $file
+  if not ($file | path exists) {
+    log error $"file '($file)' does not exist"
+    exit 1
+  }
+
+  let parsed_file_path = $file | path parse
+
+  let file_type = $parsed_file_path | get extension | str downcase
+
+  if ($file_type | is-not-empty ) {
+    log info $"file '($file)' has extension ($file_type)"
+  }
+
+  match () {
+    "yaml" | "json" => {
+      try {
+        let file_data = open $file
+      } catch {|err| 
+        log error $"failed to open '($file)'"
+        error make $err
+      }
+    }
+
+    _ => {
+      let file_data_as_json = try {
+        log info $"trying to open file '($file)' as json"
+        let file_data_as_json = open --raw $file | from json 
+        log info $"successfully opened file '($file)' as json"
+        $file_data_as_json
+      } catch {|err| 
+        log error $"failed to open file '($file)' as json due to '($err.message)'"
+        null
+      }
+      if $file_data_as_json != null {
+        return $file_data_as_json
+      }
+
+      let file_data_as_yaml = try {
+        log info $"trying to open file '($file)' as yaml"
+        let file_data_as_yaml = open --raw $file | from yaml
+        log info $"successfully opened file '($file)' as yaml"
+        $file_data_as_json
+      } catch {|err| 
+        log error $"failed to open file '($file)' as yaml due to '($err.message)'"
+        log error $err.rendered
+        null
+      }
+
+      if $file_data_as_yaml != null {
+        return $file_data_as_yaml
+      }
+
+
+      log error $"failed to open file '($file)' as yaml or json"
+      exit 1
+    }
+  }
+}
+
+def find-elasticsearch [configuration_file: string] {
+  log info $"loading Elasticsearch config from '($configuration_file)'"
+
+  let config = open $configuration_file
 
   # when ssl is enabled, this property should be true
   let use_https = ($config | get xpack?.security?.http?.ssl?.enabled? | default false)
@@ -95,35 +250,6 @@ def main [variables: string] {
   }
   let url = $"($proto)://($final_candidate)"
 
-  print $"final url: ($url)"
-
-  let auth = open $variables.passwords_file  | transpose | rename name password
-
-  $auth | each {|user|
-    let res = echo $"($user.password)\n($user.password)" | elasticsearch-reset-password -b -i -u $user.name --url $url | complete
-    
-    if $res.exit_code == 0 {
-      print $"updated the password of '($user.name)' successfully"
-    } else {
-      print $"failed to update the password of '($user.name)'"
-      print $res
-    }
-  }
+  log info $"final url: ($url)"
+  return $url
 }
-
-# a function to check if a given url is hosting an elastic instance
-def is-elasticsearch [url:string] { 
-    try {
-      print checking $url
-      let res = http get --insecure --max-time 1sec --full --allow-errors $url
-      # if its a successful request and 401 is returned, its likely elastic
-      if $res.status == 401 { "yes" } else { "no" }
-    } catch {|err|
-      match $err.msg {
-        "Network failure" => { "maybe"} 
-        # I/O errors will be thrown on elastic's transport port
-        "I/O error" => { "no"} 
-      }
-    }
-}
-
