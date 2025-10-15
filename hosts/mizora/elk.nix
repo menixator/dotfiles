@@ -69,7 +69,7 @@ in
     auth.passwordsFile = passwordsFile;
 
     auth.users.menixator.properties = {
-      email = "user@example.org";
+      email = config.hush.primaryEmail;
       enabled = true;
       full_name = null;
       metadata = {
