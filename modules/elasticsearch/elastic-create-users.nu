@@ -24,14 +24,14 @@ def main [variables_file: string] {
 
   let variables = open $variables_file
 
-  let auth = open-yaml-or-json "passwords" $variables.passwords_file | transpose | rename name password
+  let auth = open-yaml-or-json "passwords" $variables.auth.passwordsFile | transpose | rename name password
 
   if ( ( $auth | where name == "elastic" | is-empty) and ( $auth | where name not-in $BUILT_IN_USERS )) {
-    log error $"a password for the user 'elastic' is required to be set to setup normal users. no password for 'elastic' was found in '($variables.passwords_file)'"
+    log error $"a password for the user 'elastic' is required to be set to setup normal users. no password for 'elastic' was found in '($variables.auth.passwordsFile)'"
     exit 1
   }
 
-  let url = find-elasticsearch $variables.configuration_file
+  let url = find-elasticsearch $variables.configurationFile
 
 
   $auth | where name in $BUILT_IN_USERS | each {|user|
@@ -46,37 +46,82 @@ def main [variables_file: string] {
     }
   }
 
-  #  bulk create/update roles was added in 8.15.0
-  let bulk_create_roles_body = $variables.roles | transpose  | rename name config | update config {|role|
-    let role_properties_from_file = if $role.config.propertiesFile != null {
-      open-yaml-or-json $"role properties for '($role.name)'" $role.config.propertiesFile 
-    } else { {} }
-
-     $role_properties_from_file | merge deep $role.config.properties | merge deep { metadata : { managedBy: "nix" } }
-  } | transpose --ignore-titles -r -d
-
-  let bulk_create_roles_url = $url | url parse | update path "/_security/role" | url join
-
   let elastic_credentials = $auth | where name == "elastic" | get 0
 
   let res = (
-    http post 
+    http get 
       --insecure 
       --full 
       --user $elastic_credentials.name --password $elastic_credentials.password 
-      --content-type application/json 
-      $bulk_create_roles_url 
-      {
-        roles: $bulk_create_roles_body 
-      }
+      ($url | url parse | update path "/_security/role" | url join)
   )
-  if ( $res.body.errors? | is-not-empty ) {
-    log error "failed to create roles"
-    log error $"request.body: ($res.body | to json)"
-    exit 1
+  
+
+  let managed_roles_to_delete = (
+    $res 
+    | get body 
+    | transpose name properties 
+    | where properties.metadata?.managedBy? == "nix" 
+    | get name 
+    | where $it not-in ( $variables.auth.roles | columns)
+  )
+
+
+  if ( $managed_roles_to_delete | is-not-empty ) {
+    log info $"deleting the roles: ($managed_roles_to_delete)"
+    let res = (
+      http delete 
+        --insecure 
+        --full 
+        --user $elastic_credentials.name --password $elastic_credentials.password 
+        --content-type application/json 
+        --data {
+          names: $managed_roles_to_delete
+        }
+        ( $url | url parse | update path "/_security/role" | url join )
+    )
+
+    if ( $res.body.errors? | is-not-empty ) {
+      log error "failed to delete roles"
+      log error $"request.body: ($res.body | to json)"
+      exit 1
+    } else {
+      log info "successfully deleted the roles"
+    }
   }
 
-  log info "successfully created roles"
+  if ($variables.auth.roles | is-not-empty) {
+    #  bulk create/update roles was added in 8.15.0
+    let bulk_create_roles_body = $variables.auth.roles | transpose  | rename name config | update config {|role|
+      let role_properties_from_file = if $role.config.propertiesFile != null {
+        open-yaml-or-json $"role properties for '($role.name)'" $role.config.propertiesFile 
+      } else { {} }
+
+       $role_properties_from_file | merge deep $role.config.properties | merge deep { metadata : { managedBy: "nix" } }
+    } | transpose --ignore-titles -r -d
+
+    let bulk_create_roles_url = $url | url parse | update path "/_security/role" | url join
+
+
+    let res = (
+      http post 
+        --insecure 
+        --full 
+        --user $elastic_credentials.name --password $elastic_credentials.password 
+        --content-type application/json 
+        $bulk_create_roles_url 
+        {
+          roles: $bulk_create_roles_body 
+        }
+    )
+    if ( $res.body.errors? | is-not-empty ) {
+      log error "failed to create roles"
+      log error $"request.body: ($res.body | to json)"
+      exit 1
+    }
+
+    log info "successfully created roles"
+  }
 }
 
 # a function to check if a given url is hosting an elastic instance
