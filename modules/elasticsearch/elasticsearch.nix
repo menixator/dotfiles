@@ -136,7 +136,7 @@ in
 
             properties = mkOption {
               description = ''
-                Role properties. If both the file and the descriptor are provided, the properties will be deep merged into the values in the file.
+                Role properties. If both the file and the properties are provided, the properties will be deep merged into the values in the file.
               '';
               type = lib.types.submodule {
                 freeformType = with lib.types; attrsOf yaml.type;
@@ -166,7 +166,7 @@ in
             };
 
             properties = mkOption {
-              description = "User properties. If both the file and the descriptor are provided, the descriptor will override the config in the files";
+              description = "User properties. If both the file and the properties are provided, the properties will overriden the config in the files";
               type = lib.types.submoduleWith {
                 modules =
 
