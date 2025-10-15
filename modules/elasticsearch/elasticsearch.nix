@@ -1,3 +1,7 @@
+# TODO:
+# - disable the reserved users that are visible from the users api but not in enabledReservedUsers
+# - option to disable users instead of delete
+# - assert that at least one source of password is available
 {
   config,
   lib,
