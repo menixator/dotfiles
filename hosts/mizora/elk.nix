@@ -79,7 +79,7 @@ in
     };
 
     auth.roles.hello = {
-      descriptor = {
+      properties = {
         applications = [
           {
             application = "kibana-.kibana";
