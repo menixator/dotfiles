@@ -499,11 +499,8 @@ in
 
         let
           args = {
-            configuration_file = "${configurationFile}";
-            passwords_file = cfg.auth.passwordsFile;
-            enabled_reserved_users = cfg.auth.enabledReservedUsers;
-            inherit (cfg.auth) users;
-            inherit (cfg.auth) roles;
+            configurationFile = "${configurationFile}";
+            inherit (cfg) auth;
           };
           argsFile = pkgs.writeText "elastic-create-users-args.json" (builtins.toJSON args);
         in
