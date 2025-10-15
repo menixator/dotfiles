@@ -156,7 +156,7 @@ in
             };
 
             properties = mkOption {
-              description = "User properties. If both the file and the properties are provided, the properties will overriden the config in the files";
+              description = "User properties. If both the file and the properties are provided, this option will override the config in the propertiesFile";
               type = lib.types.submoduleWith {
                 modules =
 
