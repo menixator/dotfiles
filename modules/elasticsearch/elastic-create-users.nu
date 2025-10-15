@@ -26,27 +26,40 @@ def main [variables_file: string] {
 
   let auth = open-yaml-or-json "passwords" $variables.auth.passwordsFile | transpose | rename name password
 
-  if ( ( $auth | where name == "elastic" | is-empty) and ( $auth | where name not-in $BUILT_IN_USERS )) {
-    log error $"a password for the user 'elastic' is required to be set to setup normal users. no password for 'elastic' was found in '($variables.auth.passwordsFile)'"
+  let is_elastic_user_enabled = "elastic" in $variables.auth.enabledReservedUsers;
+  let elastic_credentials = if $is_elastic_user_enabled {
+    $auth | where name == "elastic" | get 0
+  } else {
+    null 
+  }
+  let has_elastic_password = $is_elastic_user_enabled and ($elastic_credentials | is-not-empty)
+
+  let elastic_password_required = (
+    ($variables.auth.roles | is-not-empty)
+    or ($variables.auth.users | is-not-empty)
+  )
+
+  if ( ( not $has_elastic_password ) and  $elastic_password_required  ) {
+    log error $"a password for the user 'elastic' is required to be set to setup normal users and roles. no password for 'elastic' was found in '($variables.auth.passwordsFile)'"
     exit 1
   }
 
   let url = find-elasticsearch $variables.configurationFile
 
+  let reserved_users_no_password = $variables.auth.enabledReservedUsers where $it not-int ($auth | columns) 
 
-  $auth | where name in $BUILT_IN_USERS | each {|user|
-    let res = echo $"($user.password)\n($user.password)" | elasticsearch-reset-password -b -i -u $user.name --url $url | complete
-    
-    if $res.exit_code == 0 {
-      log info $"updated the password of '($user.name)' successfully"
-    } else {
-      log error $"failed to update the password of '($user.name)'"
-      print $res
-      exit 1
-    }
+  if ($reserved_users_no_password | is-not-empty ) {
+    log error $"some reserved users ($reserved_users_no_password) have no password provided."
+    exit 1
+  }
+  
+  if ($has_elastic_password) {
+    ($auth | where name == "elastic") | elastic-reset-password-cli  $url
+    ($auth | where name in $BUILT_IN_USERS and name != "elastic" and name in $variables.auth.enabledReservedUsers ) | elastic-reset-password-http $url $elastic_credentials
+  } else {
+    ($auth | where name in $BUILT_IN_USERS and name in $variables.auth.enabledReservedUsers) | elastic-reset-password-cli $url
   }
 
-  let elastic_credentials = $auth | where name == "elastic" | get 0
 
   let res = (
     http get 
@@ -121,6 +134,38 @@ def main [variables_file: string] {
     }
 
     log info "successfully created roles"
+  }
+}
+
+def elastic-reset-password-cli [url:string] {
+   $in | each {|user|
+    log info $"updating the password of '($user.name)' via elastic-reset-password"
+    let res = echo $"($user.password)\n($user.password)" | elasticsearch-reset-password -b -i -u $user.name --url $url | complete
+    
+    if $res.exit_code == 0 {
+      log info $"updated the password of '($user.name)' successfully"
+    } else {
+      log error $"failed to update the password of '($user.name)'"
+      print $res
+      exit 1
+    }
+  }
+}
+
+def elastic-reset-password-http [url:string credentials:record] {
+  $in | each {|user|
+    log info $"updating the password of '($user.name)' via http api"
+    let res = (
+      http post 
+        --insecure 
+        --full 
+        --user $credentials.name --password $credentials.password 
+        --content-type application/json 
+        ( $url | url parse | update path ("/_security/user" | path join $user.name | path join "_password") | url join )
+        {
+          password: $user.password
+        }
+    )
   }
 }
 
