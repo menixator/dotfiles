@@ -130,7 +130,7 @@ in
           options = {
             propertiesFile = mkOption {
               description = "Load properties from a file. Can be either yaml or json. YAML parsing will be tried first. If it fails, json will be tried. The extension will be respected.";
-              type = types.nullOr type.str;
+              type = types.nullOr types.str;
               default = null;
             };
 
