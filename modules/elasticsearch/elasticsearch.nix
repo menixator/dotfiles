@@ -111,7 +111,7 @@ in
     auth.enabledReservedUsers = mkOption {
       description = "List of reserved users to enable. Passwords are expected to be in services.elasticsearch.auth.passwordsFile";
       type = types.listOf (
-        types.oneOf [
+        types.enum [
           "apm_system"
           "kibana_system"
           "logstash_system"
@@ -478,6 +478,9 @@ in
           args = {
             configuration_file = "${configurationFile}";
             passwords_file = cfg.auth.passwordsFile;
+            enabled_reserved_users = cfg.auth.enabledReservedUsers;
+            inherit (cfg.auth) users;
+            inherit (cfg.auth) roles;
           };
           argsFile = pkgs.writeText "elastic-create-users-args.json" (builtins.toJSON args);
         in
