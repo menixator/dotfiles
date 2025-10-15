@@ -379,8 +379,17 @@ in
           '';
         }
       ]
-
-    );
+    )
+    ++ [
+      {
+        assertion =
+          (cfg.auth.roles != { } || cfg.auth.users != { })
+          -> ((builtins.elem "elastic" cfg.auth.enabledReservedUsers) && cfg.auth.passwordsFile != null);
+        message = ''
+          To setup up auth, you have to enable the "elastic" user and provide a password for it through `services.elasticsearch.auth.passwordsFile'
+        '';
+      }
+    ];
 
     services.elasticsearch.entitlementPolicies =
 
