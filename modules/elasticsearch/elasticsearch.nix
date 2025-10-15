@@ -374,7 +374,7 @@ in
           assertion = (builtins.length usersWithPasswordsSpecified) == 0;
           message = ''
             Setting the password for an Elasticsearch user in nix config will move it to the nix store and is therefore unsafe.
-              Use one of the alternatives: services.auth.users.<name>.{propertiesFile, passwordFile} and remove the following options:
+              Use one of the alternatives: services.auth.passwordsFile or services.auth.users.<name>.{propertiesFile, passwordFile} and remove the following options:
             ${lib.strings.concatStringsSep "\n" usersWithPasswordsSpecified}
           '';
         }
