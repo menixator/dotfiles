@@ -19,18 +19,6 @@ let
   loggingConfigFilename = "log4j2.properties";
   loggingConfigFile = javaProperties.generate loggingConfigFilename cfg.logging;
 
-  mkDisallowedOptionModule =
-    prefix: optionName: justification:
-    { options, ... }:
-    {
-      options = setAttrByPath optionName (mkOption {
-        visible = false;
-        apply =
-          _x:
-          throw "Setting the option `${showOption (prefix ++ optionName)}' is disallowed. ${justification}";
-      });
-    };
-
   # deadnix: skip
   esPlugins = pkgs.buildEnv {
     name = "elasticsearch-plugins";
@@ -176,11 +164,6 @@ in
                     {
                       freeformType = with lib.types; attrsOf yaml.type;
                     }
-
-                    (mkDisallowedOptionModule [ "services" "elasticsearch" "auth" "users" "<name>" ] [ "password" ] ''
-                      Setting the password in nix config will move it to the nix store and is therefore unsafe.
-                      Use one of the alternatives: services.auth.users.<name>.{file, passwordFile, passwordEnv}
-                    '')
                   ];
               };
 
@@ -368,7 +351,36 @@ in
           Turning on `services.elasticsearch.config.xpack.security.http.ssl.enabled` requires `http.publish_host` to be defined and resolvable.
         '';
       }
-    ];
+    ]
+    ++ (
+
+      let
+        usersWithPasswordsSpecified = lib.pipe cfg.auth.users [
+          (lib.attrsets.filterAttrs (
+            _:
+            (lib.attrsets.hasAttrByPath [
+              "properties"
+              "password"
+            ])
+          ))
+          (lib.attrsets.mapAttrsToList (username: _: username))
+          (lib.lists.map (username: "     services.elasticsearch.auth.users.${username}.properties.password"))
+        ];
+      in
+
+      [
+
+        {
+          assertion = (builtins.length usersWithPasswordsSpecified) == 0;
+          message = ''
+            Setting the elasticsearch password in nix config will move it to the nix store and is therefore unsafe.
+              Use one of the alternatives: services.auth.users.<name>.{propertiesFile, passwordFile} and remove the following options:
+            ${lib.strings.concatStringsSep "\n" usersWithPasswordsSpecified}
+          '';
+        }
+      ]
+
+    );
 
     services.elasticsearch.entitlementPolicies =
 
