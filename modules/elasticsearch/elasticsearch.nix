@@ -589,7 +589,7 @@ in
 
                 print $"final url: ($url)"
 
-                let auth = open "{cfg.auth.passwordsFile}"  | transpose | rename name password
+                let auth = open "${cfg.auth.passwordsFile}"  | transpose | rename name password
 
                 $auth | each {|user|
                   let res = echo $"($user.password)\n($user.password)" | elasticsearch-reset-password -b -i -u $user.name --url $url | complete
