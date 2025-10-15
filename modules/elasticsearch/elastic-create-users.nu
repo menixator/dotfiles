@@ -138,6 +138,41 @@ def main [variables_file: string] {
   }
 
   # user management
+
+  let res = (
+    http get 
+      --insecure 
+      --full 
+      --user $elastic_credentials.name --password $elastic_credentials.password 
+      ($url | url parse | update path "/_security/user" | url join)
+  )
+  
+
+  let managed_users_to_delete = (
+    $res 
+    | get body 
+    | transpose name properties 
+    | where properties.metadata?.managedBy? == "nix" 
+    | get name 
+    | where $it not-in ( $variables.auth.users | columns)
+  )
+
+
+  if ( $managed_users_to_delete | is-not-empty ) {
+    log info $"deleting the users: ($managed_users_to_delete)"
+    $managed_roles_to_delete | each {|user_name| {
+      let res = (
+        http delete 
+          --insecure 
+          --full 
+          --user $elastic_credentials.name --password $elastic_credentials.password 
+          --content-type application/json 
+          ( $url | url parse | update path "/_security/user" | path join $user_name | url join )
+      )
+    }}
+    log info "successfully deleted the users"
+  }
+
   $variables.auth.users | transpose | rename name config | each {|user|
     let propertiesFromFile = if ( $user.config.propertiesFile | is-not-empty ) { open-yaml-or-json $"properties file for '($user.name)'" $user.config.propertiesFile } else { {} }
     let passwordFromFile = if ( $user.config.propertiesFile | is-not-empty ) { open --raw $user.config.passwordFile } else { null }
