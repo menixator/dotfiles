@@ -17,7 +17,7 @@ const BUILT_IN_USERS = [
 def main [variables_file: string] {
   log info $"loading variables from '($variables_file)'"
 
-  if not ($variables_file | path exists) {
+  if ( not ($variables_file | path exists)) {
     log error "variables file does not exist"
     exit 1
   }
@@ -46,7 +46,7 @@ def main [variables_file: string] {
 
   let url = find-elasticsearch $variables.configurationFile
 
-  let reserved_users_no_password = $variables.auth.enabledReservedUsers where $it not-int ($auth | columns) 
+  let reserved_users_no_password = $variables.auth.enabledReservedUsers | where $it not-in ($auth | get name) 
 
   if ($reserved_users_no_password | is-not-empty ) {
     log error $"some reserved users ($reserved_users_no_password) have no password provided."
@@ -61,6 +61,7 @@ def main [variables_file: string] {
   }
 
 
+  # role management
   let res = (
     http get 
       --insecure 
@@ -135,6 +136,35 @@ def main [variables_file: string] {
 
     log info "successfully created roles"
   }
+
+  # user management
+  $variables.auth.users | transpose | rename name config | each {|user|
+    let propertiesFromFile = if ( $user.config.propertiesFile | is-not-empty ) { open-yaml-or-json $"properties file for '($user.name)'" $user.config.propertiesFile } else { {} }
+    let passwordFromFile = if ( $user.config.propertiesFile | is-not-empty ) { open --raw $user.config.passwordFile } else { null }
+    let properties = $user.config.properties 
+
+    if (not (($propertiesFromFile.password? | is-not-empty) xor ($passwordFromFile | is-not-empty) xor ($auth | where name == $user.name | is-not-empty) )) {
+      log error $"user '($user.name)' has passwords specified from multiple sources. Check auth.users.\"($user.name)\".passwordsFile, auth.users.\"($user.name)\".propertiesFile as well as auth.passwordsFile. Use one to configure it"
+      exit 1
+    }
+
+    let final_password = ($auth | where name == $user.name | get 0?.password) | default $passwordFromFile | default $properties.password?
+
+    if ($final_password | is-empty ) {
+      log error $"user '($user.name)' has no password provided"
+      exit 1
+    }
+
+    elastic-create-or-update-user $url $elastic_credentials $user.name (
+    $propertiesFromFile | merge deep $properties | merge deep {
+      password: $final_password,
+      metadata: {
+        managedBy: "nix"
+      }
+    }
+    )
+
+  }
 }
 
 def elastic-reset-password-cli [url:string] {
@@ -150,6 +180,19 @@ def elastic-reset-password-cli [url:string] {
       exit 1
     }
   }
+}
+
+def elastic-create-or-update-user [url:string credentials:record user_name:string properties:record] {
+  log info $"creating/updating '($user_name)' via http api"
+  let res = (
+    http post 
+      --insecure 
+      --full 
+      --user $credentials.name --password $credentials.password 
+      --content-type application/json 
+      ( $url | url parse | update path ("/_security/user" | path join $user_name ) | url join )
+      $properties
+  )
 }
 
 def elastic-reset-password-http [url:string credentials:record] {
