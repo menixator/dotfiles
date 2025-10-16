@@ -2,6 +2,7 @@
 # - disable the reserved users that are visible from the users api but not in enabledReservedUsers
 # - option to disable users instead of delete
 # - assert that at least one source of password is available
+# - build from source or use the debian package to
 {
   config,
   lib,
@@ -74,7 +75,7 @@ in
 
     package = mkOption {
       description = "Elasticsearch package to use.";
-      default = pkgs.callPackage "${self}/pkgs/elasticsearch.nix" { };
+      default = pkgs.callPackage "${self}/pkgs/elasticsearch-deb.nix" { };
       defaultText = literalExpression "pkgs.elasticsearch";
       type = types.package;
     };
