@@ -332,6 +332,8 @@ def find-elasticsearch [configuration_file: string] {
 
   # when ssl is enabled, this property should be true
   let use_https = ($config | get xpack?.security?.http?.ssl?.enabled? | default false)
+
+  # TODO: http.publish_host can be null
   let https_host = ($config | get http?.publish_host | default null)
   if $https_host == null {
     print "if `xpack.security.http.ssl.enabled` is `true`, an `http.publish_host` is required to configure users"
