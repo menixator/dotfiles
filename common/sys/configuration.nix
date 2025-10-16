@@ -74,6 +74,7 @@
       # Deduplicate and optimize nix store
       auto-optimise-store = true;
 
+      # https://nix.dev/manual/nix/latest/command-ref/conf-file#conf-use-xdg-base-directories
       use-xdg-base-directories = true;
 
       #nix-community.cachix.org is for nix community gh repos
