@@ -1,7 +1,6 @@
 {
   pkgs,
   self,
-  topiary,
   ...
 }:
 
@@ -12,6 +11,7 @@ in
   imports = [
     ./librewolf.nix
     ./hyprland.nix
+    ./topiary.nix
   ];
 
   home.packages = with pkgs; [
@@ -20,7 +20,6 @@ in
     wl-clipboard
     (pkgs.callPackage "${self}/pkgs/json-to-nix/json-to-nix.nix" { })
     claude-code
-    topiary.packages.${pkgs.system}.default
   ];
 
   programs.mpv.enable = true;
