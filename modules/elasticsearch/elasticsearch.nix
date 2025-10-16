@@ -532,8 +532,12 @@ in
         ES_HOME = cfg.paths.home;
         ES_JAVA_OPTS = lib.strings.escapeShellArgs cfg.extraJavaOptions;
         ES_PATH_CONF = cfg.paths.config;
+        ES_SD_NOTIFY = "true";
+        # todo: set PID_DIR
       };
       serviceConfig = {
+        Type = "notify";
+        NotifyAccess = "all";
         ExecStart = "${cfg.package}/bin/elasticsearch ${toString cfg.extraCmdLineOptions}";
         User = "elasticsearch";
         StateDirectory = "elasticsearch";
