@@ -20,6 +20,7 @@
     ./ulogd.nix
     "${self}/modules/firewall.nix"
     ./elk.nix
+    ./nix-log.nix
   ];
   programs.steam = {
 
