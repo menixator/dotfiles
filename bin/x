@@ -1,28 +1,23 @@
-#!/usr/bin/env -S nix shell bleeding#nushell --command 'nu'
-
+#!/usr/bin/env nu
 
 def "main meta" [] {
   let meta = {}
-  | upsert build_timestamp    (date now | format date "%Y-%m-%dT%H:%M:%S%z")
-  | upsert deployed_by        $env.USER
-  | upsert current_branch     (git rev-parse --abbrev-ref HEAD)
-  | upsert hostname           (sys host | get hostname)
-  | upsert uncommited_files   (git status --porcelain=v1 | lines)
+  | upsert build_timestamp (date now | format date "%Y-%m-%dT%H:%M:%S%z")
+  | upsert deployed_by $env.USER
+  | upsert current_branch (git rev-parse --abbrev-ref HEAD)
+  | upsert hostname (sys host | get hostname)
+  | upsert uncommited_files (git status --porcelain=v1 | lines)
 
   $meta
-
 }
 
-def run-command [name:string, ...args:any] {
+def run-command [name: string ...args: any] {
 
   run-external $name ...$args
-
-
 }
 
-
 def "main update" [] {
-  let git_root = ( git rev-parse --show-toplevel )
+  let git_root = (git rev-parse --show-toplevel)
   print $"updating lockfile at ($git_root)/flake.json"
 }
 
@@ -39,33 +34,29 @@ def "main deploy" [
   deployment: string
   --no-deploy-rs
   # don't use deploy-rs
-  
+
   --skip-checks
   # passes --skip-checks to deploy-rs
 
   --remote-build
-  ] {
-    let full_deployment = (".#" + $deployment)
+] {
+  let full_deployment = (".#" + $deployment)
 
-    if $no_deploy_rs or $deployment == (sys host | get hostname) {
-      return { run-command "sudo" "nixos-rebuild" "switch" "--flake" $full_deployment }
-    }
+  if $no_deploy_rs or $deployment == (sys host | get hostname) {
+    return { run-command "sudo" "nixos-rebuild" "switch" "--flake" $full_deployment }
+  }
 
-
-    let remote_build = $remote_build | 
-      if $deployment == (sys host | get hostname) {
-        default false
-      } else {}
+  let remote_build = $remote_build | if $deployment == (sys host | get hostname) {
+    default false
+  } else { }
 
   let args = [$full_deployment "--remote-build"]
-  | if $skip_checks { append "--skip-checks" } else {}
+  | if $skip_checks { append "--skip-checks" } else { }
 
   print $args
-  
 
   run-external deploy ...$args
 }
-
 
 # formats
 
@@ -76,9 +67,5 @@ def "main fmt" [] {
 export def "main" [] {
 }
 
-
-
 #alias "main" = x;
 #scope commands | where type == "custom"
-
-
