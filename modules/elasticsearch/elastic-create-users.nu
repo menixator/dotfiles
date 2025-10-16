@@ -17,7 +17,7 @@ const BUILT_IN_USERS = [
 def main [variables_file: string] {
   log info $"loading variables from '($variables_file)'"
 
-  if ( not ($variables_file | path exists)) {
+  if (not ($variables_file | path exists)) {
     log error "variables file does not exist"
     exit 1
   }
@@ -30,7 +30,7 @@ def main [variables_file: string] {
   let elastic_credentials = if $is_elastic_user_enabled {
     $auth | where name == "elastic" | get 0
   } else {
-    null 
+    null
   }
   let has_elastic_password = $is_elastic_user_enabled and ($elastic_credentials | is-not-empty)
 
@@ -39,63 +39,60 @@ def main [variables_file: string] {
     or ($variables.auth.users | is-not-empty)
   )
 
-  if ( ( not $has_elastic_password ) and  $elastic_password_required  ) {
+  if ((not $has_elastic_password) and $elastic_password_required) {
     log error $"a password for the user 'elastic' is required to be set to setup normal users and roles. no password for 'elastic' was found in '($variables.auth.passwordsFile)'"
     exit 1
   }
 
   let url = find-elasticsearch $variables.configurationFile
 
-  let reserved_users_no_password = $variables.auth.enabledReservedUsers | where $it not-in ($auth | get name) 
+  let reserved_users_no_password = $variables.auth.enabledReservedUsers | where $it not-in ($auth | get name)
 
-  if ($reserved_users_no_password | is-not-empty ) {
+  if ($reserved_users_no_password | is-not-empty) {
     log error $"some reserved users ($reserved_users_no_password) have no password provided."
     exit 1
   }
-  
+
   if ($has_elastic_password) {
-    ($auth | where name == "elastic") | elastic-reset-password-cli  $url
-    ($auth | where name in $BUILT_IN_USERS and name != "elastic" and name in $variables.auth.enabledReservedUsers ) | elastic-reset-password-http $url $elastic_credentials
+    ($auth | where name == "elastic") | elastic-reset-password-cli $url
+    ($auth | where name in $BUILT_IN_USERS and name != "elastic" and name in $variables.auth.enabledReservedUsers) | elastic-reset-password-http $url $elastic_credentials
   } else {
     ($auth | where name in $BUILT_IN_USERS and name in $variables.auth.enabledReservedUsers) | elastic-reset-password-cli $url
   }
 
-
   # role management
   let res = (
-    http get 
-      --insecure 
-      --full 
-      --user $elastic_credentials.name --password $elastic_credentials.password 
-      ($url | url parse | update path "/_security/role" | url join)
+    http get
+    --insecure
+    --full
+    --user $elastic_credentials.name --password $elastic_credentials.password
+    ($url | url parse | update path "/_security/role" | url join)
   )
-  
 
   let managed_roles_to_delete = (
-    $res 
-    | get body 
-    | transpose name properties 
-    | where properties.metadata?.managedBy? == "nix" 
-    | get name 
-    | where $it not-in ( $variables.auth.roles | columns)
+    $res
+    | get body
+    | transpose name properties
+    | where properties.metadata?.managedBy? == "nix"
+    | get name
+    | where $it not-in ($variables.auth.roles | columns)
   )
 
-
-  if ( $managed_roles_to_delete | is-not-empty ) {
+  if ($managed_roles_to_delete | is-not-empty) {
     log info $"deleting the roles: ($managed_roles_to_delete)"
     let res = (
-      http delete 
-        --insecure 
-        --full 
-        --user $elastic_credentials.name --password $elastic_credentials.password 
-        --content-type application/json 
-        --data {
-          names: $managed_roles_to_delete
-        }
-        ( $url | url parse | update path "/_security/role" | url join )
+      http delete
+      --insecure
+      --full
+      --user $elastic_credentials.name --password $elastic_credentials.password
+      --content-type application/json
+      --data {
+        names: $managed_roles_to_delete
+      }
+      ($url | url parse | update path "/_security/role" | url join)
     )
 
-    if ( $res.body.errors? | is-not-empty ) {
+    if ($res.body.errors? | is-not-empty) {
       log error "failed to delete roles"
       log error $"request.body: ($res.body | to json)"
       exit 1
@@ -106,29 +103,28 @@ def main [variables_file: string] {
 
   if ($variables.auth.roles | is-not-empty) {
     #  bulk create/update roles was added in 8.15.0
-    let bulk_create_roles_body = $variables.auth.roles | transpose  | rename name config | update config {|role|
+    let bulk_create_roles_body = $variables.auth.roles | transpose | rename name config | update config {|role|
       let role_properties_from_file = if $role.config.propertiesFile != null {
-        open-yaml-or-json $"role properties for '($role.name)'" $role.config.propertiesFile 
+        open-yaml-or-json $"role properties for '($role.name)'" $role.config.propertiesFile
       } else { {} }
 
-       $role_properties_from_file | merge deep $role.config.properties | merge deep { metadata : { managedBy: "nix" } }
+      $role_properties_from_file | merge deep $role.config.properties | merge deep {metadata : {managedBy: "nix"}}
     } | transpose --ignore-titles -r -d
 
     let bulk_create_roles_url = $url | url parse | update path "/_security/role" | url join
 
-
     let res = (
-      http post 
-        --insecure 
-        --full 
-        --user $elastic_credentials.name --password $elastic_credentials.password 
-        --content-type application/json 
-        $bulk_create_roles_url 
-        {
-          roles: $bulk_create_roles_body 
-        }
+      http post
+      --insecure
+      --full
+      --user $elastic_credentials.name --password $elastic_credentials.password
+      --content-type application/json
+      $bulk_create_roles_url
+      {
+        roles: $bulk_create_roles_body
+      }
     )
-    if ( $res.body.errors? | is-not-empty ) {
+    if ($res.body.errors? | is-not-empty) {
       log error "failed to create roles"
       log error $"request.body: ($res.body | to json)"
       exit 1
@@ -140,73 +136,72 @@ def main [variables_file: string] {
   # user management
 
   let res = (
-    http get 
-      --insecure 
-      --full 
-      --user $elastic_credentials.name --password $elastic_credentials.password 
-      ($url | url parse | update path "/_security/user" | url join)
+    http get
+    --insecure
+    --full
+    --user $elastic_credentials.name --password $elastic_credentials.password
+    ($url | url parse | update path "/_security/user" | url join)
   )
-  
 
   let managed_users_to_delete = (
-    $res 
-    | get body 
-    | transpose name properties 
-    | where properties.metadata?.managedBy? == "nix" 
-    | get name 
-    | where $it not-in ( $variables.auth.users | columns)
+    $res
+    | get body
+    | transpose name properties
+    | where properties.metadata?.managedBy? == "nix"
+    | get name
+    | where $it not-in ($variables.auth.users | columns)
   )
 
-
-  if ( $managed_users_to_delete | is-not-empty ) {
+  if ($managed_users_to_delete | is-not-empty) {
     log info $"deleting the users: ($managed_users_to_delete)"
-    $managed_roles_to_delete | each {|user_name| {
-      let res = (
-        http delete 
-          --insecure 
-          --full 
-          --user $elastic_credentials.name --password $elastic_credentials.password 
-          --content-type application/json 
-          ( $url | url parse | update path "/_security/user" | path join $user_name | url join )
-      )
-    }}
+    $managed_roles_to_delete | each {|user_name|
+      {
+        let res = (
+          http delete
+          --insecure
+          --full
+          --user $elastic_credentials.name --password $elastic_credentials.password
+          --content-type application/json
+          ($url | url parse | update path "/_security/user" | path join $user_name | url join)
+        )
+      }
+    }
     log info "successfully deleted the users"
   }
 
   $variables.auth.users | transpose | rename name config | each {|user|
-    let propertiesFromFile = if ( $user.config.propertiesFile | is-not-empty ) { open-yaml-or-json $"properties file for '($user.name)'" $user.config.propertiesFile } else { {} }
-    let passwordFromFile = if ( $user.config.propertiesFile | is-not-empty ) { open --raw $user.config.passwordFile } else { null }
-    let properties = $user.config.properties 
+    let propertiesFromFile = if ($user.config.propertiesFile | is-not-empty) { open-yaml-or-json $"properties file for '($user.name)'" $user.config.propertiesFile } else { {} }
+    let passwordFromFile = if ($user.config.propertiesFile | is-not-empty) { open --raw $user.config.passwordFile } else { null }
+    let properties = $user.config.properties
 
-    if (not (($propertiesFromFile.password? | is-not-empty) xor ($passwordFromFile | is-not-empty) xor ($auth | where name == $user.name | is-not-empty) )) {
+    if (not (($propertiesFromFile.password? | is-not-empty) xor ($passwordFromFile | is-not-empty) xor ($auth | where name == $user.name | is-not-empty))) {
       log error $"user '($user.name)' has passwords specified from multiple sources. Check auth.users.\"($user.name)\".passwordsFile, auth.users.\"($user.name)\".propertiesFile as well as auth.passwordsFile. Use one to configure it"
       exit 1
     }
 
     let final_password = ($auth | where name == $user.name | get 0?.password) | default $passwordFromFile | default $properties.password?
 
-    if ($final_password | is-empty ) {
+    if ($final_password | is-empty) {
       log error $"user '($user.name)' has no password provided"
       exit 1
     }
 
     elastic-create-or-update-user $url $elastic_credentials $user.name (
-    $propertiesFromFile | merge deep $properties | merge deep {
-      password: $final_password,
-      metadata: {
-        managedBy: "nix"
+      $propertiesFromFile | merge deep $properties | merge deep {
+        password: $final_password
+        metadata: {
+          managedBy: "nix"
+        }
       }
-    }
     )
-
   }
 }
 
-def elastic-reset-password-cli [url:string] {
-   $in | each {|user|
+def elastic-reset-password-cli [url: string] {
+  $in | each {|user|
     log info $"updating the password of '($user.name)' via elastic-reset-password"
     let res = echo $"($user.password)\n($user.password)" | elasticsearch-reset-password -b -i -u $user.name --url $url | complete
-    
+
     if $res.exit_code == 0 {
       log info $"updated the password of '($user.name)' successfully"
     } else {
@@ -217,53 +212,53 @@ def elastic-reset-password-cli [url:string] {
   }
 }
 
-def elastic-create-or-update-user [url:string credentials:record user_name:string properties:record] {
+def elastic-create-or-update-user [url: string credentials: record user_name: string properties: record] {
   log info $"creating/updating '($user_name)' via http api"
   let res = (
-    http post 
-      --insecure 
-      --full 
-      --user $credentials.name --password $credentials.password 
-      --content-type application/json 
-      ( $url | url parse | update path ("/_security/user" | path join $user_name ) | url join )
-      $properties
+    http post
+    --insecure
+    --full
+    --user $credentials.name --password $credentials.password
+    --content-type application/json
+    ($url | url parse | update path ("/_security/user" | path join $user_name) | url join)
+    $properties
   )
 }
 
-def elastic-reset-password-http [url:string credentials:record] {
+def elastic-reset-password-http [url: string credentials: record] {
   $in | each {|user|
     log info $"updating the password of '($user.name)' via http api"
     let res = (
-      http post 
-        --insecure 
-        --full 
-        --user $credentials.name --password $credentials.password 
-        --content-type application/json 
-        ( $url | url parse | update path ("/_security/user" | path join $user.name | path join "_password") | url join )
-        {
-          password: $user.password
-        }
+      http post
+      --insecure
+      --full
+      --user $credentials.name --password $credentials.password
+      --content-type application/json
+      ($url | url parse | update path ("/_security/user" | path join $user.name | path join "_password") | url join)
+      {
+        password: $user.password
+      }
     )
   }
 }
 
 # a function to check if a given url is hosting an elastic instance
-def is-elasticsearch [url:string] { 
-    try {
-      print checking $url
-      let res = http get --insecure --max-time 1sec --full --allow-errors $url
-      # if its a successful request and 401 is returned, its likely elastic
-      if $res.status == 401 { "yes" } else { "no" }
-    } catch {|err|
-      match $err.msg {
-        "Network failure" => { "maybe"} 
-        # I/O errors will be thrown on elastic's transport port
-        "I/O error" => { "no"} 
-      }
+def is-elasticsearch [url: string] {
+  try {
+    print checking $url
+    let res = http get --insecure --max-time 1sec --full --allow-errors $url
+    # if its a successful request and 401 is returned, its likely elastic
+    if $res.status == 401 { "yes" } else { "no" }
+  } catch {|err|
+    match $err.msg {
+      "Network failure" => { "maybe" }
+      # I/O errors will be thrown on elastic's transport port
+      "I/O error" => { "no" }
     }
+  }
 }
 
-def open-yaml-or-json [ type:string, file: string ] {
+def open-yaml-or-json [type: string file: string] {
   log info $"loading ($type) from '($file)'"
 
   if not ($file | path exists) {
@@ -281,7 +276,7 @@ def open-yaml-or-json [ type:string, file: string ] {
 
   let file_type = $parsed_file_path | get extension | str downcase
 
-  if ($file_type | is-not-empty ) {
+  if ($file_type | is-not-empty) {
     log info $"file '($file)' has extension ($file_type)"
   }
 
@@ -289,7 +284,7 @@ def open-yaml-or-json [ type:string, file: string ] {
     "yaml" | "json" => {
       try {
         let file_data = open $file
-      } catch {|err| 
+      } catch {|err|
         log error $"failed to open '($file)'"
         error make $err
       }
@@ -298,10 +293,10 @@ def open-yaml-or-json [ type:string, file: string ] {
     _ => {
       let file_data_as_json = try {
         log info $"trying to open file '($file)' as json"
-        let file_data_as_json = open --raw $file | from json 
+        let file_data_as_json = open --raw $file | from json
         log info $"successfully opened file '($file)' as json"
         $file_data_as_json
-      } catch {|err| 
+      } catch {|err|
         log error $"failed to open file '($file)' as json due to '($err.message)'"
         null
       }
@@ -314,7 +309,7 @@ def open-yaml-or-json [ type:string, file: string ] {
         let file_data_as_yaml = open --raw $file | from yaml
         log info $"successfully opened file '($file)' as yaml"
         $file_data_as_json
-      } catch {|err| 
+      } catch {|err|
         log error $"failed to open file '($file)' as yaml due to '($err.message)'"
         log error $err.rendered
         null
@@ -323,7 +318,6 @@ def open-yaml-or-json [ type:string, file: string ] {
       if $file_data_as_yaml != null {
         return $file_data_as_yaml
       }
-
 
       log error $"failed to open file '($file)' as yaml or json"
       exit 1
@@ -348,9 +342,9 @@ def find-elasticsearch [configuration_file: string] {
 
   # find the host that elastic is listening at
   # defaulting to other config keys that can also set it
-  let http_host = ($config | get http?.bind_host?) |  default ($config | get http?.host?) | default ($config | get network?.bind_host?) | default ($config | get network?.host?) | default null
+  let http_host = ($config | get http?.bind_host?) | default ($config | get http?.host?) | default ($config | get network?.bind_host?) | default ($config | get network?.host?) | default null
   # find http port. Defaulting to 9200-9300 which is elastic's default
-  let http_port = ($config | get http?.port?) | default "9200-9300"         
+  let http_port = ($config | get http?.port?) | default "9200-9300"
 
   # parsing the port/port-range
   let port_parse_result = $http_port | into string | parse --regex r#'^(?<port>\d+)$|^(?<start>\d+)\s*-\s*(?<end>\d+)$'# | get 0? | default null;
@@ -363,9 +357,9 @@ def find-elasticsearch [configuration_file: string] {
   # convert it to an object
   let final_http_port = do {
     if ($port_parse_result.port | is-empty) {
-      $port_parse_result | reject port | merge { type: "port-range" }
+      $port_parse_result | reject port | merge {type: "port-range"}
     } else {
-      $port_parse_result | reject start end | merge { type: "port" }
+      $port_parse_result | reject start end | merge {type: "port"}
     }
   }
 
@@ -380,25 +374,25 @@ def find-elasticsearch [configuration_file: string] {
       exit 1
     }
     # parse ss output
-    let ports = $res.stdout 
-        | from ssv --minimum-spaces 1  
-        | rename state rx-q tx-q local peer 
-        | select local 
-        | each {
-          $in.local | parse --regex "^(?<ip>.+):(?<port>.+)$" 
-        } 
-        | each { into record }
-        # map ipv4-mapped-ipv6 addresses back into ipv4
-        | update ip {|row|
-          $row.ip | parse "[::ffff:{host}]" | get 0?.host? | default $row.ip
-        }
+    let ports = $res.stdout
+    | from ssv --minimum-spaces 1
+    | rename state rx-q tx-q local peer
+    | select local
+    | each {
+      $in.local | parse --regex "^(?<ip>.+):(?<port>.+)$"
+    }
+    | each { into record }
+    # map ipv4-mapped-ipv6 addresses back into ipv4
+    | update ip {|row|
+      $row.ip | parse "[::ffff:{host}]" | get 0?.host? | default $row.ip
+    }
 
     # filter the addresses it could potentially be.
     let candidate_addrs = $ports | filter {|addr|
       let port = $addr.port
       if $final_http_port.type == "port" and $final_http_port.port == $port {
         return true
-      } else if $final_http_port.type == "port-range" and $port >= $final_http_port.start  and $port < $final_http_port.end {
+      } else if $final_http_port.type == "port-range" and $port >= $final_http_port.start and $port < $final_http_port.end {
         return true
       }
       return false
@@ -407,13 +401,13 @@ def find-elasticsearch [configuration_file: string] {
     let rejected_clone = $rejected
 
     # check if any of the listening ports are http
-    let results = $candidate_addrs 
-      | upsert host { |addr| $"(if $proto == "https" { $https_host } else { $addr.ip }):($addr.port)" } 
-      # do not try an already rejected option
-      | filter {|candidate| not ( $candidate.host in $rejected_clone )} 
-      | upsert is-elasticsearch {|candidate|
-        is-elasticsearch $"($proto)://($candidate.host)"
-      }
+    let results = $candidate_addrs
+    | upsert host {|addr| $"(if $proto == "https" { $https_host } else { $addr.ip }):($addr.port)" }
+    # do not try an already rejected option
+    | filter {|candidate| not ($candidate.host in $rejected_clone) }
+    | upsert is-elasticsearch {|candidate|
+      is-elasticsearch $"($proto)://($candidate.host)"
+    }
 
     # get the first candidate
     let potential_candidate = $results | where is-elasticsearch == "yes" | get 0?.host? | default null
