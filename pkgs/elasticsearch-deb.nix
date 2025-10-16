@@ -72,6 +72,8 @@ stdenv.mkDerivation rec {
 
       mv usr/share/elasticsearch $out/libexec/elasticsearch
 
+      mv etc/elasticsearch/jvm.options $out/libexec/elasticsearch
+
       substituteInPlace $out/libexec/elasticsearch/bin/elasticsearch-env --replace \
         "ES_CLASSPATH=\"\$ES_HOME/lib/*\"" \
         "ES_CLASSPATH=\"$out/libexec/elasticsearch/lib/*\"" \
