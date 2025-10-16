@@ -521,6 +521,7 @@
           packages = with pkgs; [
             nil
             nushell
+            treefmtEval.${system}.config.build.wrapper
           ];
           buildInputs = [ ];
           shellHook = self.checks.${system}.pre-commit-check.shellHook + ''
