@@ -623,7 +623,7 @@ in
       };
 
       "${cfg.paths.config}/jvm.options"."L+" = {
-        argument = "${cfg.package}/config/jvm.options";
+        argument = "${cfg.package}/libexec/elasticsearch/jvm.options";
       };
 
       "${cfg.paths.config}/elasticsearch.yml"."L+" = {
