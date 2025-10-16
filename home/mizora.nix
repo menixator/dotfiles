@@ -1,6 +1,7 @@
 {
   pkgs,
   self,
+  topiary,
   ...
 }:
 
@@ -19,6 +20,7 @@ in
     wl-clipboard
     (pkgs.callPackage "${self}/pkgs/json-to-nix/json-to-nix.nix" { })
     claude-code
+    topiary.packages.${pkgs.system}.default
   ];
 
   programs.mpv.enable = true;

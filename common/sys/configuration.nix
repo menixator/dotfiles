@@ -77,13 +77,20 @@
       use-xdg-base-directories = true;
 
       #nix-community.cachix.org is for nix community gh repos
-      substituters = [ "https://nix-community.cachix.org" ];
+      substituters = [
+        "https://nix-community.cachix.org"
+        "https://tweag-topiary.cachix.org"
+      ];
 
-      trusted-substituters = [ "https://nix-community.cachix.org" ];
+      trusted-substituters = [
+        "https://nix-community.cachix.org"
+        "https://tweag-topiary.cachix.org"
+      ];
 
       trusted-public-keys = [
         "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
         "artemis-1:TOp0lzynwiU/+h+eRn+Q6m6nr0fTK9a9ihbdzkU1E9A="
+        "tweag-topiary.cachix.org-1:8TKqya43LAfj4qNHnljLpuBnxAY/YwEBfzo3kzXxNY0="
       ];
     };
   };

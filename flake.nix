@@ -100,6 +100,8 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    topiary.url = "github:tweag/topiary/v0.6.1";
+
   };
 
   outputs =
