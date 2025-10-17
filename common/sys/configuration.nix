@@ -74,6 +74,9 @@
       # Deduplicate and optimize nix store
       auto-optimise-store = true;
 
+      # disable the 'warning: Git tree '<path>' is dirty'
+      warn-dirty = false;
+
       # https://nix.dev/manual/nix/latest/command-ref/conf-file#conf-use-xdg-base-directories
       use-xdg-base-directories = true;
 
