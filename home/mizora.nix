@@ -72,18 +72,17 @@ in
           set -g activity-action other
           set -g bell-action other
 
-          set -g @color_1 "#3b4261"
-          set -g @color_2 "#7aa2f7"
+          set -g @dim_white "#3b4261"
+          set -g @blue_color "#7aa2f7"
           set -g @bg_color "#24283B"
           set -g @comment_color "#565f89"
 
-          set -g mode-style "fg=#{@color_2},bg=#{@color_1}"
+          set -g mode-style "fg=#{@blue_color},bg=#{@dim_white}"
 
-          set -g message-style "fg=#{@color_2},bg=#{@color_1}"
-          set -g message-command-style "fg=#{@color_2},bg=#{@color_1}"
+          set -g message-command-style "fg=#{@blue_color},bg=#{@dim_white}"
 
-          set -g pane-border-style "fg=#{@color_1}"
-          set -g pane-active-border-style "fg=#{@color_2}"
+          set -g pane-border-style "fg=#{@dim_white}"
+          set -g pane-active-border-style "fg=#{@blue_color}"
 
           set -g status "on"
           set -g status-justify "left"
@@ -105,7 +104,7 @@ in
           set -g window-status-style "NONE,fg=#{@comment_color},bg=#{@bg_color}"
 
           set -g window-status-current-format " #W #{p1:window_flags} "
-          set -g window-status-current-style "bg=#{@color_1},fg=white"
+          set -g window-status-current-style "bg=#{@dim_white},fg=white"
 
           # set the background for the command prompt
           set -g message-style "bg=#{@bg_color},fg=white"
