@@ -12,6 +12,8 @@
     ./xdg.nix
   ];
 
+  news.display = "silent";
+
   sops.age.sshKeyPaths = [ "${config.home.homeDirectory}/.ssh/id_ed25519" ];
 
   # maybe install this at the system level?
