@@ -30,6 +30,12 @@ def main [variables_file: string] {
     } else {
       $user
     }
+  } | each {|user| 
+    if ($user.password | str contains "\n") {
+      log error $"user '($user.name)' has a password with a newline. This is invalid."
+      exit 1
+    }
+    $user
   }
 
   let is_elastic_user_enabled = "elastic" in $variables.auth.enabledReservedUsers;
