@@ -519,6 +519,7 @@ in
         ''
           nu ${./elastic-create-users.nu} ${argsFile}
         '';
+      restartIfChanged = true;
     };
 
     # Based on the default elasticsearch  distribution service
