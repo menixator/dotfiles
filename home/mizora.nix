@@ -85,7 +85,7 @@ in
           set -g pane-active-border-style "fg=#{@blue_color}"
 
           set -g status "on"
-          set -g status-justify "left"
+          set -g status-justify "absolute-centre"
 
           set -g status-style "fg=#{@comment_color},bg=#{@bg_color}"
 
