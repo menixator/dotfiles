@@ -79,12 +79,19 @@ def main [variables_file: string] {
         ($url | url parse | update path "/_security/user" | url join)
       )
       | get body
-      | columns
     );
 
-    $BUILT_IN_USERS | where $it in $users and $it not-in $variables.auth.enabledReservedUsers | each {|user_name|
+    let enabled_builtin_users = ($users | transpose name config | where config.enabled == true and name in $BUILT_IN_USERS) | get name
+    let disabled_builtin_users = ($users | transpose name config | where config.enabled == false and name in $BUILT_IN_USERS)  | get name
+    
+    $enabled_builtin_users | where $it not-in $variables.auth.enabledReservedUsers | each {|user_name|
       elastic-disable-user $url $elastic_credentials $user_name
     }
+
+    $disabled_builtin_users | where $it in $variables.auth.enabledReservedUsers | each {|user_name|
+      elastic-enable-user $url $elastic_credentials $user_name
+    }
+
   } else {
     ($auth | where name in $BUILT_IN_USERS and name in $variables.auth.enabledReservedUsers) | elastic-reset-password-cli $url
   }
@@ -177,8 +184,7 @@ def main [variables_file: string] {
     | get body
     | transpose name properties
     | where properties.metadata?.managedBy? == "nix"
-    | get name
-    | where $it not-in ($variables.auth.users | columns)
+    | where name not-in ($variables.auth.users | columns) and ( ( $variables.auth.disableUsersInsteadOfDeleting  and properties.enabled == false ) or true ) 
   )
 
   if ($managed_users_to_delete | is-not-empty) {
@@ -222,8 +228,23 @@ def main [variables_file: string] {
   }
 }
 
+
+def elastic-enable-user [url: string credentials: record user_name: string] {
+  log info $"enabling user '($user_name)'"
+  let res = (
+    http post 
+    --insecure 
+    --full 
+    --user $credentials.name 
+    --password $credentials.password 
+    ($url | url parse | update path ("/_security/user" | path join $user_name | path join "_enable") | url join)
+    ""
+  )
+  log info $"successfully enabled user '($user_name)'"
+}
+
 def elastic-disable-user [url: string credentials: record user_name: string] {
-  log info $"disabling user'($user_name)'"
+  log info $"disabling user '($user_name)'"
   let res = (
     http post 
     --insecure 
