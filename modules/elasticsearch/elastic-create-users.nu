@@ -24,13 +24,13 @@ def main [variables_file: string] {
 
   let variables = open $variables_file
 
-  let auth = open-yaml-or-json "passwords" $variables.auth.passwordsFile | transpose | rename name password | each {|user| {
+  let auth = open-yaml-or-json "passwords" $variables.auth.passwordsFile | transpose | rename name password | each {|user| 
     if ($user.password | str starts-with "base64:") {
-      $user | merge { password: ($user.password |  str substring ("base64:" | str length).. | decode base64 ) }
+      $user | merge { password: ($user.password |  str substring ("base64:" | str length).. | decode base64 | decode) }
     } else {
       $user
     }
-  }}
+  }
 
   let is_elastic_user_enabled = "elastic" in $variables.auth.enabledReservedUsers;
   let elastic_credentials = if $is_elastic_user_enabled {
@@ -264,11 +264,18 @@ def elastic-create-or-update-user [url: string credentials: record user_name: st
     http post
     --insecure
     --full
+    --allow-errors
     --user $credentials.name --password $credentials.password
     --content-type application/json
     ($url | url parse | update path ("/_security/user" | path join $user_name) | url join)
     $properties
   )
+
+  if ( $res.status != 200 ) {
+    log info $"failed to create/update '($user_name)' via http api"
+    print ($res.body | to json)
+    exit 1
+  }
 }
 
 def elastic-reset-password-http [url: string credentials: record] {
