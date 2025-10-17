@@ -77,7 +77,16 @@ in
       roles = [ "superuser" ];
     };
 
-    auth.log_mule.properties = {
+    auth.users.vector.properties = {
+      email = config.hush.primaryEmail;
+      enabled = true;
+      full_name = null;
+      metadata = {
+      };
+      roles = [ "log_mule" ];
+    };
+
+    auth.roles.log_mule.properties = {
       applications = [ ];
       cluster = [ ];
       description = "A user that can push logs";
