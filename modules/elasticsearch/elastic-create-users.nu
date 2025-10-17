@@ -185,6 +185,7 @@ def main [variables_file: string] {
     | transpose name properties
     | where properties.metadata?.managedBy? == "nix"
     | where name not-in ($variables.auth.users | columns) and ( ( $variables.auth.disableUsersInsteadOfDeleting  and properties.enabled == false ) or true ) 
+    | get name
   )
 
   if ($managed_users_to_delete | is-not-empty) {
