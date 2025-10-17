@@ -56,6 +56,23 @@ def main [variables_file: string] {
   if ($has_elastic_password) {
     ($auth | where name == "elastic") | elastic-reset-password-cli $url
     ($auth | where name in $BUILT_IN_USERS and name != "elastic" and name in $variables.auth.enabledReservedUsers) | elastic-reset-password-http $url $elastic_credentials
+
+    # disable the users that exist on elastic but does not in auth.enabledReservedUsers
+    let roles = (
+      (
+        http get
+        --insecure
+        --full
+        --user $elastic_credentials.name --password $elastic_credentials.password
+        ($url | url parse | update path "/_security/role" | url join)
+      )
+      | get body
+      | columns
+    );
+
+    $BUILT_IN_USERS |  where $it in $roles and $it not-in $variables.auth.enabledReservedUsers | each {|user_name|
+      elastic-disable-user $user_name
+    }
   } else {
     ($auth | where name in $BUILT_IN_USERS and name in $variables.auth.enabledReservedUsers) | elastic-reset-password-cli $url
   }
@@ -182,7 +199,6 @@ def main [variables_file: string] {
       exit 1
     }
 
-
     elastic-create-or-update-user $url $elastic_credentials $user.name (
       $propertiesFromFile | merge deep $properties | merge deep {
         password: $final_password
@@ -194,7 +210,8 @@ def main [variables_file: string] {
   }
 }
 
-def elastic-disable-user [url: string credentials: record user_name: string ] {
+def elastic-disable-user [url: string credentials: record user_name: string] {
+  log info $"disabling user'($user_name)'"
   let res = (
     http post
     --insecure
@@ -203,9 +220,11 @@ def elastic-disable-user [url: string credentials: record user_name: string ] {
     --content-type application/json
     ($url | url parse | update path "/_security/user" | path join $user_name | path join "_disable" | url join)
   )
+  log info $"successfully disabled user '($user_name)'"
 }
 
-def elastic-delete-user [url: string credentials: record user_name: string ] {
+def elastic-delete-user [url: string credentials: record user_name: string] {
+  log info $"deleting user'($user_name)'"
   let res = (
     http delete
     --insecure
@@ -214,6 +233,7 @@ def elastic-delete-user [url: string credentials: record user_name: string ] {
     --content-type application/json
     ($url | url parse | update path "/_security/user" | path join $user_name | url join)
   )
+  log info $"successfully deleted user '($user_name)'"
 }
 
 def elastic-reset-password-cli [url: string] {
