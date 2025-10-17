@@ -218,7 +218,7 @@ def elastic-disable-user [url: string credentials: record user_name: string] {
     --full
     --user $credentials.name --password $credentials.password
     --content-type application/json
-    ($url | url parse | update path "/_security/user" | path join $user_name | path join "_disable" | url join)
+    ($url | url parse | update path ("/_security/user" | path join $user_name | path join "_disable") | url join)
   )
   log info $"successfully disabled user '($user_name)'"
 }
@@ -231,7 +231,7 @@ def elastic-delete-user [url: string credentials: record user_name: string] {
     --full
     --user $credentials.name --password $credentials.password
     --content-type application/json
-    ($url | url parse | update path "/_security/user" | path join $user_name | url join)
+    ($url | url parse | update path ("/_security/user" | path join $user_name ) | url join)
   )
   log info $"successfully deleted user '($user_name)'"
 }
