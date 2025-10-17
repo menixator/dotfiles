@@ -77,102 +77,27 @@ in
       roles = [ "superuser" ];
     };
 
-    auth.roles.hello = {
-      properties = {
-        applications = [
-          {
-            application = "kibana-.kibana";
-            privileges = [ "all" ];
-            resources = [ "*" ];
-          }
-        ];
-        cluster = [ ];
-        description = "Grants full access to all features in Kibana (including Solutions) and read-only access to data indices.";
-        indices = [
-          {
-            allow_restricted_indices = false;
-            names = [ "/~(([.]|ilm-history-).*)/" ];
-            privileges = [
-              "read"
-              "view_index_metadata"
-            ];
-          }
-          {
-            allow_restricted_indices = false;
-            names = [ "observability-annotations" ];
-            privileges = [
-              "read"
-              "view_index_metadata"
-              "write"
-            ];
-          }
-          {
-            allow_restricted_indices = false;
-            names = [ ".slo-observability.*" ];
-            privileges = [
-              "read"
-              "view_index_metadata"
-              "write"
-              "manage"
-            ];
-          }
-          {
-            allow_restricted_indices = false;
-            names = [
-              ".siem-signals*"
-              ".lists-*"
-              ".items-*"
-              ".reindexed-v8-siem-signals*"
-              ".reindexed-v8-lists-*"
-              ".reindexed-v8-items-*"
-            ];
-            privileges = [
-              "read"
-              "view_index_metadata"
-              "write"
-              "maintenance"
-            ];
-          }
-          {
-            allow_restricted_indices = false;
-            names = [
-              ".internal.alerts*"
-              ".reindexed-v8-internal.alerts*"
-              ".alerts*"
-              ".internal.preview.alerts*"
-              ".reindexed-v8-internal.preview.alerts*"
-              ".preview.alerts*"
-              ".internal.adhoc.alerts*"
-              ".adhoc.alerts*"
-            ];
-            privileges = [
-              "read"
-              "view_index_metadata"
-              "write"
-              "maintenance"
-            ];
-          }
-          {
-            allow_restricted_indices = false;
-            names = [
-              "profiling-*"
-              ".profiling-*"
-            ];
-            privileges = [
-              "read"
-              "view_index_metadata"
-            ];
-          }
-        ];
-        metadata = {
-        };
-        run_as = [ ];
-        transient_metadata = {
-          enabled = true;
-        };
+    auth.log_mule.properties = {
+      applications = [ ];
+      cluster = [ ];
+      description = "A user that can push logs";
+      indices = [
+        {
+          allow_restricted_indices = false;
+          names = [ "logs-*" ];
+          privileges = [
+            "create_doc"
+            "create_index"
+            "auto_configure"
+          ];
+        }
+      ];
+      metadata = { };
+      run_as = [ ];
+      transient_metadata = {
+        enabled = true;
       };
     };
-
     acme = {
 
       http = {
