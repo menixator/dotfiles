@@ -78,7 +78,7 @@ in
     };
 
     auth.users.vector.properties = {
-      email = config.hush.primaryEmail;
+      email = null;
       enabled = true;
       full_name = null;
       metadata = {
