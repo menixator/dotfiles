@@ -25,7 +25,6 @@ build-sys:
       sudo nixos-rebuild switch --flake .
 
 build-home:
-      home-manager switch --flake . --dry-run 1>/dev/null
       home-manager switch --flake .
 
 
