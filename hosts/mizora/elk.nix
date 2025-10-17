@@ -64,6 +64,7 @@ in
 
     auth.enabledReservedUsers = [
       "elastic"
+      "kibana_system"
     ];
 
     auth.passwordsFile = passwordsFile;
