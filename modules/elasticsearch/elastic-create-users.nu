@@ -156,14 +156,11 @@ def main [variables_file: string] {
     log info $"deleting the users: ($managed_users_to_delete)"
     $managed_roles_to_delete | each {|user_name|
       {
-        let res = (
-          http delete
-          --insecure
-          --full
-          --user $elastic_credentials.name --password $elastic_credentials.password
-          --content-type application/json
-          ($url | url parse | update path "/_security/user" | path join $user_name | url join)
-        )
+        if $variables.auth.disableUsersInsteadOfDeleting {
+          elastic-disable-user $url $credentials $user_name
+        } else {
+          elastic-delete-user $url $credentials $user_name
+        }
       }
     }
     log info "successfully deleted the users"
@@ -195,6 +192,28 @@ def main [variables_file: string] {
       }
     )
   }
+}
+
+def elastic-disable-user [url: string credentials: record user_name: string ] {
+  let res = (
+    http post
+    --insecure
+    --full
+    --user $credentials.name --password $credentials.password
+    --content-type application/json
+    ($url | url parse | update path "/_security/user" | path join $user_name | path join "_disable" | url join)
+  )
+}
+
+def elastic-delete-user [url: string credentials: record user_name: string ] {
+  let res = (
+    http delete
+    --insecure
+    --full
+    --user $credentials.name --password $credentials.password
+    --content-type application/json
+    ($url | url parse | update path "/_security/user" | path join $user_name | url join)
+  )
 }
 
 def elastic-reset-password-cli [url: string] {

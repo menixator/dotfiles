@@ -119,6 +119,12 @@ in
       default = [ ];
     };
 
+    auth.disableUsersInsteadOfDeleting = mkOption {
+      description = "Disable the managed users instead of deleting them when they are removed from the configuration";
+      type = types.bool;
+      default = true;
+    };
+
     auth.roles = mkOption {
       type = lib.types.attrsOf (
         lib.types.submodule {
