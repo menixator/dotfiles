@@ -58,19 +58,19 @@ def main [variables_file: string] {
     ($auth | where name in $BUILT_IN_USERS and name != "elastic" and name in $variables.auth.enabledReservedUsers) | elastic-reset-password-http $url $elastic_credentials
 
     # disable the users that exist on elastic but does not in auth.enabledReservedUsers
-    let roles = (
+    let users = (
       (
         http get
         --insecure
         --full
         --user $elastic_credentials.name --password $elastic_credentials.password
-        ($url | url parse | update path "/_security/role" | url join)
+        ($url | url parse | update path "/_security/user" | url join)
       )
       | get body
       | columns
     );
 
-    $BUILT_IN_USERS |  where $it in $roles and $it not-in $variables.auth.enabledReservedUsers | each {|user_name|
+    $BUILT_IN_USERS | where $it in $users and $it not-in $variables.auth.enabledReservedUsers | each {|user_name|
       elastic-disable-user $url $elastic_credentials $user_name
     }
   } else {
@@ -213,12 +213,13 @@ def main [variables_file: string] {
 def elastic-disable-user [url: string credentials: record user_name: string] {
   log info $"disabling user'($user_name)'"
   let res = (
-    http post
-    --insecure
-    --full
-    --user $credentials.name --password $credentials.password
-    --content-type application/json
+    http post 
+    --insecure 
+    --full 
+    --user $credentials.name 
+    --password $credentials.password 
     ($url | url parse | update path ("/_security/user" | path join $user_name | path join "_disable") | url join)
+    ""
   )
   log info $"successfully disabled user '($user_name)'"
 }
@@ -231,7 +232,7 @@ def elastic-delete-user [url: string credentials: record user_name: string] {
     --full
     --user $credentials.name --password $credentials.password
     --content-type application/json
-    ($url | url parse | update path ("/_security/user" | path join $user_name ) | url join)
+    ($url | url parse | update path ("/_security/user" | path join $user_name) | url join)
   )
   log info $"successfully deleted user '($user_name)'"
 }
