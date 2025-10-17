@@ -111,10 +111,6 @@ in
         '';
 
     };
-  programs.fzf.tmux.enableShellIntegration = true;
-  programs.fzf.historyWidgetOptions = [
-    "--history-size 1000000"
-  ];
 
   home.pointerCursor = {
     gtk.enable = true;
