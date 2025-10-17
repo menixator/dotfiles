@@ -71,7 +71,7 @@ def main [variables_file: string] {
     );
 
     $BUILT_IN_USERS |  where $it in $roles and $it not-in $variables.auth.enabledReservedUsers | each {|user_name|
-      elastic-disable-user $user_name
+      elastic-disable-user $url $elastic_credentials $user_name
     }
   } else {
     ($auth | where name in $BUILT_IN_USERS and name in $variables.auth.enabledReservedUsers) | elastic-reset-password-cli $url
@@ -174,9 +174,9 @@ def main [variables_file: string] {
     $managed_roles_to_delete | each {|user_name|
       {
         if $variables.auth.disableUsersInsteadOfDeleting {
-          elastic-disable-user $url $credentials $user_name
+          elastic-disable-user $url $elastic_credentials $user_name
         } else {
-          elastic-delete-user $url $credentials $user_name
+          elastic-delete-user $url $elastic_credentials $user_name
         }
       }
     }
