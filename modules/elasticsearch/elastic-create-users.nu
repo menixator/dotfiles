@@ -174,17 +174,17 @@ def main [variables_file: string] {
     let passwordFromFile = if ($user.config.propertiesFile | is-not-empty) { open --raw $user.config.passwordFile } else { null }
     let properties = $user.config.properties
 
+    let final_password = ($auth | where name == $user.name | get 0?.password) | default $passwordFromFile | default $properties.password?
+    if ($final_password | is-empty) {
+      log error $"user '($user.name)' has no password provided"
+      exit 1
+    }
+
     if (not (($propertiesFromFile.password? | is-not-empty) xor ($passwordFromFile | is-not-empty) xor ($auth | where name == $user.name | is-not-empty))) {
       log error $"user '($user.name)' has passwords specified from multiple sources. Check auth.users.\"($user.name)\".passwordsFile, auth.users.\"($user.name)\".propertiesFile as well as auth.passwordsFile. Use one to configure it"
       exit 1
     }
 
-    let final_password = ($auth | where name == $user.name | get 0?.password) | default $passwordFromFile | default $properties.password?
-
-    if ($final_password | is-empty) {
-      log error $"user '($user.name)' has no password provided"
-      exit 1
-    }
 
     elastic-create-or-update-user $url $elastic_credentials $user.name (
       $propertiesFromFile | merge deep $properties | merge deep {
