@@ -30,6 +30,7 @@ in
         include_matches = {
           # UNIT=sshd.service will capture start and stop messages for the service
           UNIT = [ "sshd.service" ];
+          SYSLOG_IDENTIFIER = [ "sshd-session" ];
         };
         log_namespace = false;
       };
