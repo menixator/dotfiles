@@ -99,6 +99,7 @@ in
             "create_doc"
             "create_index"
             "auto_configure"
+            "monitor"
           ];
         }
       ];
