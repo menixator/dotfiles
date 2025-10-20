@@ -12,7 +12,7 @@ _: {
           patches = [
             (_final.writeText "ulogd-json-syslog.patch" ''
               diff --git a/output/ulogd_output_JSON.c b/output/ulogd_output_JSON.c
-              index 2e7211a..3ac6ecf 100644
+              index 2e7211a..b5264d7 100644
               --- a/output/ulogd_output_JSON.c
               +++ b/output/ulogd_output_JSON.c
               @@ -29,6 +29,7 @@
@@ -95,13 +95,25 @@ _: {
                	},
                };
                
-              @@ -271,6 +308,16 @@ static int json_interp_file(struct ulogd_pluginstance *upi, char *buf)
+              @@ -271,6 +308,28 @@ static int json_interp_file(struct ulogd_pluginstance *upi, char *buf)
                	return ULOGD_IRET_OK;
                }
                
+              +static int json_init_syslog(struct ulogd_pluginstance *upi)
+              +{
+              +	char *ident = upi->config_kset->ces[JSON_CONF_SYSLOG_IDENT].u.string;
+              +
+              +	openlog(ident, LOG_NDELAY|LOG_PID, LOG_DAEMON);
+              +
+              +	return 0;
+              +}
+              +
               +static int json_interp_syslog(struct ulogd_pluginstance *upi, char *buf)
               +{
               +	struct json_priv *opi = (struct json_priv *) &upi->private;
+              +
+              +  // Force the syslog ident to be the plugin's
+              +  json_init_syslog(upi);
               +
               +	syslog(opi->syslog_level | opi->syslog_facility, "%s", buf);
               +	free(buf);
@@ -112,7 +124,7 @@ _: {
                #define MAX_LOCAL_TIME_STRING 80
                
                static int json_interp(struct ulogd_pluginstance *upi)
-              @@ -412,6 +459,8 @@ static int json_interp(struct ulogd_pluginstance *upi)
+              @@ -412,6 +471,8 @@ static int json_interp(struct ulogd_pluginstance *upi)
                
                	if (opi->mode == JSON_MODE_FILE)
                		return json_interp_file(upi, buf);
@@ -121,7 +133,7 @@ _: {
                	else
                		return json_interp_socket(upi, buf, buflen);
                }
-              @@ -506,6 +555,65 @@ static int json_configure(struct ulogd_pluginstance *upi,
+              @@ -506,6 +567,65 @@ static int json_configure(struct ulogd_pluginstance *upi,
                		op->mode = JSON_MODE_UNIX;
                	} else if (!strcasecmp(mode_str, "file")) {
                		op->mode = JSON_MODE_FILE;
@@ -187,23 +199,15 @@ _: {
                	} else {
                		ulogd_log(ULOGD_ERROR, "unknown mode '%s'\n", mode_str);
                		return -EINVAL;
-              @@ -540,6 +648,15 @@ static int json_init_socket(struct ulogd_pluginstance *upi)
+              @@ -540,6 +660,7 @@ static int json_init_socket(struct ulogd_pluginstance *upi)
                	return _connect_socket(upi);
                }
                
-              +static int json_init_syslog(struct ulogd_pluginstance *upi)
-              +{
-              +	char *ident = upi->config_kset->ces[JSON_CONF_SYSLOG_IDENT].u.string;
-              +
-              +	openlog(ident, LOG_NDELAY|LOG_PID, LOG_DAEMON);
-              +
-              +	return 0;
-              +}
               +
                static int json_init(struct ulogd_pluginstance *upi)
                {
                	struct json_priv *op = (struct json_priv *) &upi->private;
-              @@ -560,6 +677,8 @@ static int json_init(struct ulogd_pluginstance *upi)
+              @@ -560,6 +681,8 @@ static int json_init(struct ulogd_pluginstance *upi)
                
                	if (op->mode == JSON_MODE_FILE)
                		return json_init_file(upi);
@@ -212,7 +216,7 @@ _: {
                	else
                		return json_init_socket(upi);
                }
-              @@ -575,6 +694,8 @@ static int json_fini(struct ulogd_pluginstance *pi)
+              @@ -575,6 +698,8 @@ static int json_fini(struct ulogd_pluginstance *pi)
                
                	if (op->mode == JSON_MODE_FILE)
                		close_file(op->of);
