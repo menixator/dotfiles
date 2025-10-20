@@ -2,7 +2,12 @@
 # your system.  Help is available in the configuration.nix(5) man page
 # and in the NixOS manual (accessible by running ‘nixos-help’).
 
-{ config, pkgs, ... }:
+{
+  config,
+  pkgs,
+  self,
+  ...
+}:
 
 {
   imports = [
@@ -13,6 +18,7 @@
     ./pi-compile.nix
     ./containers.nix
     ./ulogd.nix
+    "${self}/modules/firewall.nix"
   ];
   programs.steam = {
 
