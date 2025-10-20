@@ -12,6 +12,7 @@
     ./iface-rename.nix
     ./pi-compile.nix
     ./containers.nix
+    ./ulogd.nix
   ];
   programs.steam = {
 
