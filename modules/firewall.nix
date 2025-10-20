@@ -24,37 +24,30 @@ let
     in
     if logging.level == "audit" then
       [
-        (
-          mkAssertion logging.prefix
-          != null "${parentPath}.level is set to 'audit'. You cannot set a prefix when setting level to audit"
+        (mkAssertion (
+          logging.prefix == null
+        ) "${parentPath}.level is set to 'audit'. You cannot set a prefix when setting level to audit")
+        (mkAssertion (
+          logging.flags == [ ]
+        ) "${parentPath}.level is set to 'audit'. You cannot set flags when setting the level to audit")
+        (mkAssertion (
+          logging.group == null
+        ) "${parentPath}.level is set to 'audit'. You cannot set group when setting the level to audit")
+        (mkAssertion (logging.queueThreshold == null)
+          "${parentPath}.level is set to 'audit'. You cannot set a queueThreshold when setting the level to audit"
         )
-        (
-          mkAssertion logging.flags
-          != [ ] "${parentPath}.level is set to 'audit'. You cannot set flags when setting the level to audit"
-        )
-        (
-          mkAssertion logging.group
-          != null "${parentPath}.level is set to 'audit'. You cannot set group when setting the level to audit"
-        )
-        (
-          mkAssertion logging.queueThreshold
-          != null "${parentPath}.level is set to 'audit'. You cannot set a queueThreshold when setting the level to audit"
-        )
-        (
-          mkAssertion logging.snaplen
-          != null "${parentPath}.level is set to 'audit'. You cannot set a snaplen when setting the level to audit"
-        )
+        (mkAssertion (
+          logging.snaplen == null
+        ) "${parentPath}.level is set to 'audit'. You cannot set a snaplen when setting the level to audit")
       ]
     else if logging.group != null then
       [
-        (
-          mkAssertion logging.level
-          != null "${parentPath}.group is set. You cannot set a logging level when group is set"
-        )
-        (
-          mkAssertion logging.flags
-          != [ ] "${parentPath}.group is set. You cannot set flags when group is set"
-        )
+        (mkAssertion (
+          logging.level == null
+        ) "${parentPath}.group is set. You cannot set a logging level when group is set")
+        (mkAssertion (
+          logging.flags == [ ]
+        ) "${parentPath}.group is set. You cannot set flags when group is set")
       ]
     else
       [ ];
@@ -62,7 +55,7 @@ let
   mkLogStatement =
     defaultPrefix: logging:
     let
-      prefix = if logging.prefix == null || logging.prefix == "" then defaultPrefix else prefix;
+      prefix = if logging.prefix == null || logging.prefix == "" then defaultPrefix else logging.prefix;
     in
     if logging.level == "audit" then
       "log level audit"
@@ -144,19 +137,21 @@ in
                 };
 
                 level = lib.mkOption {
-                  type = lib.types.enum [
-                    "emerg"
-                    "alert"
-                    "crit"
-                    "err"
-                    "warn"
-                    "notice"
-                    "info"
-                    "debug"
-                    "audit"
-                  ];
+                  type = lib.types.nullOr (
+                    lib.types.enum [
+                      "emerg"
+                      "alert"
+                      "crit"
+                      "err"
+                      "warn"
+                      "notice"
+                      "info"
+                      "debug"
+                      "audit"
+                    ]
+                  );
                   description = "Syslog level of logging";
-                  default = "warn";
+                  default = null;
                 };
                 # implies group != null;
                 snaplen = lib.mkOption {
@@ -345,7 +340,7 @@ in
         }
         ${lib.optionalString (cfg.logRefusedPackets && !cfg.logRefusedUnicastsOnly) ''
           pkttype broadcast ${mkLogStatement "refused broadcast: " cfg.logging.broadcasts}
-          pkttype multicast ${mkLogStatement "refused multicast: " cfg.logging.multicast}
+          pkttype multicast ${mkLogStatement "refused multicast: " cfg.logging.multicasts}
         ''}
         ${lib.optionalString cfg.logRefusedPackets ''
           pkttype host ${mkLogStatement "refused packet: " cfg.logging.unicasts}
