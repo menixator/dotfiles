@@ -21,6 +21,9 @@
     "${self}/modules/firewall.nix"
     ./elk.nix
     ./nix-log.nix
+    ./otel-collector.nix
+    "${self}/modules/apm-server.nix"
+    ./apm-server.nix
   ];
   programs.steam = {
 
