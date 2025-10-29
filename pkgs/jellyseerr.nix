@@ -1,6 +1,6 @@
 {
   lib,
-  pnpm_9,
+  pnpm_10,
   fetchFromGitHub,
   stdenv,
   makeWrapper,
@@ -14,21 +14,21 @@
 }:
 let
   nodejs = nodejs_22;
-  pnpm = pnpm_9.override { inherit nodejs; };
+  pnpm = pnpm_10.override { inherit nodejs; };
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "jellyseerr";
-  version = "pre-2.6.0";
+  version = "pre-3.0.0";
   src = fetchFromGitHub {
     owner = "Fallenbagel";
     repo = "jellyseerr";
     #tag = "v${finalAttrs.version}";
-    rev = "78afd02d3d58617443ba627caab6c3d5cce6d680";
-    hash = "sha256-zPa8RYvnkvC5gpTX0g1nYudgqxH2H1hFwaPnDB6uIvQ=";
+    rev = "2e6e9ad65772a37a17e511778ac0aba514157efb";
+    hash = "sha256-cA5fAKmJFKvBykl/1OyDqBvOV2Ow03Uj8ryOPnrReb0=";
   };
   pnpmDeps = pnpm.fetchDeps {
     inherit (finalAttrs) pname version src;
-    hash = "sha256-HAu+HotnpEzYHdQme7bbnrCP5LVKiIUf8PqPW98UN8I=";
+    hash = "sha256-YnrCai3ApCrpVRqP/TP8yqqfDF32reGMb+Q7gcXPEYg=";
   };
   buildInputs = [
     sqlite
@@ -91,7 +91,7 @@ stdenv.mkDerivation (finalAttrs: {
   installPhase = ''
     runHook preInstall
     mkdir -p $out/share
-    cp -r -t $out/share .next node_modules dist public package.json jellyseerr-api.yml
+    cp -r -t $out/share .next node_modules dist public package.json seerr-api.yml
     runHook postInstall
   '';
 
