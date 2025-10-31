@@ -74,6 +74,21 @@ let
   mkMacSettingsForProfile =
     profile: (containerDefinitions profile.value.containers) // (tabSettings profile.value.containers);
 
+  macSettingsLists = mapAttrs' (
+    containerName: config:
+    let
+      container = nameValuePair containerName config;
+      containerId = "firefox-container-${toString container.value.id}";
+    in
+    nameValuePair containerId (
+      builtins.map (val: val // { storeId = containerId; }) (
+        (container.value.cadSettings or { }).lists or [ ]
+      )
+    )
+  );
+
+  mkCadSettingsForProfile = profile: (macSettingsLists profile.value.containers);
+
 in
 {
 
@@ -92,6 +107,13 @@ in
                   };
                   default = { };
                 };
+
+                options.cadSettings = lib.mkOption {
+                  type = lib.types.submodule {
+                    freeformType = json.type;
+                  };
+                  default = { };
+                };
               })
             );
           };
@@ -100,6 +122,31 @@ in
             extensions.settings."@testpilot-containers".settings = mkMacSettingsForProfile (
               nameValuePair name config
             );
+
+            extensions.settings."CookieAutoDelete@kennydo.com".settings = {
+              state = builtins.toJSON {
+                lists = mkCadSettingsForProfile (nameValuePair name config);
+
+                # enables cleaning
+                settings.activeMode = {
+                  name = "activeMode";
+                  value = true;
+                };
+
+                # Enable container support
+                settings.contextualIdentities = {
+                  name = "contextualIdentities";
+                  value = true;
+                };
+
+                # Enable Automatic Removal of Expression List when its Container is Removed.
+                # https://github.com/Cookie-AutoDelete/Cookie-AutoDelete/wiki/Documentation#enable-automatic-removal-of-expression-list-when-its-container-is-removed
+                settings.contextualIdentitiesAutoremove = {
+                  name = "contextualIdentitiesAutoremove";
+                  value = true;
+                };
+              };
+            };
           };
         }
       )
