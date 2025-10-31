@@ -119,7 +119,9 @@ in
             );
           };
 
-          # extensions.settings.*
+          # extensions.settings.* cannot be overridden because of this:
+          # https://github.com/nix-community/home-manager/blame/3b955f5f0a942f9f60cdc9cacb7844335d0f21c3/modules/programs/firefox/mkFirefoxModule.nix#L621-L632
+          # mkFirefoxModule uses a coercedTo type instead of a submodule so it cannot merged.
           options.extSettings = lib.mkOption {
             type = lib.types.attrsOf (
               lib.types.submodule (_: {
