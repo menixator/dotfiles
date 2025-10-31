@@ -16,6 +16,7 @@ let
   json = pkgs.formats.json { };
   inherit (lib.attrsets)
     nameValuePair
+    mapAttrs
     mapAttrs'
     mapAttrsToList
     listToAttrs
@@ -118,45 +119,71 @@ in
             );
           };
 
-          config = {
-            extensions.settings."@testpilot-containers".settings = mkMacSettingsForProfile (
-              nameValuePair name config
+          # extensions.settings.*
+          options.extSettings = lib.mkOption {
+            type = lib.types.attrsOf (
+              lib.types.submodule (_: {
+
+                options.settings = lib.mkOption {
+                  type = lib.types.submodule {
+                    freeformType = json.type;
+                  };
+                  default = { };
+                };
+
+                options.transformer = lib.mkOption {
+                  type = lib.types.nullOr (lib.types.functionTo json.type);
+                  default = null;
+                };
+
+              })
             );
+            default = { };
+          };
 
-            extensions.settings."CookieAutoDelete@kennydo.com".settings = {
-              state = builtins.toJSON {
-                lists = mkCadSettingsForProfile (nameValuePair name config);
+          config = {
 
-                # enables cleaning
-                settings.activeMode = {
-                  name = "activeMode";
-                  value = true;
-                };
+            extSettings."@testpilot-containers".transformer = lib.mkDefault (value: value);
+            extSettings."@testpilot-containers".settings = mkMacSettingsForProfile (nameValuePair name config);
 
-                settings.showNotificationAfterCleanup = {
-                  name = "showNotificationAfterCleanup";
-                  value = false;
-                };
+            extSettings."CookieAutoDelete@kennydo.com".transformer = value: { state = builtins.toJSON value; };
+            extSettings."CookieAutoDelete@kennydo.com".settings = {
+              lists = mkCadSettingsForProfile (nameValuePair name config);
 
-                settings.manualNotifications = {
-                  name = "manualNotifications";
-                  value = false;
-                };
+              # enables cleaning
+              settings.activeMode = {
+                name = "activeMode";
+                value = true;
+              };
 
-                # Enable container support
-                settings.contextualIdentities = {
-                  name = "contextualIdentities";
-                  value = true;
-                };
+              settings.showNotificationAfterCleanup = {
+                name = "showNotificationAfterCleanup";
+                value = false;
+              };
 
-                # Enable Automatic Removal of Expression List when its Container is Removed.
-                # https://github.com/Cookie-AutoDelete/Cookie-AutoDelete/wiki/Documentation#enable-automatic-removal-of-expression-list-when-its-container-is-removed
-                settings.contextualIdentitiesAutoremove = {
-                  name = "contextualIdentitiesAutoremove";
-                  value = true;
-                };
+              settings.manualNotifications = {
+                name = "manualNotifications";
+                value = false;
+              };
+
+              # Enable container support
+              settings.contextualIdentities = {
+                name = "contextualIdentities";
+                value = true;
+              };
+
+              # Enable Automatic Removal of Expression List when its Container is Removed.
+              # https://github.com/Cookie-AutoDelete/Cookie-AutoDelete/wiki/Documentation#enable-automatic-removal-of-expression-list-when-its-container-is-removed
+              settings.contextualIdentitiesAutoremove = {
+                name = "contextualIdentitiesAutoremove";
+                value = true;
               };
             };
+
+            extensions.settings = mapAttrs (
+              _key: value:
+              if value.transformer != null then { settings = value.transformer value.settings; } else { }
+            ) config.extSettings;
           };
         }
       )
