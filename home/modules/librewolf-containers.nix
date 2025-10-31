@@ -133,6 +133,16 @@ in
                   value = true;
                 };
 
+                settings.showNotificationAfterCleanup = {
+                  name = "showNotificationAfterCleanup";
+                  value = false;
+                };
+
+                settings.manualNotifications = {
+                  name = "manualNotifications";
+                  value = false;
+                };
+
                 # Enable container support
                 settings.contextualIdentities = {
                   name = "contextualIdentities";
