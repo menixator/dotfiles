@@ -23,6 +23,7 @@ in
     ./treesitter.nix
     ./neogit.nix
     ./diffview.nix
+    ./which-key.nix
   ];
 
   # TODO: implement parts of noice
