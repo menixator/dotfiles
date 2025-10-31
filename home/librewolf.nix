@@ -3,6 +3,7 @@
   nur,
   lib,
   hush,
+  self,
   ...
 }:
 
@@ -22,6 +23,7 @@ let
 in
 
 {
+  imports = [ "${self}/home/modules/librewolf-containers.nix" ];
   programs.librewolf = {
     enable = true;
     policies = {
@@ -54,6 +56,85 @@ in
         "privacy.fingerprintingProtection" = true;
         "privacy.fingerprintingProtection.overrides" = "+AllTargets,-CSSPrefersColorScheme";
       };
+      containers = {
+        _personal = {
+          color = "toolbar";
+          icon = "fingerprint";
+          id = 1;
+          name = "Personal";
+
+          macSettings = {
+            uuid = "6fd87029-9671-4006-9706-d22759c3ea91";
+          };
+        };
+        github = {
+          color = "orange";
+          icon = "briefcase";
+          name = "Github";
+          id = 2;
+
+          macSettings = {
+            uuid = "21b38df8-bc8d-4dd6-96ab-2d0800c38b90";
+            sites = {
+              "github.com".neverAsk = true;
+              "gist.github.com".neverAsk = true;
+            };
+          };
+        };
+
+        discord = {
+          color = "blue";
+          icon = "dollar";
+          name = "Discord";
+          id = 3;
+          macSettings = {
+            uuid = "6f63adde-8f8b-4700-a727-6ae88064c098";
+            sites = {
+              "discord.com".neverAsk = true;
+            };
+          };
+        };
+        gmail = {
+          color = "red";
+          icon = "circle";
+          name = "Gmail";
+          id = 4;
+          macSettings = {
+            uuid = "a42500fb-be72-4f59-b5a2-e4d2f8b7a842";
+            sites = {
+              "mail.google.com".neverAsk = true;
+            };
+          };
+        };
+
+        youtube = {
+          color = "red";
+          icon = "chill";
+          name = "Youtube";
+          id = 5;
+          macSettings = {
+            uuid = "ee3866e9-45ea-42e5-911e-604564971dcd";
+            sites = {
+              "youtube.com".neverAsk = true;
+            };
+          };
+        };
+
+        claude = {
+          color = "red";
+          icon = "fingerprint";
+          name = "Claude";
+          id = 6;
+          macSettings = {
+            uuid = "138fff98-5dac-4198-9d77-1d98ddc4f9b8";
+            sites = {
+              "claude.ai".neverAsk = true;
+            };
+          };
+        };
+
+      };
+
       extensions = {
         packages = with repos.rycee.firefox-addons; [
           ublock-origin
@@ -94,6 +175,20 @@ in
         };
         settings.${ids.umatrix}.settings = {
           userMatrix = hush.users.menixator.filters.umatrix;
+        };
+        settings.${ids.multi-account-containers}.settings = {
+          browserActionBadgesClicked = [
+            "8.3.0"
+            "8.3.4"
+          ];
+          # This has to be set or mozillaVpnHiddenToutsList gets reset
+          mozillaVpnServers = [ ];
+          # this will hide the annoying alert
+          mozillaVpnHiddenToutsList = [ { name = "moz-permissions-warning-dot"; } ];
+
+          onboarding-stage = 8;
+          syncEnabled = false;
+          containerTabsOpened = 1;
         };
         settings.${ids.bitwarden}.settings =
           let
