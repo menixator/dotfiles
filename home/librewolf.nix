@@ -78,6 +78,25 @@ in
           macSettings = {
             uuid = "6fd87029-9671-4006-9706-d22759c3ea91";
           };
+
+          cadSettings = {
+            list = [
+              {
+                expression = "_Default:WHITE";
+                listType = "WHITE";
+                cleanSiteData = [ ];
+                cookieNames = [ ];
+                id = "Z4gqRV-cop";
+              }
+              {
+                expression = "_Default:GREY";
+                listType = "GREY";
+                cleanSiteData = [ ];
+                cookieNames = [ ];
+                id = "ox1OZaA-R";
+              }
+            ];
+          };
         };
         github = {
           color = "orange";
@@ -95,6 +114,21 @@ in
 
           cadSettings = {
             lists = [
+              {
+                expression = "_Default:WHITE";
+                listType = "WHITE";
+                cleanSiteData = [ ];
+                cookieNames = [ ];
+                id = "3wTFqkm8di";
+              }
+              {
+                expression = "_Default:GREY";
+                listType = "GREY";
+                cleanSiteData = [ ];
+                cookieNames = [ ];
+                id = "P2LIVc_6Kl";
+              }
+
               {
                 cleanAllCookies = false;
                 cleanSiteData = [ ];
@@ -138,6 +172,20 @@ in
                 cookieNames = [ ];
                 id = "YIlj4DPV2";
               }
+              {
+                expression = "_Default:WHITE";
+                listType = "WHITE";
+                cleanSiteData = [ ];
+                cookieNames = [ ];
+                id = "E2HC7dfjbB";
+              }
+              {
+                expression = "_Default:GREY";
+                listType = "GREY";
+                cleanSiteData = [ ];
+                cookieNames = [ ];
+                id = "e4nfkWBJ_B";
+              }
             ];
           };
         };
@@ -152,6 +200,24 @@ in
               "mail.google.com".neverAsk = true;
             };
           };
+          cadSettings = {
+            list = [
+              {
+                expression = "_Default:WHITE";
+                listType = "WHITE";
+                cleanSiteData = [ ];
+                cookieNames = [ ];
+                id = "-zwe--2EK6";
+              }
+              {
+                expression = "_Default:GREY";
+                listType = "GREY";
+                cleanSiteData = [ ];
+                cookieNames = [ ];
+                id = "x5f0t0XDNz";
+              }
+            ];
+          };
         };
 
         youtube = {
@@ -165,6 +231,25 @@ in
               "youtube.com".neverAsk = true;
             };
           };
+
+          cadSettings = {
+            list = [
+              {
+                expression = "_Default:WHITE";
+                listType = "WHITE";
+                cleanSiteData = [ ];
+                cookieNames = [ ];
+                id = "-hkoxZ05ej";
+              }
+              {
+                expression = "_Default:GREY";
+                listType = "GREY";
+                cleanSiteData = [ ];
+                cookieNames = [ ];
+                id = "YiU3ts_RIE";
+              }
+            ];
+          };
         };
 
         claude = {
@@ -177,6 +262,25 @@ in
             sites = {
               "claude.ai".neverAsk = true;
             };
+          };
+
+          cadSettings = {
+            list = [
+              {
+                expression = "_Default:WHITE";
+                listType = "WHITE";
+                cleanSiteData = [ ];
+                cookieNames = [ ];
+                id = "vtHAtDGNFI";
+              }
+              {
+                expression = "_Default:GREY";
+                listType = "GREY";
+                cleanSiteData = [ ];
+                cookieNames = [ ];
+                id = "oixxLNMWYj";
+              }
+            ];
           };
         };
 
