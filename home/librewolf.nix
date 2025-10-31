@@ -57,6 +57,16 @@ in
         "privacy.resistFingerprinting" = false;
         "privacy.fingerprintingProtection" = true;
         "privacy.fingerprintingProtection.overrides" = "+AllTargets,-CSSPrefersColorScheme,-JSDateTimeUTC";
+
+        # prevent cookies from being cleared.
+        "privacy.clearOnShutdown_v2.cookiesAndStorage" = false;
+        # don't delete history
+        "privacy.clearOnShutdown_v2.browsingHistoryAndDownloads" = false;
+        # clear downloads and formdata
+        "privacy.clearOnShutdown_v2.downloads" = true; # [HIDDEN]
+        # don't clear cache
+        "privacy.clearOnShutdown_v2.cache" = false;
+        "privacy.clearOnShutdown_v2.formdata" = true;
       };
       containers = {
         _personal = {
