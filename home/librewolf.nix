@@ -52,9 +52,11 @@ in
         "layout.css.prefers-color-scheme.content-override" = 0;
 
         # https://www.reddit.com/r/LibreWolf/comments/1d9d3k4/dark_mode_websites_despite_resist_fingerprinting/
+        # Find more things you can granularly enable/disable here
+        # https://searchfox.org/firefox-main/source/toolkit/components/resistfingerprinting/RFPTargets.inc
         "privacy.resistFingerprinting" = false;
         "privacy.fingerprintingProtection" = true;
-        "privacy.fingerprintingProtection.overrides" = "+AllTargets,-CSSPrefersColorScheme";
+        "privacy.fingerprintingProtection.overrides" = "+AllTargets,-CSSPrefersColorScheme,-JSDateTimeUTC";
       };
       containers = {
         _personal = {
