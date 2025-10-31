@@ -286,6 +286,12 @@ in
 
       };
 
+      extSettings.${ids.cookie-autodelete} = {
+        settings = {
+          lists.default = [ ];
+        };
+      };
+
       extensions = {
         packages = with repos.rycee.firefox-addons; [
           ublock-origin
@@ -341,6 +347,7 @@ in
           syncEnabled = false;
           containerTabsOpened = 1;
         };
+
         settings.${ids.bitwarden}.settings =
           let
             json = obj: {
