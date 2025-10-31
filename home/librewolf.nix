@@ -80,6 +80,28 @@ in
               "gist.github.com".neverAsk = true;
             };
           };
+
+          cadSettings = {
+            lists = [
+              {
+                cleanAllCookies = false;
+                cleanSiteData = [ ];
+                cookieNames = [
+                  "_device_id"
+                  "_gh_sess"
+                  "color_mode"
+                  "logged_in"
+                  "preferred_color_mode"
+                  "tz"
+                  "user_session"
+                ];
+                expression = "*.github.com";
+                id = "m-Nn0GwoD";
+                listType = "WHITE";
+              }
+            ];
+
+          };
         };
 
         discord = {
@@ -92,6 +114,19 @@ in
             sites = {
               "discord.com".neverAsk = true;
             };
+          };
+
+          cadSettings = {
+            lists = [
+              {
+                expression = "*.discord.com";
+                listType = "WHITE";
+                cleanAllCookies = true;
+                cleanSiteData = [ ];
+                cookieNames = [ ];
+                id = "YIlj4DPV2";
+              }
+            ];
           };
         };
         gmail = {
