@@ -26,6 +26,7 @@ in
     ./diffview.nix
     ./which-key.nix
     ./blink.nix
+    ./oil.nix
   ];
 
   # TODO: implement parts of noice
