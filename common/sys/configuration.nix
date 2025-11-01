@@ -98,9 +98,6 @@
           flake = inputs.bleeding;
         };
         unstable = {
-          from = {
-            type = "indirect";
-          };
           to = {
             owner = "NixOS";
             ref = "nixpkgs-unstable";
