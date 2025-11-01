@@ -1,5 +1,9 @@
 _: {
   # FIXME: these will be broken in the next nivim update (25.11)
+  # alternative plugin
+  # https://github.com/RRethy/nvim-treesitter-textsubjects
+  # how the plugin uses repeat (works for moving) but could be reused for selection
+  # https://github.com/nvim-treesitter/nvim-treesitter-textobjects/pull/52/files
   programs.nixvim.plugins.treesitter-textobjects = {
     enable = true;
     extraOptions = { };
