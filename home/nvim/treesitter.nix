@@ -59,8 +59,19 @@ in
   programs.nixvim.plugins = {
     treesitter = {
       enable = true;
-      settings.indent.enable = true;
-      settings.highlight.enable = true;
+      settings = {
+        indent.enable = true;
+        highlight.enable = true;
+        incremental_selection = {
+          enable = true;
+          keymaps = {
+            init_selection = false;
+            node_decremental = "grm";
+            node_incremental = "grn";
+            scope_incremental = "grc";
+          };
+        };
+      };
       grammarPackages = pkgs.vimPlugins.nvim-treesitter.passthru.allGrammars ++ [
         treesitter-nu-grammar
         treesitter-nginx-grammar
