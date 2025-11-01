@@ -21,6 +21,7 @@ in
     ./lualine.nix
     ./lsp/lsp.nix
     ./treesitter.nix
+    ./treesitter-textobjects.nix
     ./neogit.nix
     ./diffview.nix
     ./which-key.nix
