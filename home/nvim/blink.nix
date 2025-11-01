@@ -1,5 +1,4 @@
-{ pkgs, ... }:
-{
+_: {
   programs.nixvim.plugins.blink-cmp = {
     enable = true;
     settings = {
@@ -92,8 +91,6 @@
     };
   };
 
-  programs.nixvim.extraPlugins = with pkgs.vimPlugins; [
-    # blink-compat to get neorg's completion working
-    blink-compat
-  ];
+  programs.nixvim.plugins.blink-compat.enable = true;
+
 }
