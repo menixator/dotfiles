@@ -15,7 +15,6 @@ in
   imports = [
     nixvim.homeManagerModules.nixvim
     ./neorg.nix
-    #./cmp.nix
     ./telescope.nix
     ./indent-blankline.nix
     ./lualine.nix
