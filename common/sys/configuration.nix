@@ -99,7 +99,6 @@
         };
         unstable = {
           from = {
-            id = "nixpkgs";
             type = "indirect";
           };
           to = {
