@@ -170,8 +170,19 @@
     wget
     # TODO: allow running tcpdump as a user
     tcpdump
+    # telnet, ftp
+    inetutils
+    lsof
+    libva-utils
 
+    # lspci
     pciutils
+
+    lshw
+
+    # alternative to strace
+    intentrace
+    httpie
   ];
 
   programs.fish.enable = true;
