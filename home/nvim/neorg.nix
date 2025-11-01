@@ -22,6 +22,7 @@ in
         "core.defaults" = default;
         "core.concealer".config = default;
         # TODO: requires nvim-cmp. So lets do some checking here
+        # This will also work with blink-compat
         "core.completion".config.engine = "nvim-cmp";
 
         "core.qol.toc".config = default;

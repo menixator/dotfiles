@@ -15,7 +15,7 @@ in
   imports = [
     nixvim.homeManagerModules.nixvim
     ./neorg.nix
-    ./cmp.nix
+    #./cmp.nix
     ./telescope.nix
     ./indent-blankline.nix
     ./lualine.nix
@@ -25,6 +25,7 @@ in
     ./neogit.nix
     ./diffview.nix
     ./which-key.nix
+    ./blink.nix
   ];
 
   # TODO: implement parts of noice
