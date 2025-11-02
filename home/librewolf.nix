@@ -130,16 +130,9 @@ in
               }
 
               {
-                cleanAllCookies = false;
+                cleanAllCookies = true;
                 cleanSiteData = [ ];
                 cookieNames = [
-                  "_device_id"
-                  "_gh_sess"
-                  "color_mode"
-                  "logged_in"
-                  "preferred_color_mode"
-                  "tz"
-                  "user_session"
                 ];
                 expression = "*.github.com";
                 id = "m-Nn0GwoD";
