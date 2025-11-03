@@ -1150,8 +1150,8 @@ in
                   let name_span = (metadata $name).span;
                   let args_span = (metadata $args).span;
                   let span = {
-                    start : $name_span.start,
-                    end : $args_span.end
+                    start : ( [ $name_span.start, $args_span.end] | math min),
+                    end : ( [ $name_span.start, $args_span.end ] | math max )
                   }
                   
                   def stringify-std-stream [name: string, output: string] {
