@@ -1140,10 +1140,13 @@ in
               $env.NU_LOG_FORMAT = "%ANSI_START%|%LEVEL%|%MSG%%ANSI_STOP%"
 
               def --wrapped run [name:string, ...args:string] {
-
+                let piped = $in
                 let full_command = [$name, ...$args] | str join " " 
-                log info $"running command '($full_command)'"
-                let result = run-external $name ...$args | complete
+                let result = if ( $in | is-empty ) {
+                  run-external $name ...$args | complete
+                } else {
+                  $piped | run-external $name ...$args | complete
+                }
 
                 if $result.exit_code != 0 { 
 
