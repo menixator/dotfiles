@@ -1,7 +1,9 @@
 #!/usr/bin/env nu
 
 # given a json file
+export-env { use kit run []  }
 
+use kit
 
 export def main [ $path: string ] {
   let abs_path = $path | path expand
@@ -12,5 +14,5 @@ export def main [ $path: string ] {
   }
 
   $env.INPUT_FILE = $abs_path
-  nix eval --impure --expr  'builtins.fromJSON (builtins.readFile(builtins.getEnv("INPUT_FILE")))'  | nixfmt
+  kit run nix eval --impure --expr  'builtins.fromJSON (builtins.readFile(builtins.getEnv("INPUT_FILE")))'  | kit run nixfmt
 }

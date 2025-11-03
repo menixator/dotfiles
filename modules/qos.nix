@@ -1135,7 +1135,8 @@ in
           prelude =
             #nu
             ''
-              use ${self}/kit/nu/run.nu *
+              export-env { use kit run []  }
+              use kit
             '';
           mkQosSetupService =
             ifName: allObjects:
@@ -1144,20 +1145,20 @@ in
                 lib.optionalString (config.networking.interfaces.${ifName}.qos.ingress != null)
                   # nu
                   ''
-                    let ingress = run tc -json qdisc show | from json | where kind == "ingress" and dev == $dev
+                    let ingress = kit run tc -json qdisc show | from json | where kind == "ingress" and dev == $dev
                     # if there is a ingress qdisc with a non 0 handle, delete it
                     if $ingress != [] {
-                      run tc qdisc del dev $dev ingress 
+                      kit run tc qdisc del dev $dev ingress 
                     }
                   '';
               deleteRoot =
                 lib.optionalString (config.networking.interfaces.${ifName}.qos.root != null)
                   # nu
                   ''
-                    let root = run tc -json qdisc show | from json | where root? == true and handle != "0:" and dev == $dev
+                    let root = kit run tc -json qdisc show | from json | where root? == true and handle != "0:" and dev == $dev
                     # if there is a root qdisc with a non 0 handle, delete it
                     if $root != [] {
-                      run tc qdisc del root dev $dev
+                      kit run tc qdisc del root dev $dev
                     }
                   '';
               clean = # nu
@@ -1175,7 +1176,7 @@ in
 
                     ${lib.pipe allObjects [
                       (lib.map tcObjectToString)
-                      (lib.map (command: "run ${command}"))
+                      (lib.map (command: "kit run ${command}"))
                       (lib.concatStringsSep "\n")
                     ]}
 
@@ -1192,7 +1193,7 @@ in
                       lib.flatten
                       (lib.map (
                         { filter, parent }:
-                        "run tc filter add dev ${parent.interfaceName} parent ${parent.handle} " + filter
+                        "kit run tc filter add dev ${parent.interfaceName} parent ${parent.handle} " + filter
                       ))
                       (lib.concatStringsSep "\n")
                     ]}
@@ -1237,8 +1238,8 @@ in
               serviceConfig = {
                 Type = "oneshot";
                 RemainAfterExit = true;
-                ExecStart = [ ''${pkgs.nushell}/bin/nu ${start}'' ];
-                ExecStop = [ ''${pkgs.nushell}/bin/nu ${stop}'' ];
+                ExecStart = [ ''${pkgs.nushellWrapped}/bin/nu ${start}'' ];
+                ExecStop = [ ''${pkgs.nushellWrapped}/bin/nu ${stop}'' ];
               };
 
             };
@@ -1250,10 +1251,10 @@ in
                 #nu
                 ''
                   let interface_name = ${escapeNuShellString interfaceName}
-                  let ifb = run ip -j -details link show type ifb | from json | where { $in != {} } | where ifname == $interface_name
+                  let ifb = kit run ip -j -details link show type ifb | from json | where { $in != {} } | where ifname == $interface_name
                   # if ifb exists,
                   if ( $ifb | length ) > 0 {
-                    run ip link delete $interface_name
+                    kit run ip link delete $interface_name
                   }
                 '';
 
@@ -1301,8 +1302,8 @@ in
               serviceConfig = {
                 Type = "oneshot";
                 RemainAfterExit = true;
-                ExecStart = [ ''${pkgs.nushell}/bin/nu ${start}'' ];
-                ExecStop = [ ''${pkgs.nushell}/bin/nu ${stop}'' ];
+                ExecStart = [ ''${pkgs.nushellWrapped}/bin/nu ${start}'' ];
+                ExecStop = [ ''${pkgs.nushellWrapped}/bin/nu ${stop}'' ];
               };
             };
 
