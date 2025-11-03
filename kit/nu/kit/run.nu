@@ -7,7 +7,7 @@ export-env {
   $env.NU_LOG_FORMAT = "%ANSI_START%|%LEVEL%|%MSG%%ANSI_STOP%"
 }
 
-export def --wrapped main [name:string, ...args:string] {
+export def --wrapped run [name:string, ...args:string] {
   let piped = $in
   let full_command = [$name, ...$args] | str join " " 
 
