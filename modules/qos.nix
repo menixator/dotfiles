@@ -1135,52 +1135,7 @@ in
           prelude =
             #nu
             ''
-              use std log
-
-              $env.NU_LOG_FORMAT = "%ANSI_START%|%LEVEL%|%MSG%%ANSI_STOP%"
-
-              def --wrapped run [name:string, ...args:string] {
-                let piped = $in
-                let full_command = [$name, ...$args] | str join " " 
-                let result = if ( $in | is-empty ) {
-                  run-external $name ...$args | complete
-                } else {
-                  $piped | run-external $name ...$args | complete
-                }
-
-                if $result.exit_code != 0 { 
-
-                  let name_span = (metadata $name).span;
-                  let args_span = (metadata $args).span;
-                  let span = {
-                    start : ( [ $name_span.start, $args_span.end] | math min),
-                    end : ( [ $name_span.start, $args_span.end ] | math max )
-                  }
-                  
-                  def stringify-std-stream [name: string, output: string] {
-                    if ($output | str trim) == "" {
-                      return $in
-                    }
-                    $in | append $"($name):" | append ($output | split row "\n" | each { "  " + ( $in  | str trim ) })
-                  }
-
-                  let output = [] | stringify-std-stream "stdout" $result.stdout | stringify-std-stream "stderr" $result.stderr | do {
-                    if $in != [] {
-                      return $in 
-                    }
-                    [ "<no output>" ]
-                  } | str join "\n" 
-
-                  return (error make {
-                    msg: $"command '($full_command)' failed with exit code: ($result.exit_code)"
-                    label: {
-                      text: $output,
-                      span: $span
-                    }
-                  })
-                }
-                return $result.stdout
-              }
+              use ${self}/kit/nu/run.nu *
             '';
           mkQosSetupService =
             ifName: allObjects:
