@@ -139,6 +139,7 @@
         ./common/sys/configuration.nix
         ./modules/acme-ext.nix
         ./deploy/user.nix
+        ./overlays/nushell-wrapped.nix
         sops.nixosModules.sops
         private.nixosModules.hush
       ];
@@ -148,6 +149,7 @@
         sops.homeManagerModules.sops
         nix-index-database.homeModules.nix-index
         ./home/modules/less-colors.nix
+        ./overlays/nushell-wrapped.nix
       ];
 
       extraArgs = attrs // {
