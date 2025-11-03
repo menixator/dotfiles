@@ -2,7 +2,7 @@ use std log
 
 export-env {
   use std log
-  let IS_INTERACTIVE = (is-terminal --stdin)
+  let IS_INTERACTIVE = (not (is-terminal --stdin ))
   $env.NU_LOG_LEVEL = if $IS_INTERACTIVE { "DEBUG" } else { $env.NU_LOG_LEVEL? | default "INFO" }
   $env.NU_LOG_FORMAT = "%ANSI_START%|%LEVEL%|%MSG%%ANSI_STOP%"
 }
