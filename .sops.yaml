@@ -67,3 +67,9 @@ creation_rules:
       - *menixator
       - *icarus
 
+  - path_regex: secrets/titan/[^/]+\.env$
+    key_groups:
+    - age:
+      - *menixator
+      - *titan
+
