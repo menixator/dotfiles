@@ -163,27 +163,30 @@
 
   # List packages installed in system profile. To search, run:
   # $ nix search wget
-  environment.systemPackages = with pkgs; [
-    home-manager
-    nftables
-    vim
-    wget
-    # TODO: allow running tcpdump as a user
-    tcpdump
-    # telnet, ftp
-    inetutils
-    lsof
-    libva-utils
+  environment.systemPackages =
+    with pkgs;
+    [
+      home-manager
+      nftables
+      vim
+      wget
+      # TODO: allow running tcpdump as a user
+      tcpdump
+      # telnet, ftp
+      inetutils
+      lsof
+      libva-utils
 
-    # lspci
-    pciutils
+      # lspci
+      pciutils
 
-    lshw
+      lshw
 
-    # alternative to strace
-    intentrace
-    httpie
-  ];
+      httpie
+    ]
+    ++
+      # alternative to strace. Does not work on aarch64.
+      (lib.lists.optional (pkgs.stdenv.hostPlatform == "x86_64-linux") intentrace);
 
   programs.fish.enable = true;
   # Define a user account. Don't forget to set a password with ‘passwd’.
