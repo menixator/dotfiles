@@ -5,9 +5,10 @@ in
 {
   imports = [
     ./rustaceanvim.nix
-    ./nil-ls.nix
+    #./nil-ls.nix
     ./lsp-lines.nix
     ./diagnostics.nix
+    ./nixd.nix
   ];
 
   programs.nixvim.plugins.telescope.extensions.ui-select.enable = true;
