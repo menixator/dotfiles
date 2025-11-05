@@ -62,7 +62,11 @@
 
       # Sign all commits using ssh key
       commit.gpgsign = true;
-      # TODO: start using ED25519 key
+      tag.gpgSign = true;
+      # TODO: git doesnt add the key while signing commits/ tags when you use
+      # ssh. There is a config option you can set in  gpg.ssh.defaultKeyCommand
+      # which gets run if you don't set user.signingKey but you cannot use the
+      # tty during it. So the best way might be to use gpg
       user.signingkey = "~/.ssh/id_ed25519.pub";
       gpg.ssh.allowedSignersFile = "~/.ssh/allowed_signers";
       gpg.format = "ssh";
