@@ -38,11 +38,19 @@
       };
     };
 
+    nuschtos-search = {
+      url = "github:NuschtOS/search";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.flake-utils.follows = "flake-utils";
+    };
+
     nixvim = {
       url = "github:nix-community/nixvim/nixos-25.05";
       inputs = {
         nixpkgs.follows = "nixpkgs";
         systems.follows = "systems";
+        flake-parts.follows = "flake-parts";
+        nuschtosSearch.follows = "nuschtos-search";
       };
     };
 
@@ -93,14 +101,24 @@
     nur = {
       url = "github:nix-community/NUR";
       inputs.nixpkgs.follows = "nixpkgs";
+      inputs.flake-parts.follows = "flake-parts";
+    };
+
+    flake-parts = {
+      url = "github:hercules-ci/flake-parts";
+      inputs.nixpkgs-lib.follows = "nixpkgs";
     };
 
     caesar = {
       url = "git+ssh://git@github.com/menixator/caesar.git?ref=main";
       inputs.nixpkgs.follows = "nixpkgs";
+      inputs.flake-utils.follows = "flake-utils";
+      inputs.pre-commit-hooks.follows = "git-hooks";
     };
 
     topiary.url = "github:tweag/topiary/v0.6.1";
+    topiary.inputs.nixpkgs.follows = "nixpkgs";
+    topiary.inputs.rust-overlay.follows = "caesar/rust-overlay";
 
   };
 
