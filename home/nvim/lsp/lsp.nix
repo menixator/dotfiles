@@ -15,6 +15,26 @@ in
   # TODO:
   #- SchemaStore.nvim
   programs.nixvim.plugins.lsp = {
+    luaConfig.pre = ''
+      do
+        local Manager = require("lspconfig.manager")
+        Manager.__original_try_add = Manager.try_add
+
+        function Manager:try_add(...)
+          local binary_name = self.config.cmd[1];
+
+          if binary_name == nil then
+            return
+          end
+
+          -- if there isnt a nil-ls in the path, then we do not launch an lsp
+          if vim.fn.executable(binary_name) == 0 then
+            return 
+          end
+          self.__original_try_add(self, ...)
+        end
+      end
+    '';
     enable = true;
     # TODO: use `plugins.lsp.inlayHints` when it lands in the 24.05 branch
     # enable lsp inlay hints
