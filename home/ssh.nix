@@ -1,4 +1,9 @@
-{ pkgs, config, ... }:
+{
+  pkgs,
+  config,
+  hush,
+  ...
+}:
 {
   imports = [ ./deploy-ssh.nix ];
   # TODO: gpg-agent
@@ -73,6 +78,16 @@
         user = "menixator";
         identityFile = "~/.ssh/id_ed25519";
         identitiesOnly = true;
+        extraOptions = {
+          PubkeyAuthentication = "yes";
+          AddKeysToAgent = "yes";
+        };
+      };
+
+      "git.${hush.users.sar.domain}" = {
+        identityFile = "~/.ssh/id_ed25519";
+        identitiesOnly = true;
+
         extraOptions = {
           PubkeyAuthentication = "yes";
           AddKeysToAgent = "yes";
