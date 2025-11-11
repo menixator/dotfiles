@@ -20,6 +20,7 @@ in
     wl-clipboard
     (pkgs.callPackage "${self}/pkgs/json-to-nix/json-to-nix.nix" { })
     claude-code
+    wireshark
   ];
 
   programs.mpv.enable = true;
