@@ -55,6 +55,7 @@
     enable = true;
     userEmail = "3684951+menixator@users.noreply.github.com";
     userName = "menixator";
+    lfs.enable = true;
 
     extraConfig = {
       init.defaultBranch = "main";
