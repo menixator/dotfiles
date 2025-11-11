@@ -286,6 +286,7 @@
     usbutils
     #lspci
     pciutils
+    conntrack-tools
   ];
 
   home.file."startwm.sh" = {
