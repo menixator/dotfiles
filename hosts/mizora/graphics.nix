@@ -21,6 +21,11 @@
     amdgpuBusId = "PCI:6:0:0"; # If you have an AMD iGPU
   };
 
+  # doesn't boot with just powerManagement enabled
+  #hardware.nvidia.powerManagement.enable = true;
+  # crashes with finegrained enabled
+  #hardware.nvidia.powerManagement.finegrained = true;
+
   hardware.nvidia.prime.offload = {
     enable = true;
     enableOffloadCmd = true;
