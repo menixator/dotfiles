@@ -21,6 +21,7 @@ in
     (pkgs.callPackage "${self}/pkgs/json-to-nix/json-to-nix.nix" { })
     claude-code
     wireshark
+    httptoolkit
   ];
 
   programs.mpv.enable = true;
