@@ -30,7 +30,7 @@
   # doesn't boot with just powerManagement enabled
   hardware.nvidia.powerManagement.enable = true;
   # crashes with finegrained enabled
-  #hardware.nvidia.powerManagement.finegrained = true;
+  hardware.nvidia.powerManagement.finegrained = true;
 
   hardware.nvidia.prime.reverseSync.enable = true;
 
