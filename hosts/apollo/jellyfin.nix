@@ -96,7 +96,7 @@ in
     extraPackages = with pkgs; [
       intel-media-driver
       intel-ocl
-      vaapiVdpau
+      libva-vdpau-driver
       libvdpau-va-gl
       vpl-gpu-rt
       # OpenCL filter support (hardware tonemapping and subtitle burn-in)
@@ -122,7 +122,6 @@ in
       with pkgs;
       [
         vpl-gpu-rt
-        intel-media-sdk
       ]
     );
   };
@@ -133,7 +132,6 @@ in
     ONEVPL_SEARCH_PATH = lib.strings.makeLibraryPath (
       with pkgs;
       [
-        intel-media-sdk
         vpl-gpu-rt
       ]
     );
