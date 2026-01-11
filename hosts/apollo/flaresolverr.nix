@@ -5,7 +5,7 @@ _: {
     enable = true;
     defaultNetwork.settings = {
       # Required for container networking to be able to use names.
-      dns_enabled = true;
+      dns_enabled = false;
     };
   };
   virtualisation.oci-containers.backend = "podman";
@@ -25,7 +25,10 @@ _: {
     ports = [ "8191:8191/tcp" ];
     log-driver = "journald";
 
-    extraOptions = [ "--network=host" ];
+    extraOptions = [
+      "--sysctl=net.ipv6.conf.all.disable_ipv6=1"
+    ];
+    dependsOn = [ ];
   };
 
   /*

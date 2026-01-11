@@ -23,6 +23,7 @@
       in
       {
         interface = "wg-admin";
+        bind-interfaces = true;
         address = entries;
       };
     resolveLocalQueries = false;
