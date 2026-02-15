@@ -2,12 +2,12 @@
   lib,
   stdenv,
   fetchFromGitHub,
-  python3,
+  python312,
   makeWrapper,
   libarchive,
 }:
 let
-  pythonEnv = python3.withPackages (
+  pythonEnv = python312.withPackages (
     ps: with ps; [
       cheetah3
       lxml
@@ -17,13 +17,13 @@ let
 in
 stdenv.mkDerivation rec {
   pname = "pymedusa";
-  version = "1.0.22";
+  version = "1.0.25";
 
   src = fetchFromGitHub {
     owner = "pymedusa";
     repo = "medusa";
     rev = "v${version}";
-    sha256 = "sha256-RKJ4ijW2TtEyK2EW5jW55rOPh0/6Myd9BDpiyZ8wsCw=";
+    sha256 = "sha256-R6XsQoh2Iim8fg5+Vxw//5SFqIvpYC25bv1NnjKsXhA=";
   };
 
   /*

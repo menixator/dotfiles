@@ -6,11 +6,9 @@
   makeWrapper,
   nodejs_22,
   python3,
+  python3Packages,
   sqlite,
-  pkg-config,
   nix-update-script,
-  node-gyp,
-  pkgs,
 }:
 let
   nodejs = nodejs_22;
@@ -18,73 +16,45 @@ let
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "jellyseerr";
-  version = "pre-3.0.0";
+  version = "3.0.1";
+
   src = fetchFromGitHub {
-    owner = "Fallenbagel";
-    repo = "jellyseerr";
-    #tag = "v${finalAttrs.version}";
-    rev = "2e6e9ad65772a37a17e511778ac0aba514157efb";
-    hash = "sha256-cA5fAKmJFKvBykl/1OyDqBvOV2Ow03Uj8ryOPnrReb0=";
+    owner = "seerr-team";
+    repo = "seerr";
+    tag = "v${finalAttrs.version}";
+    #rev = "d78a996d7fb1f20d08e67b6b59cc3ed7ff03c079";
+    hash = "sha256-BcAXHAJ2b5E73qQPJ0UPIAr93rdbJ2WGqW5RWY40Quk=";
   };
+
   pnpmDeps = pnpm.fetchDeps {
     inherit (finalAttrs) pname version src;
     fetcherVersion = 1;
-    hash = "sha256-YnrCai3ApCrpVRqP/TP8yqqfDF32reGMb+Q7gcXPEYg=";
+    hash = "sha256-zTIvf+rYtctAe/1lgRzORDVhULukjzMEfwmIHCXd31g=";
   };
-  buildInputs = [
-    sqlite
-    node-gyp
-  ];
+
+  buildInputs = [ sqlite ];
+
   nativeBuildInputs = [
     python3
+    python3Packages.distutils
     nodejs
     makeWrapper
     pnpm.configHook
-    pkg-config
-    node-gyp
+    pnpm
   ];
 
-  # Patch the sqlite3 package.json to add the missing binary configuration
-  preBuild =
-    let
-      sqlite3PkgJson = pkgs.writeText "sqlite3-package.json" ''
-               {
-          "name": "sqlite3",
-          "version": "5.1.7",
-          "binary": {
-            "module_name": "node_sqlite3",
-            "module_path": "./lib/binding/{configuration}/{node_abi}-{platform}-{arch}",
-            "host": "https://github.com/TryGhost/node-sqlite3/releases/download/"
-          }
-        }
-      '';
-    in
-    ''
-      export npm_config_nodedir=${nodejs}
-      export npm_config_build_from_source=true
-      export npm_config_sqlite=${sqlite.dev}
-
-      # Copy the generated package.json file from the Nix store to the sqlite3 module directory.
-      cp ${sqlite3PkgJson} node_modules/.pnpm/sqlite3@5.1.7/node_modules/sqlite3/package.json
-
-      # Also try installing directly with npm instead of pnpm rebuild
-      cd node_modules/.pnpm/sqlite3@5.1.7/node_modules/sqlite3
-      ${node-gyp}/bin/node-gyp rebuild --sqlite=${sqlite.dev} --nodedir=${nodejs}/include/node
-      cd -
-
-      # Now attempt to rebuild bcrypt
-      cd node_modules
-      pnpm rebuild bcrypt
-      cd ..
-    '';
+  preBuild = ''
+    export npm_config_nodedir=${nodejs}
+    pushd node_modules
+    pnpm rebuild bcrypt sqlite3
+    popd
+  '';
 
   buildPhase = ''
     runHook preBuild
     pnpm build
-    pnpm prune --prod --ignore-scripts
+    CI=true pnpm prune --prod --ignore-scripts
     rm -rf .next/cache
-    # Clean up broken symlinks left behind by `pnpm prune`
-    # https://github.com/pnpm/pnpm/issues/3645
     find node_modules -xtype l -delete
     runHook postBuild
   '';
@@ -105,6 +75,7 @@ stdenv.mkDerivation (finalAttrs: {
   '';
 
   passthru.updateScript = nix-update-script { };
+
   meta = {
     description = "Fork of overseerr for jellyfin support";
     homepage = "https://github.com/Fallenbagel/jellyseerr";
