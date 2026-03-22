@@ -16,6 +16,11 @@ let
 in
 
 {
+  disabledModules = [
+    "services/security/crowdsec-firewall-bouncer.nix"
+    "services/security/crowdsec.nix"
+  ];
+
   imports = [
     "${self}/overlays/nushell.nix"
     "${self}/overlays/crowdsec.nix"

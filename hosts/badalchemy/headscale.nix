@@ -8,40 +8,35 @@ let
 
   headscaleACL = pkgs.writeText "headscale-acl.json" (
     builtins.toJSON {
+      groups = {
+        "group:menixator" = [ "menixator@" ];
+        "group:fallenbagel" = [ "fallenbagel@" ];
+        "group:operator" = [ "operator@" ];
+      };
       hosts = {
         # Define specific host for prometheus
         "password.${config.hush.secondarySLD}" = "100.64.0.3/32";
+        "photos.${config.hush.secondarySLD}" = "100.64.0.3/32";
       };
       acls = [
         {
           action = "accept";
-          src = [ "menixator" ];
-          dst = [ "menixator:*" ];
+          src = [ "group:menixator" ];
+          dst = [ "group:menixator:*" ];
         }
         {
           action = "accept";
-          src = [ "fallenbagel" ];
+          src = [ "group:fallenbagel" ];
           dst = [
-            "fallenbagel:*"
-            "operator:*"
+            "group:fallenbagel:*"
+            "group:operator:*"
+            "autogroup:internet:*"
           ];
         }
         {
           action = "accept";
-          src = [ "operator" ];
-          dst = [
-            "operator:*"
-          ];
-        }
-        {
-          action = "accept";
-          src = [ "yshpie" ];
-          dst = [ "yshpie:*" ];
-        }
-        {
-          action = "accept";
-          src = [ "yshpie" ];
-          dst = [ "password.${config.hush.secondarySLD}:80,443" ]; # Allow only specific access to prometheus on ports 80 and 443
+          src = [ "group:operator" ];
+          dst = [ "group:operator:*" ];
         }
       ];
     }
@@ -51,7 +46,7 @@ in
   security.acme.primaryEntries = [
     {
       inherit fqdn;
-      publicized = true;
+      publicized = false;
     }
   ];
 
@@ -82,9 +77,21 @@ in
       ip_prefixes = [ "100.64.0.0/10" ];
       dns = {
         base_domain = "u.${config.hush.primarySLD}";
+        nameservers.global = [
+          "1.1.1.1"
+          "1.0.0.1"
+        ];
+
         extra_records = [
           {
             name = "password.${config.hush.secondarySLD}";
+            type = "A";
+            # FIXME: need to figure out how to make this dynamic
+            # note: it seems that the ip assigned is static to a node
+            value = "100.64.0.3";
+          }
+          {
+            name = "immich.${config.hush.secondarySLD}";
             type = "A";
             # FIXME: need to figure out how to make this dynamic
             # note: it seems that the ip assigned is static to a node
@@ -102,6 +109,11 @@ in
 
       policy.path = headscaleACL;
     };
+  };
+
+  systemd.services.headscale = {
+    after = [ "postgresql.service" ];
+    requires = [ "postgresql.service" ];
   };
 
   services.postgresql = {
