@@ -2,6 +2,7 @@ _: {
   services.tailscale = {
     enable = true;
     interfaceName = "mesh";
+    useRoutingFeatures = "server";
   };
 
   # open tailscale port publicly
