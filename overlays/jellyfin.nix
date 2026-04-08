@@ -1,5 +1,5 @@
-_: {
-
+{ inputs, ... }:
+{
   nixpkgs.overlays = [
     (_final: prev: {
       jellyfin-ffmpeg = prev.jellyfin-ffmpeg.override {
@@ -8,6 +8,10 @@ _: {
           withVpl = true;
         };
       };
+      inherit (inputs.jellyfin-pkgs.legacyPackages.${prev.system})
+        jellyfin
+        jellyfin-web
+        ;
     })
   ];
 }

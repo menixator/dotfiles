@@ -7,6 +7,8 @@
 
     nixpkgs.url = "github:nixos/nixpkgs/nixos-25.11";
 
+    jellyfin-pkgs.url = "github:nixos/nixpkgs/670522ebae401381a5fe85c5e419697cf62a811e";
+
     nixos-hardware = {
       url = "github:nixos/nixos-hardware/master";
     };
