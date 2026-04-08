@@ -21,6 +21,7 @@
 
   deploy.nodeConfig = {
     hostname = "badalchemy";
+    remoteBuild = false;
   };
 
   boot.kernelPackages = pkgs.linuxPackages_latest;
