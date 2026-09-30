@@ -8,10 +8,6 @@
           withVpl = true;
         };
       };
-      inherit (inputs.jellyfin-pkgs.legacyPackages.${prev.system})
-        jellyfin
-        jellyfin-web
-        ;
     })
   ];
 }

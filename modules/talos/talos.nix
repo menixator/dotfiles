@@ -212,7 +212,7 @@ in
         example = {
           filter = {
             family = "inet";
-            content = '''';
+            content = "";
           };
         };
       };
@@ -461,7 +461,7 @@ in
           reloadIfChanged = true;
           script = ''
             # ensureDeletions
-            nu --plugins [${polarsPlugin}/bin/nu_plugin_polars] ${talosGenerator}
+            nu --plugins ${polarsPlugin}/bin/nu_plugin_polars -- ${talosGenerator}
             touch ${deletionsScriptVar}
             # rulesScript
             nft -f ${rulesScript}
@@ -473,7 +473,7 @@ in
           reload =
             # bash
             ''
-              nu --plugins [${polarsPlugin}/bin/nu_plugin_polars] ${talosGenerator}
+              nu --plugins ${polarsPlugin}/bin/nu_plugin_polars -- ${talosGenerator}
               # ensureDeletions
               touch ${deletionsScriptVar}
               # rulesScript

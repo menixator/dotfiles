@@ -1,8 +1,8 @@
 { self, config, ... }:
 
 let
-  mkAsnFilter = asns: ''polars col asn | polars is-in (${builtins.toJSON asns})'';
-  mkCountryFilter = countries: ''polars col country | polars is-in (${builtins.toJSON countries})'';
+  mkAsnFilter = asns: "polars col asn | polars is-in (${builtins.toJSON asns})";
+  mkCountryFilter = countries: "polars col country | polars is-in (${builtins.toJSON countries})";
 in
 {
   imports = [ "${self}/modules/talos/talos.nix" ];
@@ -47,7 +47,6 @@ in
           publicCountries = [
             "MV"
             "MY"
-            "NP"
           ];
           countryFilter = mkCountryFilter publicCountries;
         in

@@ -1,35 +1,42 @@
 {
   lib,
+  fetchPnpmDeps,
+  pnpmConfigHook,
   pnpm_10,
   fetchFromGitHub,
   stdenv,
   makeWrapper,
-  nodejs_22,
+  nodejs-slim_22,
   python3,
   python3Packages,
   sqlite,
   nix-update-script,
+  nixosTests,
 }:
+
 let
-  nodejs = nodejs_22;
-  pnpm = pnpm_10.override { inherit nodejs; };
+  nodejs-slim = nodejs-slim_22;
+  pnpm = pnpm_10.override { inherit nodejs-slim; };
 in
 stdenv.mkDerivation (finalAttrs: {
-  pname = "jellyseerr";
-  version = "3.1.0";
+  pname = "seerr";
+  version = "pre-3.4.0";
 
   src = fetchFromGitHub {
     owner = "seerr-team";
     repo = "seerr";
-    tag = "v${finalAttrs.version}";
-    #rev = "69bb84e2da27ceba613901173a0d27720ee49eec";
-    hash = "sha256-POmxXuuxATWyNLnKKNO7W3BZ1WL0t0/0IoOpzqKs4oQ=";
+    #tag = "v${finalAttrs.version}";
+    rev = "678717d9409e938ad9690e3d83d726db25b1f244";
+    #rev = "23a541a30c267515325c4d68498f35c508e4cc71";
+    hash = "sha256-LwFww7vwDp7Lr2FzORDj0emu6KASh325apyTLY4irYI=";
+    #hash = "sha256-ddsI7d7793hlWPwayhygGQYtcvoHyqYm6E4wW24vr8w=";
   };
 
-  pnpmDeps = pnpm.fetchDeps {
+  pnpmDeps = fetchPnpmDeps {
     inherit (finalAttrs) pname version src;
-    fetcherVersion = 1;
-    hash = "sha256-J4SZBM5oKIKGLDKDquBhMdW/BtrDygTPZYzJe5evlOo=";
+    inherit pnpm;
+    fetcherVersion = 3;
+    hash = "sha256-WFbTBk2U0KS65LauKcqtD+y6RlcIMnN4tUWYM2WOUnQ=";
   };
 
   buildInputs = [ sqlite ];
@@ -37,14 +44,14 @@ stdenv.mkDerivation (finalAttrs: {
   nativeBuildInputs = [
     python3
     python3Packages.distutils
-    nodejs
+    nodejs-slim
     makeWrapper
-    pnpm.configHook
+    pnpmConfigHook
     pnpm
   ];
 
   preBuild = ''
-    export npm_config_nodedir=${nodejs}
+    export npm_config_nodedir=${nodejs-slim}
     pushd node_modules
     pnpm rebuild bcrypt sqlite3
     popd
@@ -52,10 +59,15 @@ stdenv.mkDerivation (finalAttrs: {
 
   buildPhase = ''
     runHook preBuild
+
     pnpm build
     CI=true pnpm prune --prod --ignore-scripts
     rm -rf .next/cache
+
+    # Clean up broken symlinks left behind by `pnpm prune`
+    # https://github.com/pnpm/pnpm/issues/3645
     find node_modules -xtype l -delete
+
     runHook postBuild
   '';
 
@@ -68,25 +80,26 @@ stdenv.mkDerivation (finalAttrs: {
 
   postInstall = ''
     mkdir -p $out/bin
-    makeWrapper '${nodejs}/bin/node' "$out/bin/jellyseerr" \
+    makeWrapper '${nodejs-slim}/bin/node' "$out/bin/seerr" \
       --add-flags "$out/share/dist/index.js" \
       --chdir "$out/share" \
       --set NODE_ENV production
   '';
 
-  passthru.updateScript = nix-update-script { };
+  passthru = {
+    inherit (nixosTests) seerr;
+    updateScript = nix-update-script { };
+  };
 
   meta = {
-    description = "Fork of overseerr for jellyfin support";
-    homepage = "https://github.com/Fallenbagel/jellyseerr";
-    longDescription = ''
-      Jellyseerr is a free and open source software application for managing
-      requests for your media library. It is a a fork of Overseerr built to
-      bring support for Jellyfin & Emby media servers!
-    '';
+    description = "Open-source media request and discovery manager for Jellyfin, Plex, and Emby";
+    homepage = "https://github.com/seerr-team/seerr";
     license = lib.licenses.mit;
-    maintainers = [ lib.maintainers.camillemndn ];
+    maintainers = with lib.maintainers; [
+      camillemndn
+      fallenbagel
+    ];
     platforms = lib.platforms.linux;
-    mainProgram = "jellyseerr";
+    mainProgram = "seerr";
   };
 })

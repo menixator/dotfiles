@@ -5,16 +5,14 @@
     # no guarantee on when it will change.
     bleeding.url = "github:nixos/nixpkgs/nixpkgs-unstable";
 
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-25.11";
-
-    jellyfin-pkgs.url = "github:nixos/nixpkgs/670522ebae401381a5fe85c5e419697cf62a811e";
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
 
     nixos-hardware = {
       url = "github:nixos/nixos-hardware/master";
     };
 
     home-manager = {
-      url = "github:nix-community/home-manager/release-25.11";
+      url = "github:nix-community/home-manager/release-26.05";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -47,7 +45,7 @@
     };
 
     nixvim = {
-      url = "github:nix-community/nixvim/nixos-25.11";
+      url = "github:nix-community/nixvim/nixos-26.05";
       inputs = {
         nixpkgs.follows = "nixpkgs";
         systems.follows = "systems";
@@ -111,16 +109,16 @@
       inputs.nixpkgs-lib.follows = "nixpkgs";
     };
 
-    caesar = {
-      url = "git+ssh://git@github.com/menixator/caesar.git?ref=main";
-      inputs.nixpkgs.follows = "nixpkgs";
-      inputs.flake-utils.follows = "flake-utils";
-      inputs.pre-commit-hooks.follows = "git-hooks";
-    };
+   # caesar = {
+   #   url = "git+ssh://git@github.com/menixator/caesar.git?ref=main";
+   #   inputs.nixpkgs.follows = "nixpkgs";
+   #   inputs.flake-utils.follows = "flake-utils";
+   #   inputs.pre-commit-hooks.follows = "git-hooks";
+   # };
 
     topiary.url = "github:tweag/topiary/v0.6.1";
     topiary.inputs.nixpkgs.follows = "nixpkgs";
-    topiary.inputs.rust-overlay.follows = "caesar/rust-overlay";
+    #topiary.inputs.rust-overlay.follows = "caesar/rust-overlay";
 
   };
 
