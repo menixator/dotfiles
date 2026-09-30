@@ -17,13 +17,13 @@ let
 in
 stdenv.mkDerivation rec {
   pname = "pymedusa";
-  version = "1.0.25";
+  version = "1.0.26";
 
   src = fetchFromGitHub {
     owner = "pymedusa";
     repo = "medusa";
     rev = "v${version}";
-    sha256 = "sha256-R6XsQoh2Iim8fg5+Vxw//5SFqIvpYC25bv1NnjKsXhA=";
+    sha256 = "sha256-51UXNTPLZnfvzWYfWIXHa37aBQvSb1bNPHlM0tWBimw=";
   };
 
   /*

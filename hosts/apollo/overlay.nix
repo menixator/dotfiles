@@ -1,8 +1,9 @@
-{ pkgs, ... }:
+{ pkgs, self, ... }:
 let
   mediaPath = "/mnt/data/overlays/media";
 in
 {
+  imports = [ "${self}/overlays/mergerfs.nix" ];
   # RW: (read/write) - Default behavior. Will be eligible in all policy categories.
   # RO: (read-only) - Will be excluded from create and action policies.
   #     Same as a read-only mounted filesystem would be (though faster to process).
@@ -14,7 +15,6 @@ in
     fsType = "fuse.mergerfs";
     options = [
       "rw"
-      "use_ino"
       "allow_other"
       "func.getattr=newest"
       "category.action=all"
@@ -27,7 +27,6 @@ in
       "splice_read"
       "splice_write"
       "dropcacheonclose=true"
-      "nonempty"
       "nofail"
       # disable fstrim for this mount
       "X-fstrim.notrim"
@@ -43,7 +42,6 @@ in
     fsType = "fuse.mergerfs";
     options = [
       "rw"
-      "use_ino"
       "allow_other"
       "func.getattr=newest"
       "category.action=all"
@@ -56,7 +54,6 @@ in
       "splice_read"
       "splice_write"
       "dropcacheonclose=true"
-      "nonempty"
       "nofail"
       # disable fstrim for this mount
       "X-fstrim.notrim"

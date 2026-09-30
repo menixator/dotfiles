@@ -42,11 +42,12 @@
     ./webdav-share.nix
     #./iptv-proxy.nix
     ./prioritise-ipv4.nix
-    ./threadfin.nix
+    #./threadfin.nix
   ];
 
   deploy.nodeConfig = {
     hostname = "apollo";
+    confirmTimeout = 180;
   };
 
   networking.nameservers = [ "1.1.1.1" ];

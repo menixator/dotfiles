@@ -11,21 +11,21 @@ in
 {
   meta.maintainers = [ maintainers.camillemndn ];
 
-  disabledModules = [ "services/misc/jellyseerr.nix" ];
+  disabledModules = [ "services/misc/seerr.nix" ];
 
   options.services.jellyseerr = {
-    enable = mkEnableOption ''Jellyseerr, a requests manager for Jellyfin'';
+    enable = mkEnableOption "Jellyseerr, a requests manager for Jellyfin";
 
     openFirewall = mkOption {
       type = types.bool;
       default = false;
-      description = ''Open port in the firewall for the Jellyseerr web interface.'';
+      description = "Open port in the firewall for the Jellyseerr web interface.";
     };
 
     port = mkOption {
       type = types.port;
       default = 5055;
-      description = ''The port which the Jellyseerr web UI should listen to.'';
+      description = "The port which the Jellyseerr web UI should listen to.";
     };
 
     package = mkOption {
