@@ -31,7 +31,7 @@ let
       ];
 in
 {
-  programs.ssh.matchBlocks = lib.attrsets.mapAttrs' (
+  programs.ssh.settings = lib.attrsets.mapAttrs' (
     name: _node:
     # TODO: if this is not defined?
     let
@@ -47,10 +47,8 @@ in
       user = sshUser;
       identityFile = "~/.ssh/id_deploy";
       identitiesOnly = true;
-      extraOptions = {
-        PubkeyAuthentication = "yes";
-        AddKeysToAgent = "yes";
-      };
+      PubkeyAuthentication = "yes";
+      AddKeysToAgent = "yes";
     }
   ) self.deploy.nodes;
 }

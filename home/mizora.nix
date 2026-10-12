@@ -1,6 +1,7 @@
 {
   pkgs,
   self,
+  config,
   ...
 }:
 
@@ -29,6 +30,7 @@ in
   programs.obs-studio.enable = true;
 
   programs.firefox.enable = true;
+  programs.firefox.configPath = "${config.xdg.configHome}/mozilla/firefox";
   programs.wofi.enable = true;
 
   programs.tmux =
@@ -136,6 +138,10 @@ in
       name = "Breeze";
       package = breeze;
     };
+  };
+  gtk.gtk4.theme = {
+    name = "Breeze";
+    package = breeze;
   };
 
   qt = {

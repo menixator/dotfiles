@@ -8,7 +8,7 @@
 {
 
   home.packages = with pkgs; [
-    topiary.packages.${pkgs.system}.default
+    topiary.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];
 
   xdg.configFile."topiary/languages.ncl".text =

@@ -11,25 +11,20 @@
   programs.ssh = {
     enable = true;
 
-    matchBlocks = {
+    enableDefaultConfig = false;
+    settings = {
       "github.com" = {
         identityFile = "~/.ssh/id_ed25519";
         identitiesOnly = true;
-
-        extraOptions = {
-          PubkeyAuthentication = "yes";
-          AddKeysToAgent = "yes";
-        };
+        PubkeyAuthentication = "yes";
+        AddKeysToAgent = "yes";
       };
 
       "gist.github.com" = {
         identityFile = "~/.ssh/id_ed25519";
         identitiesOnly = true;
-
-        extraOptions = {
-          PubkeyAuthentication = "yes";
-          AddKeysToAgent = "yes";
-        };
+        PubkeyAuthentication = "yes";
+        AddKeysToAgent = "yes";
       };
 
       "titan" = {
@@ -37,18 +32,14 @@
         identityFile = "~/.ssh/id_ed25519";
         hostname = "192.168.100.2";
         user = "menixator";
-        extraOptions = {
-          PubkeyAuthentication = "yes";
-          AddKeysToAgent = "yes";
-        };
+        PubkeyAuthentication = "yes";
+        AddKeysToAgent = "yes";
       };
       "router" = {
         hostname = "192.168.100.1";
         user = "root";
-        extraOptions = {
-          PubkeyAuthentication = "yes";
-          AddKeysToAgent = "yes";
-        };
+        PubkeyAuthentication = "yes";
+        AddKeysToAgent = "yes";
       };
 
       "${config.hush.badalchemy.sshMatchStanza}" = {
@@ -56,10 +47,9 @@
         user = config.home.username;
         identityFile = "~/.ssh/id_ed25519";
         identitiesOnly = true;
-        extraOptions = {
-          PubkeyAuthentication = "yes";
-          AddKeysToAgent = "yes";
-        };
+
+        PubkeyAuthentication = "yes";
+        AddKeysToAgent = "yes";
       };
 
       "icarus" = {
@@ -67,10 +57,8 @@
         user = "menixator";
         identityFile = "~/.ssh/id_ed25519";
         identitiesOnly = true;
-        extraOptions = {
-          PubkeyAuthentication = "yes";
-          AddKeysToAgent = "yes";
-        };
+        PubkeyAuthentication = "yes";
+        AddKeysToAgent = "yes";
       };
 
       "${config.hush.apollo.sshMatchStanza}" = {
@@ -78,44 +66,38 @@
         user = "menixator";
         identityFile = "~/.ssh/id_ed25519";
         identitiesOnly = true;
-        extraOptions = {
-          PubkeyAuthentication = "yes";
-          AddKeysToAgent = "yes";
-        };
+        PubkeyAuthentication = "yes";
+        AddKeysToAgent = "yes";
       };
 
       "git.${hush.users.sar.domain}" = {
         identityFile = "~/.ssh/id_ed25519";
         identitiesOnly = true;
 
-        extraOptions = {
-          PubkeyAuthentication = "yes";
-          AddKeysToAgent = "yes";
-        };
+        PubkeyAuthentication = "yes";
+        AddKeysToAgent = "yes";
       };
-    };
 
-    extraConfig =
-      # ssh_config
-      ''
-        # Use xterm-256color by default.
-        SetEnv TERM=xterm-256color
+      "*" = {
+        SetEnv = {
+          # Use xterm-256color by default.
+          TERMM = "xterm-256color";
+        };
 
         # Refuse to try all identity keys
         # SSH will try all keys available which is really stupid . . .
         # https://words.filippo.io/ssh-whoami-filippo-io/
-        PubkeyAuthentication no
-        IdentitiesOnly yes
-        AddKeysToAgent yes
+        PubkeyAuthentication = "no";
+        IdentitiesOnly = "yes";
+        AddKeysToAgent = "yes";
 
-        # uncomment to alleviate the broken pipes issue on shitty
-        # connections/behind a proxy
-
-        #ServerAliveInterval 30;
-        #ServerAliveCountMax 5;
-        #TCPKeepAlive yes
-
-      '';
+        # Uncomment to alleviate broken pipes on poor connections
+        # or behind a proxy.
+        # ServerAliveInterval = 30;
+        # ServerAliveCountMax = 5;
+        # TCPKeepAlive = "yes";
+      };
+    };
   };
 
   # ssh-agent
