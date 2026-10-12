@@ -70,7 +70,7 @@
             "--log-level=INFO"
             "--umask=0"
             "--allow-other"
-            ''--uid=$(id -u jellyfin)''
+            "--uid=$(id -u jellyfin)"
             ''--gid=$(getent group media | cut -d":" -f3)''
 
             "--cache-dir=/var/cache/rclone/hestia"

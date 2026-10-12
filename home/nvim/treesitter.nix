@@ -84,7 +84,7 @@ in
     # lua
     ''
       do
-        local parser_config = require "nvim-treesitter.parsers".get_parser_configs()
+        local parser_config = require "nvim-treesitter.parsers"
         parser_config.nu = {
           install_info = {
             url = "${treesitter-nu-grammar}", -- local path or git repo

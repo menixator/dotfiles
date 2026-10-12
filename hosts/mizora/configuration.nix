@@ -3,7 +3,6 @@
 # and in the NixOS manual (accessible by running ‘nixos-help’).
 
 {
-  config,
   pkgs,
   self,
   ...
@@ -18,6 +17,7 @@
     ./pi-compile.nix
     ./containers.nix
     ./ulogd.nix
+    ./denuvowo.nix
     "${self}/modules/firewall.nix"
   ];
   programs.steam = {
@@ -35,7 +35,7 @@
   hardware.xpadneo.enable = true;
 
   hardware.bluetooth.enable = true;
-  nix.settings.substituters = [ "http://cache.nix" ];
+  #nix.settings.substituters = [ "http://cache.nix" ];
 
   programs.hyprland = {
     enable = true;

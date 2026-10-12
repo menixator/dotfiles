@@ -1,4 +1,4 @@
-{ nixvim, ... }:
+_:
 
 {
   # TODO: prevent nil-ls from starting for binary scripts using nix-shell that aren't nix

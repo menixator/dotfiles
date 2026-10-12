@@ -957,7 +957,7 @@ in
               message = ''
                 One or more HTB qdiscs specify default classes that does not exist:
                 ${lib.pipe htbsWithDefaults.wrong [
-                  (map (node: ''${"\t"} - ${stringifyPath node} (name: ${node.name}, default: ${node.default})''))
+                  (map (node: "${"\t"} - ${stringifyPath node} (name: ${node.name}, default: ${node.default})"))
                   (lib.concatStringsSep "\n")
                 ]}
               '';
@@ -982,7 +982,7 @@ in
                   ${lib.pipe qdiscsWithInvalidDefaults [
                     (map (
                       { qdisc, defaultNode }:
-                      ''${"\t"} - ${stringifyPath qdisc} (name: ${qdisc.name}, default: ${qdisc.default}, handle: ${qdisc.handle}) -> ${stringifyPath defaultNode} (name: ${defaultNode.name}, handle: ${defaultNode.handle})''
+                      "${"\t"} - ${stringifyPath qdisc} (name: ${qdisc.name}, default: ${qdisc.default}, handle: ${qdisc.handle}) -> ${stringifyPath defaultNode} (name: ${defaultNode.name}, handle: ${defaultNode.handle})"
                     ))
                     (lib.concatStringsSep "\n")
                   ]}
@@ -1001,7 +1001,7 @@ in
                   inherit value;
                 }
               ))
-              (builtins.filter ({ value, ifName }: value.virtual && value.ifb))
+              (builtins.filter ({ value }: value.virtual && value.ifb))
             ];
 
           in
@@ -1011,7 +1011,7 @@ in
               One or more interfaces have both `virtual` and `ifb` both set to true.
               ${lib.pipe virtualAndIfb [
 
-                (map ({ ifName, _value }: "\t - networking.interfaces.${ifName}"))
+                (map ({ ifName }: "\t - networking.interfaces.${ifName}"))
                 (lib.concatStringsSep "\n")
               ]}
             '';
@@ -1133,8 +1133,8 @@ in
               serviceConfig = {
                 Type = "oneshot";
                 RemainAfterExit = true;
-                ExecStart = [ ''${pkgs.nushellWrapped}/bin/nu ${start}'' ];
-                ExecStop = [ ''${pkgs.nushellWrapped}/bin/nu ${stop}'' ];
+                ExecStart = [ "${pkgs.nushellWrapped}/bin/nu ${start}" ];
+                ExecStop = [ "${pkgs.nushellWrapped}/bin/nu ${stop}" ];
               };
 
             };
@@ -1197,8 +1197,8 @@ in
               serviceConfig = {
                 Type = "oneshot";
                 RemainAfterExit = true;
-                ExecStart = [ ''${pkgs.nushellWrapped}/bin/nu ${start}'' ];
-                ExecStop = [ ''${pkgs.nushellWrapped}/bin/nu ${stop}'' ];
+                ExecStart = [ "${pkgs.nushellWrapped}/bin/nu ${start}" ];
+                ExecStop = [ "${pkgs.nushellWrapped}/bin/nu ${stop}" ];
               };
             };
 
