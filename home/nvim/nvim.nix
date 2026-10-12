@@ -2,7 +2,6 @@
   nixvim,
   #neovim-nightly-overlay,
   pkgs,
-  bleeding,
   ...
 }:
 let
@@ -13,7 +12,7 @@ in
   # TODO: https://github.com/folke/todo-comments.nvim
   # TODO: https://github.com/folke/trouble.nvim/tree/main
   imports = [
-    nixvim.homeManagerModules.nixvim
+    nixvim.homeModules.nixvim
     ./neorg.nix
     ./telescope.nix
     ./indent-blankline.nix
@@ -32,8 +31,6 @@ in
 
   programs.nixvim = {
     enable = true;
-    package = bleeding.legacyPackages.${pkgs.system}.neovim-unwrapped;
-
     colorschemes.tokyonight = {
       enable = true;
       settings.style = "storm";

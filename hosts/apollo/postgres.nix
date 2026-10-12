@@ -7,7 +7,7 @@
       "jellyseerr"
     ];
     enableTCPIP = true;
-    package = bleeding.legacyPackages.${pkgs.system}.postgresql;
+    package = bleeding.legacyPackages.${pkgs.stdenv.hostPlatform.system}.postgresql;
     ensureUsers = [
       {
         name = "jellyseerr";

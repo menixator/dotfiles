@@ -2,7 +2,7 @@
   stdenv,
   lib,
   nushellWrapped,
-  nixfmt-rfc-style,
+  nixfmt,
   makeWrapper,
 }:
 let
@@ -13,7 +13,7 @@ stdenv.mkDerivation {
   version = "0.1";
   inherit src;
   buildInputs = [
-    nixfmt-rfc-style
+    nixfmt
     nushellWrapped
   ];
   nativeBuildInputs = [ makeWrapper ];
@@ -27,7 +27,7 @@ stdenv.mkDerivation {
       --prefix PATH : ${
         lib.makeBinPath [
           nushellWrapped
-          nixfmt-rfc-style
+          nixfmt
         ]
       }
   '';

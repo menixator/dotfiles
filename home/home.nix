@@ -53,11 +53,11 @@
 
   programs.git = {
     enable = true;
-    userEmail = "3684951+menixator@users.noreply.github.com";
-    userName = "menixator";
     lfs.enable = true;
 
-    extraConfig = {
+    settings = {
+      user.email = "3684951+menixator@users.noreply.github.com";
+      user.name = "menixator";
       init.defaultBranch = "main";
       push.autoSetupRemote = true;
 
@@ -170,7 +170,7 @@
       '';
   };
 
-  programs.less.keys =
+  programs.less.config =
     let
 
       # Termcap overrides for less

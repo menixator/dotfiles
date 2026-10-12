@@ -38,19 +38,11 @@
       };
     };
 
-    nuschtos-search = {
-      url = "github:NuschtOS/search";
-      inputs.nixpkgs.follows = "nixpkgs";
-      inputs.flake-utils.follows = "flake-utils";
-    };
-
     nixvim = {
       url = "github:nix-community/nixvim/nixos-26.05";
       inputs = {
-        nixpkgs.follows = "nixpkgs";
         systems.follows = "systems";
         flake-parts.follows = "flake-parts";
-        nuschtosSearch.follows = "nuschtos-search";
       };
     };
 
@@ -276,7 +268,7 @@
                 # This uses the version from Nixpkgs instead of the local one,
                 # which would require building the package to get a development shell
                 enable = true;
-                package = pkgs.nixfmt-rfc-style;
+                package = pkgs.nixfmt;
               };
               programs.statix.enable = true;
               programs.deadnix.enable = true;

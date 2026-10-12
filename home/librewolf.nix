@@ -8,7 +8,7 @@
 }:
 
 let
-  inherit (nur.legacyPackages.${pkgs.system}) repos;
+  inherit (nur.legacyPackages.${pkgs.stdenv.hostPlatform.system}) repos;
   ids = {
     ublock = "uBlock0@raymondhill.net";
     umatrix = "uMatrix@raymondhill.net";

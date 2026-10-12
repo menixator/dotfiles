@@ -54,6 +54,8 @@
     package = null;
     portalPackage = null;
     systemd.variables = [ "--all" ];
+    # FIXME: i guess
+    configType = "hyprlang";
     settings = {
 
       # See https://wiki.hyprland.org/Configuring/Monitors/

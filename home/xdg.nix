@@ -7,6 +7,7 @@
 {
   # enable xdg base directories
   # this just adds a bunch of XDG_* variables to the environment and creates the directories as well.
+
   xdg = {
     enable = true;
 
@@ -18,6 +19,8 @@
         # only create/manage if it is a graphical unit userDirs
         enable = lib.mkIf meta.isGraphical true;
         createDirectories = true;
+
+        setSessionVariables = true;
 
         # Setting the xdg dirs to use lowercase names.
         desktop = "${home}/desktop";

@@ -431,7 +431,7 @@ in
                 )}
               '';
             };
-          polarsPlugin = bleeding.legacyPackages.${pkgs.system}.nushellPlugins.polars;
+          polarsPlugin = bleeding.legacyPackages.${pkgs.stdenv.hostPlatform.system}.nushellPlugins.polars;
         in
         {
           description = "talos gatekeeper layer for nftables";
@@ -448,7 +448,7 @@ in
           wantedBy = [ "multi-user.target" ];
           path = with pkgs; [
             nftables
-            bleeding.legacyPackages.${pkgs.system}.nushell
+            bleeding.legacyPackages.${pkgs.stdenv.hostPlatform.system}.nushell
             curl
             gzip
             coreutils
