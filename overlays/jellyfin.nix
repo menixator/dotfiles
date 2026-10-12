@@ -1,5 +1,4 @@
-{ inputs, ... }:
-{
+_: {
   nixpkgs.overlays = [
     (_final: prev: {
       jellyfin-ffmpeg = prev.jellyfin-ffmpeg.override {

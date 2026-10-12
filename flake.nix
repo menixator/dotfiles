@@ -109,16 +109,21 @@
       inputs.nixpkgs-lib.follows = "nixpkgs";
     };
 
-   # caesar = {
-   #   url = "git+ssh://git@github.com/menixator/caesar.git?ref=main";
-   #   inputs.nixpkgs.follows = "nixpkgs";
-   #   inputs.flake-utils.follows = "flake-utils";
-   #   inputs.pre-commit-hooks.follows = "git-hooks";
-   # };
+    # caesar = {
+    #   url = "git+ssh://git@github.com/menixator/caesar.git?ref=main";
+    #   inputs.nixpkgs.follows = "nixpkgs";
+    #   inputs.flake-utils.follows = "flake-utils";
+    #   inputs.pre-commit-hooks.follows = "git-hooks";
+    # };
 
-    topiary.url = "github:tweag/topiary/v0.6.1";
+    topiary.url = "github:tweag/topiary/v0.7.3";
     topiary.inputs.nixpkgs.follows = "nixpkgs";
     #topiary.inputs.rust-overlay.follows = "caesar/rust-overlay";
+
+    rust-overlay = {
+      url = "github:oxalica/rust-overlay";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
   };
 
@@ -136,6 +141,7 @@
       nix-index-database,
       bleeding,
       disko,
+      rust-overlay,
       ...
     }@attrs:
     let
@@ -319,7 +325,11 @@
           };
           extraModules = [
             disko.nixosModules.disko
+            {
+              nixpkgs.overlays = [ rust-overlay.overlays.default ];
+            }
             ./hosts/mizora/configuration.nix
+
           ];
 
         };

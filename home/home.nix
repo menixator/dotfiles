@@ -236,7 +236,7 @@
 
   home.packages = with pkgs; [
     comma
-    nodePackages.prettier
+    prettier
 
     nixpkgs-fmt
     gcc
