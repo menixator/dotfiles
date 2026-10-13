@@ -51,7 +51,6 @@
       inputs = {
         flake-compat.follows = "flake-compat";
         nixpkgs.follows = "nixpkgs";
-        gitignore.follows = "gitignore";
       };
     };
 
@@ -67,13 +66,6 @@
     flake-compat.flake = false;
 
     systems.url = "github:nix-systems/default";
-
-    gitignore = {
-      url = "github:hercules-ci/gitignore.nix";
-      inputs = {
-        nixpkgs.follows = "nixpkgs";
-      };
-    };
 
     treefmt-nix = {
       url = "github:numtide/treefmt-nix";
@@ -486,7 +478,7 @@
             mkDeployNode =
               systemName: config:
               let
-                inherit (config.pkgs) system;
+                inherit (config.pkgs.stdenv.hostPlatform) system;
                 deploy = deploypkgsMap."${system}".deploy-rs;
                 nodeConfig = nixpkgs.lib.attrsets.filterAttrs (_k: v: v != null) config.config.deploy.nodeConfig;
               in

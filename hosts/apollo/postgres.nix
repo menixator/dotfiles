@@ -7,7 +7,9 @@
       "jellyseerr"
     ];
     enableTCPIP = true;
-    package = bleeding.legacyPackages.${pkgs.stdenv.hostPlatform.system}.postgresql;
+    # pinned: the major version decides dataDir (/var/lib/postgresql/<major>),
+    # so a bump needs a manual pg_upgrade, not just a new package
+    package = bleeding.legacyPackages.${pkgs.stdenv.hostPlatform.system}.postgresql_17;
     ensureUsers = [
       {
         name = "jellyseerr";
