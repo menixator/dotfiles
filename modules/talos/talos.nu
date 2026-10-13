@@ -2,7 +2,7 @@
 # requires gunzip
 
 
-use std log
+use std/log
 
 module maxmind {
   # https://www.maxmind.com/en/accounts/1050909/geoip/downloads
@@ -38,7 +38,7 @@ export def "talos prepare tmp" [additional:string] {
 
 
 export-env {
-  use std log
+  use std/log
   let TALOS_DEBUG = (is-terminal --stdin)
 
   $env.TALOS_CACHE_PATH = if $TALOS_DEBUG {"/tmp/talos-cache/"} else {"/var/cache/talos/"};

@@ -2,8 +2,8 @@
 {
   nixpkgs.overlays = [
     (final: _prev: {
-      inherit (bleeding.legacyPackages.${final.system}) nushell;
-      inherit (bleeding.legacyPackages.${final.system}) nushellPlugins;
+      inherit (bleeding.legacyPackages.${final.stdenv.hostPlatform.system}) nushell;
+      inherit (bleeding.legacyPackages.${final.stdenv.hostPlatform.system}) nushellPlugins;
     })
   ];
 }
