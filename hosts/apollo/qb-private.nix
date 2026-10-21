@@ -30,6 +30,8 @@ in
       RestartSec = 5;
       User = "qbittorrent";
       Group = "media";
+      # group-writable so sonarr/radarr can hardlink (fs.protected_hardlinks)
+      UMask = "0002";
     };
     wantedBy = [ "multi-user.target" ];
   };
