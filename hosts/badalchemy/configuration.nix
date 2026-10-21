@@ -22,6 +22,10 @@
   deploy.nodeConfig = {
     hostname = "badalchemy";
     remoteBuild = false;
+    # Let badalchemy substitute cached paths from cache.nixos.org instead of
+    # pushing the whole closure over a slow, flaky home upload; dropped copies
+    # left stale `nix-store --serve --write` processes holding store locks.
+    fastConnection = false;
   };
 
   boot.kernelPackages = pkgs.linuxPackages_latest;
