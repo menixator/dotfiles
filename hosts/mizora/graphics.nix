@@ -32,7 +32,8 @@
   # crashes with finegrained enabled
   hardware.nvidia.powerManagement.finegrained = true;
 
-  hardware.nvidia.prime.offload.enable = true;
+  hardware.nvidia.prime.allowExternalGpu = true;
+  hardware.nvidia.prime.reverseSync.enable = true;
 
   # Set up a udev rule to create named symlinks for the pci paths.
   #
