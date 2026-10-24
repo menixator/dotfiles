@@ -31,13 +31,25 @@
   #boot.initrd.systemd.emergencyAccess = true;
   #boot.kernelParams = [ "rd.systemd.debug_shell" "rd.systemd.unit=rescue.target" ];
 
-  # autologin using luks pass
+  # autologin to plasma using luks pass
+
   services.displayManager.autoLogin.user = "menixator";
-  systemd.services.display-manager.serviceConfig.KeyringMode = "inherit";
-  security.pam.services.sddm-autologin.text = pkgs.lib.mkBefore ''
-    auth optional ${pkgs.systemd}/lib/security/pam_systemd_loadkey.so
-    auth include sddm
-  '';
+
+  # I don't use kde wallet
+  #systemd.services.plasmalogin.serviceConfig.KeyringMode = "inherit";
+
+  security.pam.services.plasmalogin-autologin.rules.auth = {
+    systemd_loadkey = {
+      order = 0;
+      control = "optional";
+      modulePath = "${pkgs.systemd}/lib/security/pam_systemd_loadkey.so";
+    };
+    plasmalogin = {
+      order = 1;
+      control = "include";
+      modulePath = "plasmalogin";
+    };
+  };
 
   boot.initrd.systemd.storePaths = with pkgs; [ cryptsetup ];
 
