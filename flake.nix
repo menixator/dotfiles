@@ -67,6 +67,13 @@
 
     systems.url = "github:nix-systems/default";
 
+    exiled-exchange-2.url = "github:menixator/exiled-exchange-2.nix";
+    exiled-exchange-2.inputs.nixpkgs.follows = "nixpkgs";
+
+    pob-redux.url = "github:menixator/pob-redux.nix";
+    # TODO: when bun's new version lands in stable, this can follow nixpkgs
+    pob-redux.inputs.nixpkgs.follows = "bleeding";
+
     treefmt-nix = {
       url = "github:numtide/treefmt-nix";
       inputs = {

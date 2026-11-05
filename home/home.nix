@@ -3,6 +3,8 @@
   pkgs,
   kit,
   lib,
+  exiled-exchange-2,
+  pob-redux,
   ...
 }:
 {
@@ -235,6 +237,8 @@
   };
 
   home.packages = with pkgs; [
+    exiled-exchange-2.packages.${pkgs.stdenv.hostPlatform.system}.default
+    pob-redux.packages.${pkgs.stdenv.hostPlatform.system}.default
     comma
     prettier
 
