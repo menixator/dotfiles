@@ -35,8 +35,7 @@
 
   services.displayManager.autoLogin.user = "menixator";
 
-  # I don't use kde wallet
-  #systemd.services.plasmalogin.serviceConfig.KeyringMode = "inherit";
+  systemd.services.plasmalogin.serviceConfig.KeyringMode = "inherit";
 
   security.pam.services.plasmalogin-autologin.rules.auth = {
     systemd_loadkey = {
@@ -64,6 +63,7 @@
     path = with pkgs; [
       cryptsetup
     ];
+    # close the keystore after login
     script = ''
       cryptsetup luksClose /dev/mapper/KEYSTORE
     '';
