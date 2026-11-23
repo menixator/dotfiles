@@ -16,7 +16,7 @@
     ./iface-rename.nix
     ./pi-compile.nix
     ./containers.nix
-    ./ulogd.nix
+    #./ulogd.nix
     ./denuvowo.nix
     "${self}/modules/firewall.nix"
     ./hwaccel.nix
