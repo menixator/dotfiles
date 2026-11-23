@@ -13,6 +13,7 @@ in
     ./librewolf.nix
     ./hyprland.nix
     ./topiary.nix
+    ./librewolf-hwaccel.nix
   ];
 
   home.packages = with pkgs; [
