@@ -23,4 +23,8 @@
         "media.av1.enabled" = false;
       };
   };
+
+  # https://github.com/elFarto/nvidia-vaapi-driver#environment-variables
+  # Makes librewolf a little weaker but needed for h/w accel
+  home.sessionVariables.MOZ_DISABLE_RDD_SANDBOX = "1";
 }
