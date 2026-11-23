@@ -23,6 +23,9 @@ in
     claude-code
     wireshark
     httptoolkit
+    # kde utilties
+    # kquitapp6 plasmashell && kstart plasmashell
+    kdePackages.kdbusaddons
   ];
 
   programs.mpv.enable = true;
