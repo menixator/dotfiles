@@ -5,6 +5,9 @@
     # no guarantee on when it will change.
     bleeding.url = "github:nixos/nixpkgs/nixpkgs-unstable";
 
+    # jellyfin 12.4, not yet in nixpkgs-unstable
+    nixpkgs-jellyfin.url = "github:nixos/nixpkgs/4e080de6da3c94834baabef2530a1a21b4d7a3e6";
+
     nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
 
     nixos-hardware = {

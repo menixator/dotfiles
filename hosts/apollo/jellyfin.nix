@@ -3,6 +3,7 @@
   lib,
   config,
   self,
+  nixpkgs-jellyfin,
   ...
 }:
 let
@@ -146,9 +147,25 @@ in
   users.users.jellyfin.extraGroups = [ "media" ];
   users.users.jellyfin.uid = 999;
 
+  sops.secrets."jfa/username" = {
+    format = "yaml";
+    sopsFile = "${self}/secrets/jfa-go.yaml";
+  };
+  sops.secrets."jfa/password" = {
+    format = "yaml";
+    sopsFile = "${self}/secrets/jfa-go.yaml";
+  };
+  # jfa-go login for Playback Intelligence, as one "username:password" line.
+  sops.templates."playback-intelligence-jfa" = {
+    content = "${config.sops.placeholder."jfa/username"}:${config.sops.placeholder."jfa/password"}";
+    owner = "jellyfin";
+    group = "jellyfin";
+    mode = "0400";
+  };
+
   services.jellyfin = {
     enable = true;
-    package = pkgs.jellyfin;
+    package = nixpkgs-jellyfin.legacyPackages.${pkgs.stdenv.hostPlatform.system}.jellyfin;
 
     dataDir = "/var/lib/jellyfin";
     configDir = "/var/lib/jellyfin/config";
