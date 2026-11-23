@@ -19,6 +19,7 @@
     ./ulogd.nix
     ./denuvowo.nix
     "${self}/modules/firewall.nix"
+    #./llm.nix
   ];
   programs.steam = {
 
