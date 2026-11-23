@@ -1,6 +1,5 @@
-{ self, pkgs, ... }:
+{ pkgs, ... }:
 {
-  imports = [ "${self}/overlays/ulogd.nix" ];
   networking.firewall.logRefusedPackets = true;
   networking.firewall.logReversePathDrops = true;
   networking.firewall.logRefusedUnicastsOnly = false;
