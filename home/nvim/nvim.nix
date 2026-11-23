@@ -25,6 +25,7 @@ in
     ./which-key.nix
     ./blink.nix
     ./oil.nix
+    ./markdown.nix
   ];
 
   # TODO: implement parts of noice
