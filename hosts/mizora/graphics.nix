@@ -21,6 +21,7 @@
   # https://wiki.archlinux.org/title/NVIDIA_Optimus#Low_power_usage_(TDP)
   hardware.nvidia.dynamicBoost.enable = true;
   hardware.nvidia.modesetting.enable = true;
+  hardware.nvidia.prime.offload.enableOffloadCmd = true;
 
   hardware.nvidia.open = true; # see the note above
   hardware.nvidia.prime = {
