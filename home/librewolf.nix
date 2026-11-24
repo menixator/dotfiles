@@ -356,6 +356,7 @@ in
           {
 
             "global_loginEmail_storedEmail" = json hush.users.menixator.email;
+            global_vaultBrowserIntroCarousel_introCarouselDismissed = json true;
             "global_environment_environment" = json {
               "region" = "Self-hosted";
               "urls" = {
