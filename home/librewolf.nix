@@ -48,7 +48,8 @@ in
     profiles.menixator = {
       # https://searchfox.org/firefox-main/source/modules/libpref/init/StaticPrefList.yaml
       settings = {
-        "browser.theme.native-theme" = false;
+        # disable ai slop theme
+        "browser.theme.native-theme" = true;
         # An override for prefers-color-scheme for content documents.
         #   0: Dark
         #   1: Light
@@ -71,6 +72,7 @@ in
         # don't clear cache
         "privacy.clearOnShutdown_v2.cache" = false;
         "privacy.clearOnShutdown_v2.formdata" = true;
+
       };
       containers = {
         _personal = {
