@@ -20,6 +20,8 @@
     ./denuvowo.nix
     "${self}/modules/firewall.nix"
     ./hwaccel.nix
+    ./vaultwarden.nix
+    ./dnsmasq.nix
     #./llm.nix
   ];
   programs.steam = {
