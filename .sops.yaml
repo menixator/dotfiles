@@ -6,6 +6,7 @@ keys:
   - &apollo age18xd9eelrc2a2erhzwartaeswrqp7yryj79fu5qg56q5n9v4qx4nqny3vsm
   - &fallenbagel age1tmps3as2e852pqw8vr74aw37akxl72mnfudcccwhg2qw22r4eq9syfcrvm
   - &icarus age1rs85m4rpnr38r2psnvpyraxkef7ptsxahzrf7xtmwwc4fjpm6sms9jf473
+  - &mizora age1t3qzy7257snwye2cg9hv2p640g582jzjr8fps5cmu3khf5ldrskq35zrfn
 
 
 creation_rules:
@@ -44,6 +45,7 @@ creation_rules:
       - *badalchemy
       - *apollo
       - *fallenbagel
+      - *mizora
 
   - path_regex: secrets/[^/]+\.key$
     key_groups:
@@ -72,4 +74,10 @@ creation_rules:
     - age:
       - *menixator
       - *titan
+
+  - path_regex: secrets/mizora/[^/]+\.env$
+    key_groups:
+    - age:
+      - *menixator
+      - *mizora
 
