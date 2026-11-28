@@ -25,9 +25,6 @@ in
 {
   imports = [ "${self}/home/modules/librewolf-containers.nix" ];
 
-  # override existing containers.json
-  home.file.".librewolf/menixator/containers.json".force = lib.mkForce true;
-
   programs.librewolf = {
     enable = true;
     policies = {
@@ -46,7 +43,9 @@ in
     };
 
     profiles.menixator = {
+      containersForce = true;
       # https://searchfox.org/firefox-main/source/modules/libpref/init/StaticPrefList.yaml
+
       settings = {
         # disable ai slop theme
         "browser.theme.native-theme" = true;
