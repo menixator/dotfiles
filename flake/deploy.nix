@@ -1,0 +1,61 @@
+{ inputs, self, ... }: {
+  flake.deploy.nodes =
+    let
+      deployConfig = {
+        primaryUser = "menixator";
+      };
+
+      findHomeForSystem =
+        systemName: user:
+        let
+          warningMessage = ''
+            could not find homeConfigurations.'${user}@${systemName}'.
+            falling back to homeConfigurations."${user}" for '${systemName}'
+          '';
+        in
+        self.homeConfigurations."${user}@${systemName}" or (
+          if self.homeConfigurations ? "${user}" then
+            (inputs.nixpkgs.lib.info warningMessage self.homeConfigurations."${user}")
+          else
+            throw "could not find an appropriate home for '${systemName}' for user '${user}'"
+        );
+
+      mkDeployNode =
+        systemName: config:
+        let
+          inherit (config.pkgs.stdenv.hostPlatform) system;
+          deployLib = inputs.deploy-rs.lib.${system};
+          nodeConfig = inputs.nixpkgs.lib.attrsets.filterAttrs (
+            _k: v: v != null
+          ) config.config.deploy.nodeConfig;
+        in
+        nodeConfig
+        // {
+          # always system first then home-manager
+          profilesOrder = [
+            "system"
+            "home-manager"
+          ];
+          profiles = {
+            system = {
+              path = deployLib.activate.nixos config;
+            };
+
+            home-manager =
+              let
+                foundHome = findHomeForSystem systemName deployConfig.primaryUser;
+              in
+              {
+                user = foundHome.config.home.username;
+                # This is the local profile for the user
+                # $XDG_STATE_HOME/nix/profiles
+                # https://nix.dev/manual/nix/2.22/command-ref/files/profiles#profiles
+                profilePath = "${foundHome.config.xdg.stateHome}/nix/profiles/deployable-home";
+                path = deployLib.activate.home-manager foundHome;
+                tempPath = foundHome.config.home.homeDirectory;
+              };
+          };
+        };
+    in
+    builtins.mapAttrs mkDeployNode self.nixosConfigurations;
+}
