@@ -239,6 +239,7 @@
         imports = [
           attrs.treefmt-nix.flakeModule
           attrs.git-hooks.flakeModule
+          attrs.home-manager.flakeModules.home-manager
           ./flake/deploy.nix
         ];
         systems = [
