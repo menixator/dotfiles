@@ -126,6 +126,7 @@
       inputs.git-hooks.follows = "git-hooks";
     };
 
+    import-tree.url = "github:denful/import-tree";
   };
 
   outputs =
@@ -235,12 +236,16 @@
 
     in
     flake-parts.lib.mkFlake { inputs = attrs; } (
-      { inputs, ... }: {
+      { ... }: {
         imports = [
           attrs.treefmt-nix.flakeModule
           attrs.git-hooks.flakeModule
           attrs.home-manager.flakeModules.home-manager
           ./flake/deploy.nix
+          (attrs.import-tree [
+            ./nixos
+            ./fp-hosts
+          ])
         ];
         systems = [
           "x86_64-linux"
@@ -440,7 +445,7 @@
               };
             };
 
-            checks = inputs.deploy-rs.lib.${system}.deployChecks attrs.self;
+            checks = inputs'.deploy-rs.lib.${system}.deployChecks attrs.self;
 
             devShells.default = pkgs.mkShell {
               name = "dotfiles";
