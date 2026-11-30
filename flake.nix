@@ -160,7 +160,8 @@
         ./common/sys/configuration.nix
         ./modules/acme-ext.nix
         ./deploy/user.nix
-        ./overlays/nushell-wrapped.nix
+        # migrated
+        #./overlays/nushell-wrapped.nix
         sops.nixosModules.sops
         private.nixosModules.hush
       ];
@@ -241,10 +242,12 @@
           attrs.treefmt-nix.flakeModule
           attrs.git-hooks.flakeModule
           attrs.home-manager.flakeModules.home-manager
+          attrs.flake-parts.flakeModules.easyOverlay
           ./flake/deploy.nix
           (attrs.import-tree [
             ./nixos
             ./fp-hosts
+            ./fp-overlays
           ])
         ];
         systems = [
