@@ -232,6 +232,34 @@
         "type": "github"
       }
     },
+    "jellyfin-account-manager": {
+      "inputs": {
+        "flake-utils": [
+          "flake-utils"
+        ],
+        "git-hooks": [
+          "git-hooks"
+        ],
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "rust-overlay": "rust-overlay"
+      },
+      "locked": {
+        "lastModified": 1796095772,
+        "narHash": "sha256-df+SeDt92YCQ+ID+kbO43jhmIMFxC+N1k2DgCEdEhIo=",
+        "ref": "main",
+        "rev": "09a6767b86f0aca631e44f13886fb1c37ebfe5ec",
+        "revCount": 25,
+        "type": "git",
+        "url": "ssh://git@github.com/fallenbagel/jellyfin-account-manager.git"
+      },
+      "original": {
+        "ref": "main",
+        "type": "git",
+        "url": "ssh://git@github.com/fallenbagel/jellyfin-account-manager.git"
+      }
+    },
     "lancache": {
       "locked": {
         "lastModified": 1741876714,
@@ -417,7 +445,7 @@
         "nixpkgs": [
           "bleeding"
         ],
-        "rust-overlay": "rust-overlay"
+        "rust-overlay": "rust-overlay_2"
       },
       "locked": {
         "lastModified": 1793850328,
@@ -460,6 +488,7 @@
         "flake-utils": "flake-utils",
         "git-hooks": "git-hooks",
         "home-manager": "home-manager",
+        "jellyfin-account-manager": "jellyfin-account-manager",
         "lancache": "lancache",
         "nix-index-database": "nix-index-database",
         "nixos-hardware": "nixos-hardware",
@@ -469,7 +498,7 @@
         "nur": "nur",
         "pob-redux": "pob-redux",
         "private": "private",
-        "rust-overlay": "rust-overlay_2",
+        "rust-overlay": "rust-overlay_3",
         "sops": "sops",
         "systems": "systems_2",
         "topiary": "topiary",
@@ -477,6 +506,27 @@
       }
     },
     "rust-overlay": {
+      "inputs": {
+        "nixpkgs": [
+          "jellyfin-account-manager",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1794995857,
+        "narHash": "sha256-XWidHsxcg0iQuGea4URxcPV3rY+dB595L3Xs2xFrsPo=",
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "rev": "6b05b928a40211beecaaa294e6f719aa2145a2a8",
+        "type": "github"
+      },
+      "original": {
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "type": "github"
+      }
+    },
+    "rust-overlay_2": {
       "inputs": {
         "nixpkgs": [
           "pob-redux",
@@ -497,7 +547,7 @@
         "type": "github"
       }
     },
-    "rust-overlay_2": {
+    "rust-overlay_3": {
       "inputs": {
         "nixpkgs": [
           "nixpkgs"
@@ -517,7 +567,7 @@
         "type": "github"
       }
     },
-    "rust-overlay_3": {
+    "rust-overlay_4": {
       "inputs": {
         "nixpkgs": "nixpkgs_4"
       },
@@ -592,7 +642,7 @@
         "nixpkgs": [
           "nixpkgs"
         ],
-        "rust-overlay": "rust-overlay_3"
+        "rust-overlay": "rust-overlay_4"
       },
       "locked": {
         "lastModified": 1767127949,

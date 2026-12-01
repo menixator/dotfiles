@@ -206,6 +206,32 @@ in
     };
   };
 
+  # Copying the live database could catch it mid-write, so this takes JAM's nightly archive.
+  systemd.services.jellyfin-account-manager-copy = {
+    serviceConfig.Type = "oneshot";
+    path = with pkgs; [
+      gzip
+      coreutils
+    ];
+    script = ''
+      set -euo pipefail
+      dest=${parentDir}/jellyfin-account-manager
+      mkdir -p "$dest"
+      latest=$(ls -1t ${config.services.jellyfin-account-manager.backups.dir}/jam-*.tar | head -n 1)
+      gzip -c "$latest" > "$dest/jellyfin-account-manager-backup-$(date +%Y-%m-%dT%H:%M:%S%z).tar.gz"
+    '';
+  };
+
+  systemd.timers.jellyfin-account-manager-copy = {
+    enable = true;
+    wantedBy = [ "timers.target" ];
+    partOf = [ "jellyfin-account-manager-copy.service" ];
+    timerConfig = {
+      OnCalendar = "*-*-* 04:30:00";
+      Unit = "jellyfin-account-manager-copy.service";
+    };
+  };
+
   systemd.services.jellyfin-backup-housekeeping = {
     script = ''
       # Housekeeping
