@@ -158,7 +158,7 @@
 
       commonSystemModules = [
         ./common/sys/configuration.nix
-        ./modules/acme-ext.nix
+        #./modules/acme-ext.nix
         ./deploy/user.nix
         # migrated
         #./overlays/nushell-wrapped.nix
@@ -248,6 +248,7 @@
             ./nixos
             ./fp-hosts
             ./fp-overlays
+            ./fp-modules
           ])
         ];
         systems = [
