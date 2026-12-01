@@ -1,6 +1,8 @@
 _: {
-  flake.nixosAspects.common = { self, ... }: {
+  flake.nixosAspects.common = { self, inputs, ... }: {
     imports = [
+      inputs.sops.nixosModules.sops
+      inputs.private.nixosModules.hush
       self.overlays.nushell-wrapped
     ];
   };
