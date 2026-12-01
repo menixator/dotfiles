@@ -162,8 +162,8 @@
         ./deploy/user.nix
         # migrated
         #./overlays/nushell-wrapped.nix
-        sops.nixosModules.sops
-        private.nixosModules.hush
+        #sops.nixosModules.sops
+        #private.nixosModules.hush
       ];
 
       commonHomeModules = [
