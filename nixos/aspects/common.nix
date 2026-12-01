@@ -3,8 +3,13 @@ _: {
     imports = [
       inputs.sops.nixosModules.sops
       inputs.private.nixosModules.hush
+
       self.overlays.nushell-wrapped
+
       self.nixosModules.acme-ext
+      self.nixosModules.tproxy
+
+      self.nixosAspects.wireshark-cli
     ];
   };
 }
