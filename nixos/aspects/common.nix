@@ -9,6 +9,7 @@ _: {
       self.nixosModules.acme-ext
       self.nixosModules.tproxy
       self.nixosModules.nginx-cloudflare-realips
+      self.nixosModules.deploy
 
       self.nixosAspects.wireshark-cli
     ];
