@@ -1,3 +1,4 @@
+# this might not be necessary anymore with ssl_reject_handshake
 {
   flake.nixosModules.nginx-null-cert =
     {
