@@ -6,7 +6,6 @@
   lib,
   config,
   pkgs,
-  self,
   ...
 }:
 {
@@ -16,8 +15,8 @@
     #"${self}/modules/tproxy.nix"
     #"${self}/modules/nginx-ext.nix"
     #"${self}/modules/deploy.nix"
-    "${self}/modules/global-registry.nix"
-    ../../common/features/wireshark.nix
+    #"${self}/modules/global-registry.nix"
+    #../../common/features/wireshark.nix
     ./netns.nix
     ./nginx-null.nix
     ./meta.nix
