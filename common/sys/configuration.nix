@@ -19,7 +19,7 @@
     #../../common/features/wireshark.nix
     #./nginx-null.nix
     #./meta.nix
-    ./polkit.nix
+    #./polkit.nix
     ./sign.nix
     ./netns.nix
   ];
