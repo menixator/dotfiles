@@ -15,7 +15,7 @@
     #../modules/networking/firewall.nix
     #"${self}/modules/tproxy.nix"
     #"${self}/modules/nginx-ext.nix"
-    "${self}/modules/deploy.nix"
+    #"${self}/modules/deploy.nix"
     "${self}/modules/global-registry.nix"
     ../../common/features/wireshark.nix
     ./netns.nix
