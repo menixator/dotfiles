@@ -12,6 +12,7 @@ _: {
       self.nixosModules.global-registry
       self.nixosModules.nginx-null-cert
 
+      self.nixosAspects.polkit
       self.nixosAspects.deploy
       self.nixosAspects.wireshark-cli
 
