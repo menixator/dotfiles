@@ -66,6 +66,8 @@ in
         "resend_secret"
         "seerr_api"
         "resend_domain"
+        "peer_key"
+        "sync_key"
       ])
       (_: {
         format = "yaml";
@@ -100,6 +102,14 @@ in
     seerr = {
       url = "http://127.0.0.1:5055";
       apiKeyFile = secret "seerr_api";
+    };
+    relay = {
+      url = "tcp://100.64.0.3:29746";
+      tokenFile = secret "peer_key";
+    };
+    sync = {
+      url = "tcp://100.64.0.3:29747";
+      tokenFile = secret "sync_key";
     };
   };
 
