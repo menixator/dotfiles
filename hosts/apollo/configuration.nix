@@ -39,7 +39,7 @@
     ./talos.nix
     ./overlay.nix
     ./tailscale.nix
-    ./webdav-share.nix
+    #./webdav-share.nix
     ./prioritise-ipv4.nix
     #./threadfin.nix
   ];
