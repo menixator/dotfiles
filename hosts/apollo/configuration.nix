@@ -40,7 +40,6 @@
     ./overlay.nix
     ./tailscale.nix
     ./webdav-share.nix
-    #./iptv-proxy.nix
     ./prioritise-ipv4.nix
     #./threadfin.nix
   ];
