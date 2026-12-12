@@ -22,8 +22,18 @@ let
         # Define specific host for prometheus
         "password.${config.hush.secondarySLD}" = "100.64.0.3/32";
         "photos.${config.hush.secondarySLD}" = "100.64.0.3/32";
+        "jam-host" = "100.64.0.10/32";
+        "jam-relay" = "100.64.0.3/32";
       };
       acls = [
+        {
+          action = "accept";
+          src = [ "jam-host" ];
+          dst = [
+            "jam-relay:29746"
+            "jam-relay:29747"
+          ];
+        }
         {
           action = "accept";
           src = [ "group:menixator" ];

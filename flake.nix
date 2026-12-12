@@ -119,6 +119,13 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    jellyfin-account-manager = {
+      url = "git+ssh://git@github.com/fallenbagel/jellyfin-account-manager.git?ref=main";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.flake-utils.follows = "flake-utils";
+      inputs.git-hooks.follows = "git-hooks";
+    };
+
   };
 
   outputs =
