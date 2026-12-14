@@ -138,6 +138,8 @@ in
   services.postgresql = {
     enable = true;
     enableTCPIP = true;
+    # major bumps need a manual pg_upgrade
+    package = pkgs.postgresql_17;
     ensureUsers = [
       {
         name = "headscale";
