@@ -126,7 +126,11 @@
     settings = {
       # Enable flakes and new 'nix' command
       # repl flake enables flake support for `nix-repl`
-      experimental-features = "nix-command flakes pipe-operators";
+      experimental-features = [
+        "nix-command"
+        "flakes"
+        "pipe-operators"
+      ];
       # Deduplicate and optimize nix store
       auto-optimise-store = true;
 

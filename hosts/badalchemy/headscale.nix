@@ -1,9 +1,4 @@
-{
-  config,
-  pkgs,
-  bleeding,
-  ...
-}:
+{ config, pkgs, ... }:
 # cannot have pre-accepted auth keys for headscale with nixos.
 # https://github.com/NixOS/nixpkgs/issues/204622
 let
@@ -84,10 +79,6 @@ in
 
   services.headscale = {
     enable = true;
-    # nixos-26.05 ships 0.28.0, which lists a node as its own peer in
-    # incremental map updates and crashes the Tailscale Android app
-    # (>= 1.102). Fixed in 0.29.4: https://github.com/juanfont/headscale/pull/3459
-    package = bleeding.legacyPackages.${pkgs.stdenv.hostPlatform.system}.headscale;
     address = "127.0.0.1";
     inherit port;
     settings = {
