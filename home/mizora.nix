@@ -16,6 +16,15 @@ in
     ./librewolf-hwaccel.nix
   ];
 
+  # there is also __GL_SHADER_DISK_CACHE_SKIP_CLEANUP
+
+  # nvidia cache max size
+  home.sessionVariables.__GL_SHADER_DISK_CACHE_SIZE =
+    let
+      gbToBytes = gb: gb * 1024 * 1024 * 1024;
+    in
+    gbToBytes 100;
+
   home.packages = with pkgs; [
     #jellyfin-media-player
     _64gram
