@@ -1,5 +1,5 @@
 _: {
-  flake.nixosModules.deploy =
+  flake.modules.nixos.deploy =
     { lib, ... }:
     let
       inherit (lib) types;

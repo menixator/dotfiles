@@ -1,6 +1,6 @@
 # TODO: turn it into an actual module with knobs
 {
-  flake.nixosModules.generate-nix-cache-key =
+  flake.modules.nixos.generate-nix-cache-key =
     {
       config,
       lib,

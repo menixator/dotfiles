@@ -1,5 +1,5 @@
 _: {
-  flake.nixosModules.nginx-cloudflare-realips =
+  flake.modules.nixos.nginx-cloudflare-realips =
     {
       config,
       lib,

@@ -1,5 +1,5 @@
 {
-  flake.nixosModules.meta =
+  flake.modules.nixos.meta =
     {
       self,
       lib,
