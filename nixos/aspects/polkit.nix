@@ -1,5 +1,5 @@
 {
-  flake.nixosAspects.polkit = {
+  flake.aspects.nixos.polkit = {
     security.polkit.extraConfig =
       #javascript
       ''

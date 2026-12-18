@@ -15,9 +15,9 @@ _: {
       self.nixosModules.nginx-null-cert
       self.nixosModules.generate-nix-cache-key
 
-      self.nixosAspects.polkit
-      self.nixosAspects.deploy
-      self.nixosAspects.wireshark-cli
+      self.aspects.nixos.polkit
+      self.aspects.nixos.deploy
+      self.aspects.nixos.wireshark-cli
 
     ];
   };
