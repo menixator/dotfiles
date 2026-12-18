@@ -1,5 +1,5 @@
 _: {
-  flake.nixosAspects.deploy =
+  flake.aspects.common.deploy =
     {
       lib,
       meta,
