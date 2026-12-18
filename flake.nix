@@ -241,6 +241,7 @@
         imports = [
           attrs.treefmt-nix.flakeModule
           attrs.git-hooks.flakeModule
+          attrs.flake-parts.flakeModules.modules
           attrs.home-manager.flakeModules.home-manager
           attrs.flake-parts.flakeModules.easyOverlay
           ./flake/deploy.nix
