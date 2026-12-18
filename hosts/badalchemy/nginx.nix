@@ -17,10 +17,15 @@
         map $ssl_preread_server_name $public_services {
           default other;
           www.dhiraagu.com.mv xtls;
+          sg.jellyfin.${config.hush.secondarySLD} jellyfin_relay;
         }
 
         upstream xtls {
           server 127.0.0.1:6666; # Xray port
+        }
+
+        upstream jellyfin_relay {
+          server ${config.hush.apollo.ip}:8443;
         }
 
         upstream other {
