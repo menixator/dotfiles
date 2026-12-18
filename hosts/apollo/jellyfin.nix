@@ -8,32 +8,15 @@
 }:
 let
   fqdn = "jellyfin.${config.hush.secondarySLD}";
+  relayFqdn = "sg.${fqdn}";
+  relayPort = 8443;
   host = "127.0.0.1";
   # Can only be changed through UI.
   port = 8096;
   addr = "${host}:${toString port}";
 
-in
-{
-  imports = [ "${self}/overlays/jellyfin.nix" ];
-
-  nixpkgs.config.allowUnfree = true;
-
-  security.acme.secondaryEntries = [
-    {
-      inherit fqdn;
-      publicized = true;
-    }
-  ];
-
-  services.nginx.virtualHosts."${fqdn}" = {
-    listenAddresses = [
-      host
-      config.hush.apollo.ip
-    ];
-    forceSSL = true;
-    useACMEHost = fqdn;
-    locations."/" = {
+  locations = {
+    "/" = {
       proxyPass = "http://${addr}";
       proxyWebsockets = true;
       extraConfig = ''
@@ -48,7 +31,7 @@ in
         proxy_buffering off;
       '';
     };
-    locations."/socket" = {
+    "/socket" = {
       # Proxy Jellyfin Websockets traffic
       proxyPass = "http://${addr}";
       extraConfig = ''
@@ -64,7 +47,7 @@ in
       '';
     };
     /*
-      locations."/web/" = {
+      "/web/" = {
             proxyPass = "http://${addr}";
             extraConfig = ''
               proxy_set_header Host $host;
@@ -76,19 +59,71 @@ in
             '';
           };
     */
-    extraConfig = ''
-      client_max_body_size 20M;
-      add_header X-XSS-Protection "1; mode=block";
-      add_header X-Content-Type-Options "nosniff";
-      add_header Strict-Transport-Security "max-age=31536000" always;
-      ssl_stapling on;
-      ssl_stapling_verify on;
-      access_log /var/log/nginx/access.log;
-      error_log /var/log/nginx/error.log;
+  };
+
+  serverConfig = ''
+    client_max_body_size 20M;
+    add_header X-XSS-Protection "1; mode=block";
+    add_header X-Content-Type-Options "nosniff";
+    add_header Strict-Transport-Security "max-age=31536000" always;
+    ssl_stapling on;
+    ssl_stapling_verify on;
+    access_log /var/log/nginx/access.log;
+    error_log /var/log/nginx/error.log;
+  '';
+
+in
+{
+  imports = [ "${self}/overlays/jellyfin.nix" ];
+
+  nixpkgs.config.allowUnfree = true;
+
+  security.acme.secondaryEntries = [
+    {
+      inherit fqdn;
+      publicized = true;
+    }
+    {
+      fqdn = relayFqdn;
+      publicized = true;
+    }
+  ];
+
+  services.nginx.virtualHosts."${fqdn}" = {
+    listenAddresses = [
+      host
+      config.hush.apollo.ip
+    ];
+    forceSSL = true;
+    useACMEHost = fqdn;
+    inherit locations;
+    extraConfig = serverConfig + ''
       set_real_ip_from 127.0.0.1;
       real_ip_header X-Forwarded-For;
     '';
   };
+
+  services.nginx.virtualHosts."${relayFqdn}" = {
+    listen = [
+      {
+        addr = config.hush.apollo.ip;
+        port = relayPort;
+        ssl = true;
+        proxyProtocol = true;
+      }
+    ];
+    onlySSL = true;
+    useACMEHost = relayFqdn;
+    inherit locations;
+    extraConfig = serverConfig + ''
+      set_real_ip_from ${config.hush.badalchemy.ip};
+      real_ip_header proxy_protocol;
+    '';
+  };
+
+  networking.firewall.extraInputRules = ''
+    ip saddr ${config.hush.badalchemy.ip} tcp dport ${toString relayPort} accept
+  '';
 
   boot.kernelPackages = pkgs.linuxPackages_latest;
 
