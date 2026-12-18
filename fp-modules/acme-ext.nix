@@ -1,5 +1,5 @@
 _: {
-  flake.nixosModules.acme-ext =
+  flake.modules.nixos.acme-ext =
     {
       lib,
       pkgs,

@@ -4,7 +4,7 @@
   # TODO: cant we just do a postrouting hook
   # TODO: ipv6
   # TODO: dummyMark could be skipped since xray sets a fwmark for each connection
-  flake.nixosModules.tproxy =
+  flake.modules.nixos.tproxy =
     {
       config,
       lib,
