@@ -17,13 +17,20 @@ let
   mkAspectNamespace =
     class: namespace:
     mkOption {
-      type = types.lazyAttrsOf types.deferredModule;
+      type = types.lazyAttrsOf (types.lazyAttrsOf types.deferredModule);
+
       default = { };
 
-      apply = aspects: mapAttrs (name: module: mkAspect class "${namespace}.${name}" module) aspects;
+      apply =
+        scopes:
+        mapAttrs (
+          scope: aspects:
+          mapAttrs (name: module: mkAspect class "${namespace}.${scope}.${name}" module) aspects
+        ) scopes;
 
       description = ''
-        Reusable ${class} aspects.
+        Reusable ${class} aspects organized by scope.
+        Scopes can be common or hostname-specific.
       '';
     };
 
@@ -39,10 +46,6 @@ in
       };
 
       default = { };
-
-      description = ''
-        Reusable NixOS and Home Manager aspects.
-      '';
     };
   };
 }

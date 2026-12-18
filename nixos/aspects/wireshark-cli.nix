@@ -1,5 +1,5 @@
 _: {
-  flake.nixosAspects.wireshark-cli =
+  flake.aspects.common.wireshark-cli =
     { pkgs, ... }:
     {
       imports = [ ];

@@ -1,5 +1,5 @@
 _: {
-  flake.nixosAspects.common = { self, inputs, ... }: {
+  flake.aspects.common.base = { self, inputs, ... }: {
     imports = [
       inputs.sops.nixosModules.sops
       inputs.private.nixosModules.hush
