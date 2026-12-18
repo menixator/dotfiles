@@ -6,14 +6,14 @@ _: {
 
       self.overlays.nushell-wrapped
 
-      self.nixosModules.acme-ext
-      self.nixosModules.tproxy
-      self.nixosModules.nginx-cloudflare-realips
-      self.nixosModules.global-registry
+      self.modules.nixos.acme-ext
+      self.modules.nixos.tproxy
+      self.modules.nixos.nginx-cloudflare-realips
+      self.modules.nixos.global-registry
 
       # these are not really modules
-      self.nixosModules.nginx-null-cert
-      self.nixosModules.generate-nix-cache-key
+      self.modules.nixos.nginx-null-cert
+      self.modules.nixos.generate-nix-cache-key
 
       self.aspects.nixos.polkit
       self.aspects.nixos.deploy
