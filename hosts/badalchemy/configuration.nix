@@ -30,6 +30,14 @@
 
   boot.kernelPackages = pkgs.linuxPackages_latest;
 
+  boot.kernelModules = [ "tcp_bbr" ];
+  boot.kernel.sysctl = {
+    "net.core.default_qdisc" = "fq";
+    "net.ipv4.tcp_congestion_control" = "bbr";
+  };
+
+  services.journald.settings.Journal.SystemMaxUse = "500M";
+
   security.acme.defaults.dnsResolver = "1.1.1.1:53";
 
   # prioritize ipv4 over ipv6
