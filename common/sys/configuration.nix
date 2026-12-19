@@ -24,9 +24,6 @@
     #./netns.nix
   ];
 
-  # Use noto monochrome emoji as the default emoji font
-  # TODO: maybe try out openmoji
-
   networking.nftables.enable = true;
 
   sops = {

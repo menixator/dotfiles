@@ -1,5 +1,9 @@
 {
   flake.aspects.nixos.common.fonts = { pkgs, ... }: {
+
+    # Use noto monochrome emoji as the default emoji font
+    # TODO: maybe try out openmoji
+
     fonts.fontconfig.defaultFonts.emoji = [ "Noto Emoji" ];
 
     fonts.enableDefaultPackages = false;
