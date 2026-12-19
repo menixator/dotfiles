@@ -15,15 +15,16 @@ _: {
       self.modules.nixos.nginx-null-cert
       self.modules.nixos.generate-nix-cache-key
 
-      self.aspects.nixos.polkit
-      self.aspects.nixos.deploy
-      self.aspects.nixos.wireshark-cli
-      self.aspects.nixos.wireguard-netns
-      self.aspects.nixos.openssh
-      self.aspects.nixos.fonts
-      self.aspects.nixos.firewall
-      self.aspects.nixos.nixd
-      self.aspects.nixos.user-menixator
+      self.aspects.nixos.common.polkit
+      self.aspects.nixos.common.deploy
+      self.aspects.nixos.common.wireshark-cli
+      self.aspects.nixos.common.wireguard-netns
+      self.aspects.nixos.common.openssh
+      self.aspects.nixos.common.fonts
+      self.aspects.nixos.common.firewall
+      self.aspects.nixos.common.nixd
+      self.aspects.nixos.common.user-menixator
+      self.aspects.nixos.common.sops
     ];
   };
 }
