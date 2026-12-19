@@ -1,5 +1,5 @@
 {
-  flake.nixosModules.global-registry =
+  flake.modules.nixos.global-registry =
     # Manages the flake registry.
     { config, lib, ... }:
     let
