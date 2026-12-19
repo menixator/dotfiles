@@ -21,6 +21,7 @@ _: {
       self.aspects.nixos.wireguard-netns
       self.aspects.nixos.openssh
       self.aspects.nixos.fonts
+      self.aspects.nixos.firewall
     ];
   };
 }

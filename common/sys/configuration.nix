@@ -24,8 +24,6 @@
     #./netns.nix
   ];
 
-  networking.nftables.enable = true;
-
   sops = {
     #defaultSopsFile = ../../secrets.yaml;
     #age.keyFile = /home/menixator/.config/sops/age/key.txt;
@@ -189,12 +187,6 @@
     openssh.authorizedKeys.keys = [
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIB60KiQOL+YTfcM6OVEV5ycbJrmhhWhwrbtVeg5qLX6M menixator@artemis"
     ];
-  };
-
-  networking.firewall = {
-    logRefusedConnections = true;
-    logRefusedPackets = true;
-    logReversePathDrops = true;
   };
 
   # Copy the NixOS configuration file and link it from the resulting system
