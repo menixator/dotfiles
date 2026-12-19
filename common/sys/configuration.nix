@@ -20,8 +20,8 @@
     #./nginx-null.nix
     #./meta.nix
     #./polkit.nix
-    ./sign.nix
-    ./netns.nix
+    #./sign.nix
+    #./netns.nix
   ];
 
   # Use noto monochrome emoji as the default emoji font
