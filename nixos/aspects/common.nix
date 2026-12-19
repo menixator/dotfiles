@@ -18,7 +18,8 @@ _: {
       self.aspects.nixos.polkit
       self.aspects.nixos.deploy
       self.aspects.nixos.wireshark-cli
-      self.aspects.wireguard-netns
+      self.aspects.nixos.wireguard-netns
+      self.aspects.nixos.openssh
     ];
   };
 }
