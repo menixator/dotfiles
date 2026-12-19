@@ -22,6 +22,7 @@ _: {
       self.aspects.nixos.openssh
       self.aspects.nixos.fonts
       self.aspects.nixos.firewall
+      self.aspects.nixos.nixd
     ];
   };
 }
