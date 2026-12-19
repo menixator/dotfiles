@@ -20,6 +20,7 @@ _: {
       self.aspects.nixos.wireshark-cli
       self.aspects.nixos.wireguard-netns
       self.aspects.nixos.openssh
+      self.aspects.nixos.fonts
     ];
   };
 }

@@ -29,19 +29,6 @@
 
   networking.nftables.enable = true;
 
-  fonts.fontconfig.defaultFonts.emoji = [ "Noto Emoji" ];
-
-  fonts.enableDefaultPackages = false;
-  fonts.packages = with pkgs; [
-    dejavu_fonts
-    freefont_ttf
-    gyre-fonts # TrueType substitutes for standard PostScript fonts
-    liberation_ttf
-    unifont
-    openmoji-black
-    noto-fonts-monochrome-emoji
-  ];
-
   sops = {
     #defaultSopsFile = ../../secrets.yaml;
     #age.keyFile = /home/menixator/.config/sops/age/key.txt;
