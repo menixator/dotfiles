@@ -435,9 +435,11 @@
 
               settings = {
                 # global.excludes = [];
-                formatter.deadnix.priority = 1;
-                formatter.statix.priority = 2;
-                formatter.nixfmt.priority = 3;
+                formatter = {
+                  deadnix.priority = 1;
+                  statix.priority = 2;
+                  nixfmt.priority = 3;
+                };
               };
             };
 
