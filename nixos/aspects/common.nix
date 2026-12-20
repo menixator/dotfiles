@@ -1,5 +1,5 @@
 _: {
-  flake.aspects.common.base =
+  flake.aspects.nixos.common.base =
     {
       self,
       inputs,
