@@ -243,14 +243,14 @@
       }:
       {
         imports = [
-          attrs.treefmt-nix.flakeModule
-          attrs.git-hooks.flakeModule
-          attrs.flake-parts.flakeModules.modules
-          attrs.home-manager.flakeModules.home-manager
-          attrs.flake-parts.flakeModules.easyOverlay
+          inputs.treefmt-nix.flakeModule
+          inputs.git-hooks.flakeModule
+          inputs.flake-parts.flakeModules.modules
+          inputs.home-manager.flakeModules.home-manager
+          inputs.flake-parts.flakeModules.easyOverlay
           ./flake/deploy.nix
           ./flake/aspects.nix
-          (attrs.import-tree [
+          (inputs.import-tree [
             ./nixos
             ./fp-hosts
             ./fp-overlays
@@ -269,7 +269,7 @@
               inputs',
               ...
             }:
-            attrs.nixpkgs.lib.nixosSystem {
+            inputs.nixpkgs.lib.nixosSystem {
               inherit pkgs;
 
               specialArgs = {
@@ -280,7 +280,7 @@
                   inputs'
                   ;
                 inherit (private) hush;
-                kit = import ./kit { inherit (attrs.nixpkgs) lib; };
+                kit = import ./kit { inherit (inputs.nixpkgs) lib; };
 
                 meta = {
                   isRemote = false;
@@ -440,7 +440,7 @@
             ...
           }:
           {
-            _module.args.pkgs = import attrs.nixpkgs {
+            _module.args.pkgs = import inputs.nixpkgs {
               inherit system;
               config.allowUnfree = true;
               overlays = [
@@ -483,7 +483,7 @@
               };
             };
 
-            checks = inputs'.deploy-rs.lib.${system}.deployChecks attrs.self;
+            checks = inputs.deploy-rs.lib.${system}.deployChecks inputs.self;
 
             devShells.default = pkgs.mkShell {
               name = "dotfiles";
