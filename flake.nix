@@ -137,8 +137,6 @@
       nixos-hardware,
       private,
       nix-index-database,
-      disko,
-      rust-overlay,
       flake-parts,
       ...
     }@attrs:
@@ -157,9 +155,9 @@
         };
 
       commonSystemModules = [
-        ./common/sys/configuration.nix
+        #./common/sys/configuration.nix
         #./modules/acme-ext.nix
-        ./deploy/user.nix
+        #./deploy/user.nix
         # migrated
         #./overlays/nushell-wrapped.nix
         #sops.nixosModules.sops
@@ -237,7 +235,13 @@
 
     in
     flake-parts.lib.mkFlake { inputs = attrs; } (
-      { ... }: {
+      {
+        withSystem,
+        self,
+        inputs,
+        ...
+      }:
+      {
         imports = [
           attrs.treefmt-nix.flakeModule
           attrs.git-hooks.flakeModule
@@ -245,6 +249,7 @@
           attrs.home-manager.flakeModules.home-manager
           attrs.flake-parts.flakeModules.easyOverlay
           ./flake/deploy.nix
+          ./flake/aspects.nix
           (attrs.import-tree [
             ./nixos
             ./fp-hosts
@@ -257,23 +262,39 @@
           "aarch64-linux"
         ];
         flake.nixosConfigurations = {
-          mizora = mkSystem {
-            system = "x86_64-linux";
+          mizora = withSystem "x86_64-linux" (
+            {
+              pkgs,
+              self',
+              inputs',
+              ...
+            }:
+            attrs.nixpkgs.lib.nixosSystem {
+              inherit pkgs;
 
-            meta = {
-              isRemote = false;
-              isGraphical = true;
-            };
-            extraModules = [
-              disko.nixosModules.disko
-              {
-                nixpkgs.overlays = [ rust-overlay.overlays.default ];
-              }
-              ./hosts/mizora/configuration.nix
+              specialArgs = {
+                inherit
+                  inputs
+                  self
+                  self'
+                  inputs'
+                  ;
+                inherit (private) hush;
+                kit = import ./kit { inherit (attrs.nixpkgs) lib; };
 
-            ];
+                meta = {
+                  isRemote = false;
+                  isGraphical = true;
+                };
+              };
 
-          };
+              modules = [
+                self.aspects.nixos.common.base
+                inputs.disko.nixosModules.disko
+                ./hosts/mizora/configuration.nix
+              ];
+            }
+          );
 
           icarus = mkSystem {
             system = "x86_64-linux";
@@ -419,6 +440,16 @@
             ...
           }:
           {
+            _module.args.pkgs = import attrs.nixpkgs {
+              inherit system;
+              config.allowUnfree = true;
+              overlays = [
+                self.overlays.default
+                # FIXME: potentialy breaks other rust packages?
+                inputs.rust-overlay.overlays.default
+              ];
+            };
+
             treefmt = {
               # Used to find the project root
               projectRootFile = "flake.nix";
