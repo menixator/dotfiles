@@ -12,8 +12,6 @@ _: {
         inputs.sops.nixosModules.sops
         inputs.private.nixosModules.hush
 
-        self.overlays.nushell-wrapped
-
         self.modules.nixos.acme-ext
         self.modules.nixos.tproxy
         self.modules.nixos.nginx-cloudflare-realips
@@ -33,6 +31,10 @@ _: {
         self.aspects.nixos.common.nixd
         self.aspects.nixos.common.user-menixator
         self.aspects.nixos.common.sops
+      ];
+
+      nixpkgs.overlays = [
+        self.overlays.nushell-wrapped
       ];
 
       #boot.tmp.useTmpfs = true;
