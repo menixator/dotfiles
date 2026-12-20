@@ -107,6 +107,11 @@ in
             # note: it seems that the ip assigned is static to a node
             value = "100.64.0.3";
           }
+          {
+            name = "resume.${config.hush.secondarySLD}";
+            type = "A";
+            value = "100.64.0.3";
+          }
         ];
       };
 
