@@ -20,14 +20,14 @@ let
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "seerr";
-  version = "3.5.2";
+  version = "pre-3.5.3";
 
   src = fetchFromGitHub {
     owner = "seerr-team";
     repo = "seerr";
-    tag = "v${finalAttrs.version}";
-    #rev = "23a541a30c267515325c4d68498f35c508e4cc71";
-    hash = "sha256-kwbGwWiB0F4GbI+/Q4NKW9hrbIn8yaS5FmA8eImIFVA=";
+      #tag = "v${finalAttrs.version}";
+    rev = "8ea06dafe722150ea05421e1fdb117ddbdc6d657";
+    hash = "sha256-CQzKLOx+len+d8cozSaov72eUMh/QAMD1i/OCuQnHD8=";
     #hash = "sha256-ddsI7d7793hlWPwayhygGQYtcvoHyqYm6E4wW24vr8w=";
   };
 
@@ -35,7 +35,7 @@ stdenv.mkDerivation (finalAttrs: {
     inherit (finalAttrs) pname version src;
     inherit pnpm;
     fetcherVersion = 3;
-    hash = "sha256-NiptqZ+r8JsH47sapaKPo3D3DojCn6j0g/OXkhmjNuU=";
+    hash = "sha256-nZOBoL1e/tC4tpURGtcPAs29Ar4iUXc/KxUOcdj5Mtg=";
   };
 
   buildInputs = [ sqlite ];
