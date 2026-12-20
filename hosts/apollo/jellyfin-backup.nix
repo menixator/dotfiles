@@ -1,6 +1,5 @@
 {
   pkgs,
-  self,
   config,
   ...
 }:
@@ -8,72 +7,54 @@ let
   parentDir = "/mnt/cosmos/backups";
 in
 {
-  sops.secrets."jellyfin/backup_script_api_key" = {
-    format = "yaml";
-    sopsFile = "${self}/secrets/jellyfin.yaml";
-  };
-
   systemd.services.jellyseerr-backup = {
     serviceConfig.Type = "simple";
+    serviceConfig.PrivateTmp = true;
+    onFailure = [ "backup-failed@%N.service" ];
     path = with pkgs; [
       gzip
-      gnutar
       nushell
+      gnutar
+      util-linux
+      config.services.postgresql.package
     ];
     script =
       let
-        jellyseerr-backup-script =
-          pkgs.writeText "jellyseerr-backup-script"
-            # nu
-            ''
-              use std log
-              $env.NU_LOG_FORMAT = "%ANSI_START%|%LEVEL%|%MSG%%ANSI_STOP%"
+        jellyseerr-backup-script = pkgs.writeText "jellyseerr-backup-script" ''
+          use std/log
+          $env.NU_LOG_FORMAT = "%ANSI_START%|%LEVEL%|%MSG%%ANSI_STOP%"
 
-              let time = date now | format date "%Y-%m-%dT%H:%M:%S%z"
-              let filename = $"jellyseerr-backup-($time).tgz"
-              let config_dir = "/var/lib/private/jellyseerr"
-              let dest = "${parentDir}/jellyseerr"
+          let time = date now | format date "%Y-%m-%dT%H:%M:%S%z"
+          let filename = $"jellyseerr-backup-($time).tgz"
+          let config_dir = "/var/lib/private/jellyseerr"
+          let dest = "${parentDir}/jellyseerr"
+          let archive = $"($dest)/($filename)"
+          let staging = "/var/tmp/jellyseerr-backup"
 
-              mkdir $dest
+          mkdir $dest $staging
 
-              def stop_service [service_name:string] {
-                 log info $"Stopping ($service_name) Service"   
-                 systemctl stop $service_name
-                 
-                 if ($env.LAST_EXIT_CODE != 0) {
-                   log error $"Failed to stop ($service_name) service. Backup Exitting"
-                   exit
-                 } else {
-                   log info $"Successfully stopped ($service_name) service"
-                 }
-              }
+          log info "Dumping jellyseerr database"
+          runuser -u postgres -- pg_dump --format=custom ${config.services.jellyseerr.databaseConfig.name} o> $"($staging)/jellyseerr.pgdump"
+          pg_restore --file /dev/null $"($staging)/jellyseerr.pgdump"
 
-              def start_service [service_name:string] {
-                 log info $"Starting ($service_name) Service"   
-                 systemctl start $service_name
-                 
-                 if ($env.LAST_EXIT_CODE != 0) {
-                   log error $"Failed to start ($service_name) service. Please start it manually"
-                   exit
-                 } else {
-                   log info $"Successfully started ($service_name) service"
-                 }
-              }
+          log info "Compressing jellyseerr to tar"
+          let result = tar czf $archive $"--exclude=($config_dir)/cache" $config_dir -C $staging jellyseerr.pgdump | complete
 
-              stop_service "jellyseerr"
+          if $result.exit_code > 1 {
+            log error $"Failed to compress jellyseerr to tar: ($result.stderr)"
+            exit 1
+          }
 
-              log info "Compressing jellyseerr to tar"
+          log info "Verifying"
+          # In case housekeeping deletes the good backups after the service gets accidentally wiped
+          let previous = ls $dest | where name ends-with ".tgz" | where name != $archive | sort-by modified | last 1
+          if ($previous | is-not-empty) and (ls $archive).0.size < $previous.0.size * 0.8 {
+            log error $"Backup is much smaller than ($previous.0.name)"
+            exit 1
+          }
 
-              let result = tar czf $"($dest)/($filename)" $"($config_dir)" | complete
-
-              start_service "jellyseerr"
-                
-              if ($result.exit_code != 0) {
-                log error $"Failed to Compress tar: ($result.stderr)"
-              } else {
-                log info $"Successfully compressed jellyseerr to tar"
-              }
-            '';
+          log info "Successfully backed up jellyseerr"
+        '';
       in
       ''
         nu ${jellyseerr-backup-script}
@@ -92,104 +73,66 @@ in
 
   systemd.services.jellyfin-backup = {
     serviceConfig.Type = "simple";
+    serviceConfig.PrivateTmp = true;
+    onFailure = [ "backup-failed@%N.service" ];
     path = with pkgs; [
       gzip
       gnutar
       nushell
+      sqlite
     ];
     script =
       let
-        apiKeyPath = config.sops.secrets."jellyfin/backup_script_api_key".path;
-        jellyfin-backup-script =
-          pkgs.writeText "jellyfin-backup-script"
-            # nu
-            ''
-              use std log
-              $env.NU_LOG_FORMAT = "%ANSI_START%|%LEVEL%|%MSG%%ANSI_STOP%"
+        jellyfin-backup-script = pkgs.writeText "jellyfin-backup-script" ''
+          use std/log
+          $env.NU_LOG_FORMAT = "%ANSI_START%|%LEVEL%|%MSG%%ANSI_STOP%"
 
-              let time = date now | format date "%Y-%m-%dT%H:%M:%S%z"
-              let filename = $"jellyfin-backup-($time).tgz"
-              let config_dir = "/var/lib/jellyfin"
-              let dest = "${parentDir}/jellyfin"
-              let jellyfin_endpoint = "http://127.0.0.1:8096"
-              let api_key_path = "${apiKeyPath}"
+          let time = date now | format date "%Y-%m-%dT%H:%M:%S%z"
+          let filename = $"jellyfin-backup-($time).tgz"
+          let config_dir = "/var/lib/jellyfin"
+          let dest = "${parentDir}/jellyfin"
+          let archive = $"($dest)/($filename)"
+          let staging = "/var/tmp/jellyfin-backup"
 
-              mkdir $dest
+          mkdir $dest $staging
 
-              # TODO: Pass this from systemd
-              let api_key = open $api_key_path
-               
-              let response = try {
-                http get $"($jellyfin_endpoint)/Sessions?activeWithinSeconds=960" --headers [Authorization $'MediaBrowser Token="($api_key)"']
-              } catch {
-                |err| log error $"Request failed. Error: ($err.msg)"
+          # Snapshot copies, since jellyfin will keep writing to them
+          log info "Copying databases"
+          let databases = glob $"($config_dir)/**/*.{db,sqlite,sqlite3}" --no-dir | where { (head -c 15 $in) == "SQLite format 3" }
+          for db in $databases {
+            let copy = $"($staging)($db)"
+            mkdir ($copy | path dirname)
+            # .backup restarts whenever jellyfin writes mid-copy
+            # https://www.sqlite.org/c3ref/backup_finish.html#sqlite3backupstep
+            sqlite3 -cmd ".timeout 30000" $db $"VACUUM INTO '($copy)'"
+            chown --reference $db $copy
+            chmod --reference $db $copy
 
-                exit  
-              }
+            let check = sqlite3 $copy "PRAGMA integrity_check" | str trim
+            if $check != "ok" {
+              log error $"Integrity check failed for ($db): ($check)"
+              exit 1
+            }
+          }
 
-              if ($response == null) {
-                 log error "response returned was null"
-                 exit
-              }
+          log info "Compressing jellyfin to tar"
+          let excludes = $databases | each { |db| [$"--exclude=($db)" $"--exclude=($db)-*"] } | flatten
+          let result = tar czf $archive '--exclude=*/trickplay' '--exclude=*/data/introskipper' '--exclude=*/transcodes' ...$excludes $config_dir -C $staging ...($databases | path relative-to /) | complete
+          if $result.exit_code > 1 {
+            log error $"Failed to compress jellyfin to tar: ($result.stderr)"
+            exit 1
+          }
 
-              # get active session count and the usernames
-              let filtered_response = $response | where Client != "Overseerr"
-              let session_count = $filtered_response | length
-              #let usernames = $filtered_response | get UserName
+          log info "Verifying"
+          # In case housekeeping deletes the good backups after the service gets accidentally wiped
+          let previous = ls $dest | where name ends-with ".tgz" | where name != $archive | sort-by modified | last 1
+          if ($previous | is-not-empty) and (ls $archive).0.size < $previous.0.size * 0.8 {
+            log error $"Backup is much smaller than ($previous.0.name)"
+            exit 1
+          }
 
-              # last active session time
-              #let active_session = $filtered_response | get LastPlaybackCheckIn | each {into datetime} | sort --reverse | get 0
-
-              let usernames = ""
-              let active_session = (date now) - 11min
-
-              if $session_count > 0 {
-                let usernames = $filtered_response | get UserName
-                let active_session = $filtered_response | get LastPlaybackCheckIn | each { into datetime } | sort --reverse | get 0
-              }
-
-              def stop_service [service_name:string] {
-                 log info $"Stopping ($service_name) Service"   
-                 systemctl stop $service_name
-                 log info $"Successfully stopped ($service_name)"
-              }
-
-              def start_service [service_name:string] {
-                 log info $"Starting ($service_name) Service"   
-                 let result = systemctl start $service_name | complete
-
-                 if ($result.exit_code != 0) {
-                    log error $"Failed to start ($service_name): ($result.stderr)"
-                 } else {
-                    log info $"Successfully started ($service_name)"
-                 }
-              }
-
-              # Stop jellyfin if there are no connected users
-              log info "Attempting to stop jellyfin service"
-              if (((date now) - $active_session) > 10min) {
-                log info $"Users: ($usernames) are connected but inactive"
-
-                stop_service "jellyfin"
-              } else {
-                log warning $"Users: ($usernames) are connected"
-                log error "FAILURE: Jellyfin Backup EXITED"
-                exit
-              }
-
-              # Compress Jellyfin folder
-              log info "Compressing jellyfin to tar"
-
-              let result = tar czf $"($dest)/($filename)" --exclude='*/trickplay' --exclude="*/data/introskipper" $"($config_dir)" | complete
-
-              start_service "jellyfin"
-                
-              if ($result.exit_code != 0) {
-                log error $"Failed to Compress tar: ($result.stderr)"
-              } else {
-                log info $"Successfully compressed jellyseerr to tar"
-              }
-            '';
+          log info "Successfully backed up jellyfin"
+        '';
       in
       ''
         nu ${jellyfin-backup-script}
@@ -206,9 +149,34 @@ in
     };
   };
 
-  # Copying the live database could catch it mid-write, so this takes JAM's nightly archive.
+  systemd.services."backup-failed@" = {
+    serviceConfig.Type = "oneshot";
+    path = [ pkgs.nushell ];
+    scriptArgs = "%i";
+    script =
+      let
+        backup-failed-script = pkgs.writeText "backup-failed-script" ''
+          def main [unit: string] {
+            let token = open --raw ${config.sops.secrets."jam/bot_token".path} | str trim
+            let chat = open --raw ${config.sops.secrets."jam/owner".path} | from toml | get owner.telegram_id
+            let logs = journalctl --unit $unit --lines 20 --output cat | ansi strip
+
+            http post --content-type application/json $"https://api.telegram.org/bot($token)/sendMessage" {
+              chat_id: $chat
+              text: ($"($unit) failed\n($logs)" | str substring 0..3999)
+            } | ignore
+          }
+        '';
+      in
+      ''
+        nu ${backup-failed-script} "$1"
+      '';
+  };
+
+  # Copies JAM's nightly archive out of its state folder
   systemd.services.jellyfin-account-manager-copy = {
     serviceConfig.Type = "oneshot";
+    onFailure = [ "backup-failed@%N.service" ];
     path = with pkgs; [
       gzip
       coreutils
@@ -231,6 +199,9 @@ in
       Unit = "jellyfin-account-manager-copy.service";
     };
   };
+
+  # in case copy silently keeps taking the last good archive only
+  systemd.services.jellyfin-account-manager-backup.onFailure = [ "backup-failed@%N.service" ];
 
   systemd.services.jellyfin-backup-housekeeping = {
     script = ''
