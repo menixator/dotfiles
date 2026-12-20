@@ -1,6 +1,6 @@
 {
   lib,
-  flake-parts,
+  inputs,
   moduleLocation,
   ...
 }:
@@ -36,7 +36,7 @@ let
 
 in
 {
-  options.flake = flake-parts.lib.mkSubmoduleOptions {
+  options.flake = inputs.flake-parts.lib.mkSubmoduleOptions {
     aspects = mkOption {
       type = types.submodule {
         options = {
