@@ -1,5 +1,5 @@
 {
-  flake.aspects.nixos.user-menixator = { pkgs, ... }: {
+  flake.aspects.nixos.common.user-menixator = { pkgs, ... }: {
     # Define a user account. Don't forget to set a password with ‘passwd’.
     users.users.menixator = {
       isNormalUser = true;
