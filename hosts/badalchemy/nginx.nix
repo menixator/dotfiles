@@ -9,12 +9,7 @@
     eventsConfig = ''
       worker_connections 51200;
     '';
-    appendConfig =
-      #nginx
-      ''
-
-        worker_processes 2;
-      '';
+    workerProcesses = 2;
 
     streamConfig =
       #nginx
