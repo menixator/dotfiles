@@ -8,7 +8,7 @@ _: {
     }:
     lib.mkIf meta.isRemote {
 
-      imports = [ self.nixosModules.deploy ];
+      imports = [ self.modules.nixos.deploy ];
 
       users.users.deploy = {
         isNormalUser = true;
