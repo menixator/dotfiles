@@ -246,11 +246,11 @@
         "rust-overlay": "rust-overlay"
       },
       "locked": {
-        "lastModified": 1797675470,
-        "narHash": "sha256-SqhRo8a29/5bEYUqbplP7vhGv8hZEJoaJ42aePavNTU=",
+        "lastModified": 1797951595,
+        "narHash": "sha256-HyMT18WFoaMbhw+DABaF/4iW2RA1+kCWsa3/Q/o3ZmA=",
         "ref": "main",
-        "rev": "b91a2811a43d562ff311b75d90add8bc630ac4df",
-        "revCount": 80,
+        "rev": "5fdca515bbfee2c2841cbd29b9902ab5a61eeab7",
+        "revCount": 81,
         "type": "git",
         "url": "ssh://git@github.com/fallenbagel/jellyfin-account-manager.git"
       },

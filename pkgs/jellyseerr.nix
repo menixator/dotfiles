@@ -26,8 +26,8 @@ stdenv.mkDerivation (finalAttrs: {
     owner = "seerr-team";
     repo = "seerr";
       #tag = "v${finalAttrs.version}";
-    rev = "8ea06dafe722150ea05421e1fdb117ddbdc6d657";
-    hash = "sha256-CQzKLOx+len+d8cozSaov72eUMh/QAMD1i/OCuQnHD8=";
+    rev = "392601702a1535f255d425c182b48157456a061d";
+    hash = "sha256-vwPugbpr5q6RgFNpBpQiaSDab8FCl/nG1vIHBoPsn6w=";
     #hash = "sha256-ddsI7d7793hlWPwayhygGQYtcvoHyqYm6E4wW24vr8w=";
   };
 
