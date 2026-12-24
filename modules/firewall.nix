@@ -276,7 +276,7 @@ in
           parentPath = "networking.firewall.logging.${key}";
         }
       ))
-      (lib.fold (p: c: p ++ c) [ ])
+      (lib.foldr (p: c: p ++ c) [ ])
     ]);
 
     networking.firewall.logging = {
