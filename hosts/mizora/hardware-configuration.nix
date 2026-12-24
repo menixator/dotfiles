@@ -26,7 +26,7 @@
   boot.initrd.kernelModules = [ ];
   boot.kernelModules = [ "kvm-amd" ];
   boot.extraModulePackages = [ ];
-  boot.initrd.systemd.enable = true;
+
   # debugging
   #boot.initrd.systemd.emergencyAccess = true;
   #boot.kernelParams = [ "rd.systemd.debug_shell" "rd.systemd.unit=rescue.target" ];

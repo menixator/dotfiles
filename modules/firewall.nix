@@ -276,7 +276,7 @@ in
           parentPath = "networking.firewall.logging.${key}";
         }
       ))
-      (lib.fold (p: c: p ++ c) [ ])
+      (lib.foldr (p: c: p ++ c) [ ])
     ]);
 
     networking.firewall.logging = {
@@ -296,7 +296,7 @@ in
         auto-merge
       }
 
-      ${lib.optionalString cfg.checkReversePath ''
+      ${lib.optionalString (cfg.checkReversePath != false) ''
         chain rpfilter {
           type filter hook prerouting priority mangle + 10; policy drop;
 

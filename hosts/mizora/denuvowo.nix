@@ -2,7 +2,7 @@
 
 let
   # ATTENTION: make sure this points to the correct location relative to this file
-  cpuid-fault-emulation = pkgs.callPackage ../../pkgs/cpuid-fault-emulation {
+  cpuid-fault-emulation = config.boot.kernelPackages.callPackage ../../pkgs/cpuid-fault-emulation {
     kernel = config.boot.kernelPackages.kernel;
   };
 in
