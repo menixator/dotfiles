@@ -296,7 +296,7 @@ in
         auto-merge
       }
 
-      ${lib.optionalString cfg.checkReversePath ''
+      ${lib.optionalString (cfg.checkReversePath != false) ''
         chain rpfilter {
           type filter hook prerouting priority mangle + 10; policy drop;
 
