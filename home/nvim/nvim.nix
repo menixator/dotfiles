@@ -1,18 +1,17 @@
 {
-  nixvim,
+  lib,
   #neovim-nightly-overlay,
   pkgs,
   ...
 }:
 let
-  lua' = nixvim.lib.nixvim;
+  lua' = lib.nixvim;
 in
 {
   # TODO: alt based mappings
   # TODO: https://github.com/folke/todo-comments.nvim
   # TODO: https://github.com/folke/trouble.nvim/tree/main
   imports = [
-    nixvim.homeModules.nixvim
     ./neorg.nix
     ./telescope.nix
     ./indent-blankline.nix

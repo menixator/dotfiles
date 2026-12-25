@@ -1,7 +1,7 @@
-{ nixvim, ... }:
+{ lib, ... }:
 
 let
-  lua' = nixvim.lib.nixvim;
+  lua' = lib.nixvim;
 in
 {
   programs.nixvim.plugins.diffview.enable = true;
