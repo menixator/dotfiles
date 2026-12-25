@@ -14,7 +14,7 @@ _: {
     {
       imports = [
         # Include the results of the hardware scan.
-        ./hardware-configuration.nix
+        self.aspects.nixos.mizora.hardware-configuration
         self.aspects.nixos.mizora.graphics
         ./iface-rename.nix
         ./pi-compile.nix
