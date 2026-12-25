@@ -16,7 +16,7 @@ _: {
         # Include the results of the hardware scan.
         self.aspects.nixos.mizora.hardware-configuration
         self.aspects.nixos.mizora.graphics
-        self.aspects.nixos.mizora.hw-accel
+        self.aspects.nixos.mizora.hwaccel
         self.aspects.nixos.mizora.denuvowo
         self.aspects.nixos.mizora.iface-rename
         self.aspects.nixos.mizora.pi-compile
