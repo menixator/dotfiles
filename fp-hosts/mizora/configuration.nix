@@ -19,12 +19,12 @@ _: {
         self.aspects.nixos.mizora.hw-accel
         self.aspects.nixos.mizora.denuvowo
         self.aspects.nixos.mizora.iface-rename
-        ./pi-compile.nix
-        ./containers.nix
+        self.aspects.nixos.mizora.pi-compile
+        self.aspects.nixos.mizora.containers
         #./ulogd.nix
         "${self}/modules/firewall.nix"
-        ./vaultwarden.nix
-        ./dnsmasq.nix
+        self.aspects.nixos.mizora.vaultwarden
+        self.aspects.nixos.mizora.dnsmasq
         #./llm.nix
       ];
       programs.steam = {
