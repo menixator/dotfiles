@@ -2,7 +2,7 @@
 # and may be overwritten by future invocations.  Please make changes
 # to /etc/nixos/configuration.nix instead.
 {
-  flake.aspects.nixos.mizora.hadware-configuration =
+  flake.aspects.nixos.mizora.hardware-configuration =
     {
       config,
       lib,
