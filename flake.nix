@@ -133,10 +133,8 @@
     {
       nixpkgs,
       home-manager,
-      sops,
       nixos-hardware,
       private,
-      nix-index-database,
       flake-parts,
       ...
     }@attrs:
@@ -165,11 +163,6 @@
       ];
 
       commonHomeModules = [
-        private.nixosModules.hush
-        sops.homeManagerModules.sops
-        nix-index-database.homeModules.nix-index
-        ./home/modules/less-colors.nix
-        ./overlays/nushell-wrapped.nix
       ];
 
       extraArgs = attrs // {
@@ -304,7 +297,10 @@
               isRemote = true;
               isGraphical = false;
             };
-            extraModules = [ ./hosts/icarus/configuration.nix ];
+            extraModules = [
+              self.aspects.nixos.common.base
+              ./hosts/icarus/configuration.nix
+            ];
           };
 
           badalchemy = mkSystem {
@@ -315,6 +311,7 @@
               isGraphical = false;
             };
             extraModules = [
+              self.aspects.nixos.common.base
               ./hosts/badalchemy/configuration.nix
             ];
           };
@@ -329,6 +326,9 @@
 
             extraModules = [
               nixos-hardware.nixosModules.common-gpu-intel
+
+              # temporary
+              self.aspects.nixos.common.base
               ./hosts/apollo/configuration.nix
             ];
           };
@@ -358,22 +358,48 @@
 
         flake.homeConfigurations = {
 
-          "menixator@mizora" = mkHome {
-            system = "x86_64-linux";
+          "menixator@mizora" = withSystem "x86_64-linux" (
+            {
+              pkgs,
+              self',
+              inputs',
+              ...
+            }:
+            home-manager.lib.homeManagerConfiguration {
 
-            meta = {
-              isRemote = false;
-              isGraphical = true;
-            };
+              inherit pkgs;
 
-            extraModules = [
-              ./home/home.nix
-              ./home/fonts.nix
-              ./home/kitty.nix
-              ./home/ssh.nix
-              ./home/mizora.nix
-            ];
-          };
+              extraSpecialArgs = {
+                inherit
+                  inputs
+                  self
+                  self'
+                  inputs'
+                  ;
+                inherit (private) hush;
+                kit = import ./kit { inherit (inputs.nixpkgs) lib; };
+
+                meta = {
+                  isRemote = false;
+                  isGraphical = true;
+                };
+              };
+              modules = [
+
+                inputs.private.nixosModules.hush
+                inputs.sops.homeManagerModules.sops
+                inputs.nix-index-database.homeModules.nix-index
+                inputs.nixvim.homeModules.nixvim
+                self.modules.homeManager.less-colors
+
+                ./home/home.nix
+                ./home/fonts.nix
+                ./home/kitty.nix
+                ./home/ssh.nix
+                ./home/mizora.nix
+              ];
+            }
+          );
 
           "menixator@icarus" = mkHome {
             system = "x86_64-linux";
