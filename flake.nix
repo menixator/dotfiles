@@ -126,27 +126,19 @@
       inputs.git-hooks.follows = "git-hooks";
     };
 
+    import-tree.url = "github:denful/import-tree";
   };
 
   outputs =
     {
-      self,
       nixpkgs,
       home-manager,
-      sops,
       nixos-hardware,
       private,
-      deploy-rs,
-      git-hooks,
-      treefmt-nix,
-      nix-index-database,
-      bleeding,
-      disko,
-      rust-overlay,
+      flake-parts,
       ...
     }@attrs:
     let
-      summarize = import ./summarize;
 
       mkPkgsFor =
         system:
@@ -161,20 +153,16 @@
         };
 
       commonSystemModules = [
-        ./common/sys/configuration.nix
-        ./modules/acme-ext.nix
-        ./deploy/user.nix
-        ./overlays/nushell-wrapped.nix
-        sops.nixosModules.sops
-        private.nixosModules.hush
+        #./common/sys/configuration.nix
+        #./modules/acme-ext.nix
+        #./deploy/user.nix
+        # migrated
+        #./overlays/nushell-wrapped.nix
+        #sops.nixosModules.sops
+        #private.nixosModules.hush
       ];
 
       commonHomeModules = [
-        private.nixosModules.hush
-        sops.homeManagerModules.sops
-        nix-index-database.homeModules.nix-index
-        ./home/modules/less-colors.nix
-        ./overlays/nushell-wrapped.nix
       ];
 
       extraArgs = attrs // {
@@ -196,33 +184,6 @@
           name = system;
           value = mkPkgsFor system;
         }) relevantSystems
-      );
-
-      deploypkgsMap = builtins.listToAttrs (
-        map (
-          system:
-          let
-            pkgs = nixpkgsMap."${system}";
-
-            deployLibOverlay = _self: super: {
-              deploy-rs = {
-                inherit (pkgs) deploy-rs;
-                inherit (super.deploy-rs) lib;
-              };
-            };
-          in
-          {
-            name = system;
-            value = import nixpkgs {
-              inherit system;
-
-              overlays = [
-                deploy-rs.overlays.default
-                deployLibOverlay
-              ];
-            };
-          }
-        ) relevantSystems
       );
 
       #meta = {
@@ -264,13 +225,259 @@
             inherit meta;
           };
         };
-      treefmtEval = builtins.listToAttrs (
-        map (
-          system:
 
-          let
-            pkgs = nixpkgs.legacyPackages."${system}";
-            treefmtEval = treefmt-nix.lib.evalModule pkgs {
+    in
+    flake-parts.lib.mkFlake { inputs = attrs; } (
+      {
+        withSystem,
+        self,
+        inputs,
+        ...
+      }:
+      {
+        imports = [
+          inputs.treefmt-nix.flakeModule
+          inputs.git-hooks.flakeModule
+          inputs.flake-parts.flakeModules.modules
+          inputs.home-manager.flakeModules.home-manager
+          inputs.flake-parts.flakeModules.easyOverlay
+          ./flake/deploy.nix
+          ./flake/aspects.nix
+          (inputs.import-tree [
+            ./nixos
+            ./fp-hosts
+            ./fp-overlays
+            ./fp-modules
+            ./fp-home
+          ])
+        ];
+        systems = [
+          "x86_64-linux"
+          "aarch64-linux"
+        ];
+        flake.nixosConfigurations = {
+          mizora = withSystem "x86_64-linux" (
+            {
+              pkgs,
+              self',
+              inputs',
+              ...
+            }:
+            inputs.nixpkgs.lib.nixosSystem {
+              inherit pkgs;
+
+              specialArgs = {
+                inherit
+                  inputs
+                  self
+                  self'
+                  inputs'
+                  ;
+                inherit (private) hush;
+                kit = import ./kit { inherit (inputs.nixpkgs) lib; };
+
+                meta = {
+                  isRemote = false;
+                  isGraphical = true;
+                };
+              };
+
+              modules = [
+                self.aspects.nixos.common.base
+                inputs.disko.nixosModules.disko
+                self.aspects.nixos.mizora.configuration
+              ];
+            }
+          );
+
+          icarus = mkSystem {
+            system = "x86_64-linux";
+
+            meta = {
+              isRemote = true;
+              isGraphical = false;
+            };
+            extraModules = [
+              self.aspects.nixos.common.base
+              ./hosts/icarus/configuration.nix
+            ];
+          };
+
+          badalchemy = mkSystem {
+            system = "x86_64-linux";
+
+            meta = {
+              isRemote = true;
+              isGraphical = false;
+            };
+            extraModules = [
+              self.aspects.nixos.common.base
+              ./hosts/badalchemy/configuration.nix
+            ];
+          };
+
+          apollo = mkSystem {
+            system = "x86_64-linux";
+
+            meta = {
+              isRemote = true;
+              isGraphical = false;
+            };
+
+            extraModules = [
+              nixos-hardware.nixosModules.common-gpu-intel
+
+              # temporary
+              self.aspects.nixos.common.base
+              ./hosts/apollo/configuration.nix
+            ];
+          };
+
+          titan = mkSystem {
+            system = "aarch64-linux";
+            meta = {
+              isRemote = true;
+              isGraphical = false;
+            };
+            extraModules = [
+              #"${nixpkgs}/nixos/modules/installer/sd-card/sd-image-aarch64.nix"
+              nixos-hardware.nixosModules.raspberry-pi-4
+              ./hosts/titan/configuration.nix
+              # sun4i-drm kernel module is not supposed to be added
+              #https://github.com/NixOS/nixpkgs/issues/126755
+              (_: {
+                nixpkgs.overlays = [
+                  (_final: super: {
+                    makeModulesClosure = x: super.makeModulesClosure (x // { allowMissing = true; });
+                  })
+                ];
+              })
+            ];
+          };
+        };
+
+        flake.homeConfigurations = {
+
+          "menixator@mizora" = withSystem "x86_64-linux" (
+            {
+              pkgs,
+              self',
+              inputs',
+              ...
+            }:
+            home-manager.lib.homeManagerConfiguration {
+
+              inherit pkgs;
+
+              extraSpecialArgs = {
+                inherit
+                  inputs
+                  self
+                  self'
+                  inputs'
+                  ;
+                inherit (private) hush;
+                kit = import ./kit { inherit (inputs.nixpkgs) lib; };
+
+                meta = {
+                  isRemote = false;
+                  isGraphical = true;
+                };
+              };
+              modules = [
+
+                inputs.private.nixosModules.hush
+                inputs.sops.homeManagerModules.sops
+                inputs.nix-index-database.homeModules.nix-index
+                inputs.nixvim.homeModules.nixvim
+                self.modules.homeManager.less-colors
+
+                ./home/home.nix
+                ./home/fonts.nix
+                ./home/kitty.nix
+                ./home/ssh.nix
+                ./home/mizora.nix
+              ];
+            }
+          );
+
+          "menixator@icarus" = mkHome {
+            system = "x86_64-linux";
+
+            meta = {
+              isRemote = true;
+              isGraphical = false;
+            };
+
+            extraModules = [ ./home/home.nix ];
+          };
+
+          "menixator@titan" = mkHome {
+            system = "aarch64-linux";
+
+            meta = {
+              isRemote = true;
+              isGraphical = false;
+            };
+
+            extraModules = [ ./home/home.nix ];
+          };
+
+          # non-remote, non-graphical default config
+          "menixator" = mkHome {
+            system = "x86_64-linux";
+
+            meta = {
+              isRemote = false;
+              isGraphical = false;
+            };
+
+            extraModules = [ ./home/home.nix ];
+          };
+
+          "menixator@badalchemy" = mkHome {
+            system = "x86_64-linux";
+
+            meta = {
+              isRemote = true;
+              isGraphical = false;
+            };
+
+            extraModules = [ ./home/home.nix ];
+          };
+
+          "menixator@apollo" = mkHome {
+            system = "x86_64-linux";
+
+            meta = {
+              isRemote = true;
+              isGraphical = false;
+            };
+
+            extraModules = [ ./home/home.nix ];
+          };
+        };
+
+        perSystem =
+          {
+            config,
+            pkgs,
+            inputs',
+            system,
+            ...
+          }:
+          {
+            _module.args.pkgs = import inputs.nixpkgs {
+              inherit system;
+              config.allowUnfree = true;
+              overlays = [
+                self.overlays.default
+                # FIXME: potentialy breaks other rust packages?
+                inputs.rust-overlay.overlays.default
+              ];
+            };
+
+            treefmt = {
               # Used to find the project root
               projectRootFile = "flake.nix";
               programs.nixfmt = {
@@ -282,286 +489,44 @@
               programs.statix.enable = true;
               programs.deadnix.enable = true;
 
-              package = bleeding.legacyPackages.${system}.treefmt;
+              package = inputs'.bleeding.legacyPackages.treefmt;
 
               settings = {
                 # global.excludes = [];
-                formatter.deadnix.priority = 1;
-                formatter.statix.priority = 2;
-                formatter.nixfmt.priority = 3;
-              };
-            };
-          in
-          {
-            name = system;
-            value = treefmtEval;
-          }
-        ) relevantSystems
-      );
-
-    in
-    rec {
-
-      formatter = builtins.listToAttrs (
-        map (system: {
-          name = system;
-          value = treefmtEval.${system}.config.build.wrapper;
-        }) relevantSystems
-      );
-
-      images.titan = nixosConfigurations.titan.config.system.build.sdImage;
-
-      nixosSummary.titan = summarize self.nixosConfigurations.titan;
-      nixosSummary.apollo = summarize self.nixosConfigurations.apollo;
-      nixosSummary.mizora = summarize self.nixosConfigurations.mizora;
-
-      nixosConfigurations = {
-
-        mizora = mkSystem {
-          system = "x86_64-linux";
-
-          meta = {
-            isRemote = false;
-            isGraphical = true;
-          };
-          extraModules = [
-            disko.nixosModules.disko
-            {
-              nixpkgs.overlays = [ rust-overlay.overlays.default ];
-            }
-            ./hosts/mizora/configuration.nix
-
-          ];
-
-        };
-
-        icarus = mkSystem {
-          system = "x86_64-linux";
-
-          meta = {
-            isRemote = true;
-            isGraphical = false;
-          };
-          extraModules = [ ./hosts/icarus/configuration.nix ];
-        };
-
-        badalchemy = mkSystem {
-          system = "x86_64-linux";
-
-          meta = {
-            isRemote = true;
-            isGraphical = false;
-          };
-          extraModules = [
-            ./hosts/badalchemy/configuration.nix
-          ];
-        };
-
-        apollo = mkSystem {
-          system = "x86_64-linux";
-
-          meta = {
-            isRemote = true;
-            isGraphical = false;
-          };
-
-          extraModules = [
-            nixos-hardware.nixosModules.common-gpu-intel
-            ./hosts/apollo/configuration.nix
-          ];
-        };
-
-        titan = mkSystem {
-          system = "aarch64-linux";
-          meta = {
-            isRemote = true;
-            isGraphical = false;
-          };
-          extraModules = [
-            #"${nixpkgs}/nixos/modules/installer/sd-card/sd-image-aarch64.nix"
-            nixos-hardware.nixosModules.raspberry-pi-4
-            ./hosts/titan/configuration.nix
-            # sun4i-drm kernel module is not supposed to be added
-            #https://github.com/NixOS/nixpkgs/issues/126755
-            (_: {
-              nixpkgs.overlays = [
-                (_final: super: {
-                  makeModulesClosure = x: super.makeModulesClosure (x // { allowMissing = true; });
-                })
-              ];
-            })
-          ];
-        };
-      };
-
-      homeConfigurations = {
-
-        "menixator@mizora" = mkHome {
-          system = "x86_64-linux";
-
-          meta = {
-            isRemote = false;
-            isGraphical = true;
-          };
-
-          extraModules = [
-            ./home/home.nix
-            ./home/fonts.nix
-            ./home/kitty.nix
-            ./home/ssh.nix
-            ./home/mizora.nix
-          ];
-        };
-
-        "menixator@icarus" = mkHome {
-          system = "x86_64-linux";
-
-          meta = {
-            isRemote = true;
-            isGraphical = false;
-          };
-
-          extraModules = [ ./home/home.nix ];
-        };
-
-        "menixator@titan" = mkHome {
-          system = "aarch64-linux";
-
-          meta = {
-            isRemote = true;
-            isGraphical = false;
-          };
-
-          extraModules = [ ./home/home.nix ];
-        };
-
-        # non-remote, non-graphical default config
-        "menixator" = mkHome {
-          system = "x86_64-linux";
-
-          meta = {
-            isRemote = false;
-            isGraphical = false;
-          };
-
-          extraModules = [ ./home/home.nix ];
-        };
-
-        "menixator@badalchemy" = mkHome {
-          system = "x86_64-linux";
-
-          meta = {
-            isRemote = true;
-            isGraphical = false;
-          };
-
-          extraModules = [ ./home/home.nix ];
-        };
-
-        "menixator@apollo" = mkHome {
-          system = "x86_64-linux";
-
-          meta = {
-            isRemote = true;
-            isGraphical = false;
-          };
-
-          extraModules = [ ./home/home.nix ];
-        };
-      };
-
-      deploy = {
-        nodes =
-          let
-            deployConfig = {
-              primaryUser = "menixator";
-            };
-
-            findHomeForSystem =
-              systemName: user:
-              let
-                warningMessage = ''
-                  could not find homeConfigurations.'${user}@${systemName}'.
-                  falling back to homeConfigurations."${user}" for '${systemName}'
-                '';
-              in
-              self.homeConfigurations."${user}@${systemName}" or (
-                if self.homeConfigurations ? "${user}" then
-                  (nixpkgs.lib.info warningMessage self.homeConfigurations."${user}")
-                else
-                  throw "could not find an appropriate home for '${systemName}' for user '${user}'"
-              );
-
-            mkDeployNode =
-              systemName: config:
-              let
-                inherit (config.pkgs.stdenv.hostPlatform) system;
-                deploy = deploypkgsMap."${system}".deploy-rs;
-                nodeConfig = nixpkgs.lib.attrsets.filterAttrs (_k: v: v != null) config.config.deploy.nodeConfig;
-              in
-              nodeConfig
-              // {
-                # always system first then home-manager
-                profilesOrder = [
-                  "system"
-                  "home-manager"
-                ];
-                profiles = {
-                  system = {
-                    path = deploy.lib.activate.nixos config;
-                  };
-
-                  home-manager =
-                    let
-                      foundHome = findHomeForSystem systemName deployConfig.primaryUser;
-                    in
-                    {
-                      user = foundHome.config.home.username;
-                      # This is the local profile for the user
-                      # $XDG_STATE_HOME/nix/profiles
-                      # https://nix.dev/manual/nix/2.22/command-ref/files/profiles#profiles
-                      profilePath = "${foundHome.config.xdg.stateHome}/nix/profiles/deployable-home";
-                      path = deploy.lib.activate.home-manager foundHome;
-                      tempPath = foundHome.config.home.homeDirectory;
-                    };
+                formatter = {
+                  deadnix.priority = 1;
+                  statix.priority = 2;
+                  nixfmt.priority = 3;
                 };
               };
-          in
-          builtins.mapAttrs mkDeployNode self.nixosConfigurations;
-      };
+            };
 
-      checks = builtins.mapAttrs (
-        system: deployLib:
-        {
-          pre-commit-check = git-hooks.lib.${system}.run {
-            src = ./.;
-            hooks = {
-              convco.enable = true;
-              treefmt.enable = true;
-              treefmt.package = treefmtEval.${system}.config.build.wrapper;
+            pre-commit.settings = {
+              src = ./.;
+              hooks = {
+                convco.enable = true;
+                treefmt.enable = true;
+                treefmt.package = config.treefmt.build.wrapper;
+              };
+            };
+
+            checks = inputs.deploy-rs.lib.${system}.deployChecks inputs.self;
+
+            devShells.default = pkgs.mkShell {
+              name = "dotfiles";
+              packages = with pkgs; [
+                nil
+                nushell
+                config.treefmt.build.wrapper
+              ];
+              buildInputs = [ ];
+              shellHook = config.pre-commit.installationScript + ''
+                export PATH=$PATH:$PWD/bin/
+              '';
+              env.PRE_COMMIT_COLOR = "never";
             };
           };
 
-        }
-        // (deployLib.deployChecks self.deploy)
-      ) deploy-rs.lib;
-
-      devShells = builtins.mapAttrs (system: pkgs: {
-        default = pkgs.mkShell {
-          name = "dotfiles";
-          packages = with pkgs; [
-            nil
-            nushell
-            treefmtEval.${system}.config.build.wrapper
-          ];
-          buildInputs = [ ];
-          shellHook = self.checks.${system}.pre-commit-check.shellHook + ''
-            export PATH=$PATH:$PWD/bin/
-          '';
-          env.PRE_COMMIT_COLOR = "never";
-
-        };
-      }) nixpkgsMap;
-
-    };
+      }
+    );
 }

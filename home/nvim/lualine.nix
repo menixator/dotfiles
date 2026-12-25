@@ -1,9 +1,9 @@
 {
-  nixvim,
+  inputs,
   ...
 }:
 let
-  lua' = nixvim.lib.nixvim;
+  nixvim = inputs.nixvim.lib.nixvim;
 in
 {
   programs.nixvim.plugins.lualine = {
@@ -11,7 +11,7 @@ in
     settings = {
       options.icons_enabled = true;
       options.theme =
-        lua'.mkRaw
+        nixvim.mkRaw
           # lua
           ''
             (function()

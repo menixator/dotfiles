@@ -2,8 +2,8 @@
 {
 
   imports = [
-    "${self}/modules/qos.nix"
-    "${self}/modules/persist-fwmarks.nix"
+    self.modules.nixos.qos
+    self.modules.nixos.persist-fwmarks
   ];
 
   #networking.useNetworkd = true;

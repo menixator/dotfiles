@@ -1,18 +1,17 @@
 {
-  nixvim,
+  inputs,
   #neovim-nightly-overlay,
   pkgs,
   ...
 }:
 let
-  lua' = nixvim.lib.nixvim;
+  nixvim = inputs.nixvim.lib.nixvim;
 in
 {
   # TODO: alt based mappings
   # TODO: https://github.com/folke/todo-comments.nvim
   # TODO: https://github.com/folke/trouble.nvim/tree/main
   imports = [
-    nixvim.homeModules.nixvim
     ./neorg.nix
     ./telescope.nix
     ./indent-blankline.nix
@@ -102,7 +101,7 @@ in
 
       # avoid showing message extra message when using completion
       # don't show |ins-completion-menu| messages.
-      shortmess = lua'.mkRaw ''vim.opt.shortmess + "c"'';
+      shortmess = nixvim.mkRaw ''vim.opt.shortmess + "c"'';
 
       # open horizontal splits below current window
       splitbelow = true;
@@ -173,13 +172,13 @@ in
       # TODO: disable cache for root
 
       undofile = true;
-      undodir = lua'.mkRaw ''vim.env.HOME .. "/.cache/nvim/undo/"'';
+      undodir = nixvim.mkRaw ''vim.env.HOME .. "/.cache/nvim/undo/"'';
 
       backup = true;
-      backupdir = lua'.mkRaw ''vim.env.HOME .. "/.cache/nvim/backup/"'';
+      backupdir = nixvim.mkRaw ''vim.env.HOME .. "/.cache/nvim/backup/"'';
 
       swapfile = true;
-      directory = lua'.mkRaw ''vim.env.HOME .. "/.cache/nvim/swap/"'';
+      directory = nixvim.mkRaw ''vim.env.HOME .. "/.cache/nvim/swap/"'';
       backupcopy = "yes";
 
       # indentation related
@@ -280,7 +279,7 @@ in
       {
         key = "<leader>e";
         action =
-          lua'.mkRaw
+          nixvim.mkRaw
             # lua
             ''
               (function()

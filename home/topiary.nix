@@ -1,14 +1,14 @@
 {
   pkgs,
-  topiary,
   self,
   config,
+  inputs',
   ...
 }:
 {
 
   home.packages = with pkgs; [
-    topiary.packages.${pkgs.stdenv.hostPlatform.system}.default
+    inputs'.topiary.packages.default
   ];
 
   xdg.configFile."topiary/languages.ncl".text =

@@ -1,6 +1,6 @@
-{ nixvim, ... }:
+{ inputs, ... }:
 let
-  lua' = nixvim.lib.nixvim;
+  nixvim = inputs.nixvim.lib.nixvim;
 in
 {
   imports = [
@@ -73,7 +73,7 @@ in
         [
           {
             key = "gd";
-            action = lua'.mkRaw "${telescope}.lsp_definitions";
+            action = nixvim.mkRaw "${telescope}.lsp_definitions";
             mode = [ "n" ];
             options = {
               silent = true;
@@ -83,7 +83,7 @@ in
           }
           {
             key = "K";
-            action = lua'.mkRaw "vim.lsp.buf.hover";
+            action = nixvim.mkRaw "vim.lsp.buf.hover";
             mode = [ "n" ];
             options = {
               silent = true;
@@ -93,7 +93,7 @@ in
           }
           {
             key = "gi";
-            action = lua'.mkRaw "${telescope}.lsp_implementations";
+            action = nixvim.mkRaw "${telescope}.lsp_implementations";
             mode = [ "n" ];
             options = {
               silent = true;
@@ -103,7 +103,7 @@ in
           }
           {
             key = "gh";
-            action = lua'.mkRaw "vim.lsp.buf.signature_help";
+            action = nixvim.mkRaw "vim.lsp.buf.signature_help";
             mode = [ "n" ];
             options = {
               silent = true;
@@ -113,7 +113,7 @@ in
           }
           {
             key = "gy";
-            action = lua'.mkRaw "${telescope}.lsp_type_definitions";
+            action = nixvim.mkRaw "${telescope}.lsp_type_definitions";
             mode = [ "n" ];
             options = {
               silent = true;
@@ -123,7 +123,7 @@ in
           }
           {
             key = "gr";
-            action = lua'.mkRaw "${telescope}.lsp_references";
+            action = nixvim.mkRaw "${telescope}.lsp_references";
             mode = [ "n" ];
             options = {
               silent = true;
@@ -133,7 +133,7 @@ in
           }
           {
             key = "<leader>f";
-            action = lua'.mkRaw "vim.lsp.buf.format";
+            action = nixvim.mkRaw "vim.lsp.buf.format";
             mode = [ "n" ];
             options = {
               silent = true;
@@ -143,7 +143,7 @@ in
           }
           {
             key = "<leader>r";
-            action = lua'.mkRaw "vim.lsp.buf.rename";
+            action = nixvim.mkRaw "vim.lsp.buf.rename";
             mode = [ "n" ];
             options = {
               silent = true;
@@ -153,7 +153,7 @@ in
           }
           {
             key = "<leader>ca";
-            action = lua'.mkRaw "vim.lsp.buf.code_action";
+            action = nixvim.mkRaw "vim.lsp.buf.code_action";
             mode = [ "n" ];
             options = {
               silent = true;

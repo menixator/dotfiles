@@ -1,7 +1,7 @@
 {
   stdenv,
   lib,
-  nushellWrapped,
+  nushell-wrapped,
   nixfmt,
   makeWrapper,
 }:
@@ -14,7 +14,7 @@ stdenv.mkDerivation {
   inherit src;
   buildInputs = [
     nixfmt
-    nushellWrapped
+    nushell-wrapped
   ];
   nativeBuildInputs = [ makeWrapper ];
   installPhase = ''
@@ -26,7 +26,7 @@ stdenv.mkDerivation {
     makeWrapper $out/libexec/json-to-nix $out/bin/json-to-nix \
       --prefix PATH : ${
         lib.makeBinPath [
-          nushellWrapped
+          nushell-wrapped
           nixfmt
         ]
       }

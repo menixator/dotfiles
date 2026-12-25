@@ -1,8 +1,8 @@
-{ bleeding, pkgs, ... }:
+{ inputs', ... }:
 {
   programs.nixvim.plugins.neogit = {
     enable = true;
-    package = bleeding.legacyPackages.${pkgs.stdenv.hostPlatform.system}.vimPlugins.neogit;
+    package = inputs'.bleeding.legacyPackages.vimPlugins.neogit;
     settings = {
       integrations.diffview = true;
     };
