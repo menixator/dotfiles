@@ -1,6 +1,6 @@
 { inputs, ... }:
 let
-  lua' = inputs.nixvim.lib;
+  nixvim = inputs.nixvim.lib.nixvim;
 in
 {
   programs.nixvim.plugins.telescope = {
@@ -41,7 +41,7 @@ in
         border = true;
         layout_config = {
           width =
-            lua'.mkRaw
+            nixvim.mkRaw
               # lua
               ''
                 function(_, max_columns, _)
@@ -50,7 +50,7 @@ in
               '';
 
           height =
-            lua'.mkRaw
+            nixvim.mkRaw
               # lua
               ''
                 function(_, _, max_lines)
@@ -61,22 +61,22 @@ in
         mappings = {
           i = {
             # move down in insert mode
-            "<c-j>" = lua'.mkRaw ''
+            "<c-j>" = nixvim.mkRaw ''
               require("telescope.actions").move_selection_next
             '';
             # move up in insert mode
-            "<c-k>" = lua'.mkRaw ''
+            "<c-k>" = nixvim.mkRaw ''
               require("telescope.actions").move_selection_previous
             '';
             # esc to close even in insert mode
-            "<esc>" = lua'.mkRaw ''
+            "<esc>" = nixvim.mkRaw ''
               require("telescope.actions").close
             '';
           };
 
           n = {
             # esc to close
-            "<esc>" = lua'.mkRaw ''
+            "<esc>" = nixvim.mkRaw ''
               require("telescope.actions").close
             '';
           };

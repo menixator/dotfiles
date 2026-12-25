@@ -1,6 +1,6 @@
 { inputs, ... }:
 let
-  lua' = inputs.nixvim.lib;
+  nixvim = inputs.nixvim.lib.nixvim;
 in
 {
   # diagnostic reporting
@@ -12,14 +12,14 @@ in
     underline = false;
 
     signs = {
-      text = lua'.utils.toRawKeys {
+      text = nixvim.utils.toRawKeys {
         "vim.diagnostic.severity.ERROR" = "";
         "vim.diagnostic.severity.WARN" = "";
         "vim.diagnostic.severity.INFO" = "";
         "vim.diagnostic.severity.HINT" = "";
       };
 
-      numhl = lua'.utils.toRawKeys {
+      numhl = nixvim.utils.toRawKeys {
         "vim.diagnostic.severity.ERROR" = "DiagnosticError";
         "vim.diagnostic.severity.WARN" = "DiagnosticWarn";
         "vim.diagnostic.severity.INFO" = "DiagnosticInfo";

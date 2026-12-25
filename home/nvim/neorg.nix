@@ -3,7 +3,7 @@
   ...
 }:
 let
-  lua' = inputs.nixvim.lib;
+  nixvim = inputs.nixvim.lib.nixvim;
 in
 {
   #nixpkgs.overlays = [neorg-overlay.overlays.default];
@@ -16,7 +16,7 @@ in
     enable = true;
     settings.load =
       let
-        default = lua'.emptyTable;
+        default = nixvim.emptyTable;
       in
       {
         "core.defaults" = default;

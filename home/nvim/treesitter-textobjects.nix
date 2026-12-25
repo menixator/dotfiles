@@ -1,6 +1,6 @@
 { inputs, ... }:
 let
-  lua' = inputs.nixvim.lib;
+  nixvim = inputs.nixvim.lib.nixvim;
 in
 {
   # FIXME: these will be broken in the next nivim update (25.11)
@@ -30,7 +30,7 @@ in
           "o"
         ];
         key = "af";
-        action = lua'.mkRaw ''function() require("nvim-treesitter-textobjects.select").select_textobject("@function.outer", "textobjects") end'';
+        action = nixvim.mkRaw ''function() require("nvim-treesitter-textobjects.select").select_textobject("@function.outer", "textobjects") end'';
         options.desc = "Select around function";
       }
       {
@@ -39,7 +39,7 @@ in
           "o"
         ];
         key = "if";
-        action = lua'.mkRaw ''function() require("nvim-treesitter-textobjects.select").select_textobject("@function.inner", "textobjects") end'';
+        action = nixvim.mkRaw ''function() require("nvim-treesitter-textobjects.select").select_textobject("@function.inner", "textobjects") end'';
         options.desc = "Select inside function";
       }
       {
@@ -48,7 +48,7 @@ in
           "o"
         ];
         key = "aC";
-        action = lua'.mkRaw ''function() require("nvim-treesitter-textobjects.select").select_textobject("@class.outer", "textobjects") end'';
+        action = nixvim.mkRaw ''function() require("nvim-treesitter-textobjects.select").select_textobject("@class.outer", "textobjects") end'';
         options.desc = "Select around class";
       }
       {
@@ -57,7 +57,7 @@ in
           "o"
         ];
         key = "iC";
-        action = lua'.mkRaw ''function() require("nvim-treesitter-textobjects.select").select_textobject("@class.inner", "textobjects") end'';
+        action = nixvim.mkRaw ''function() require("nvim-treesitter-textobjects.select").select_textobject("@class.inner", "textobjects") end'';
         options.desc = "Select inside class";
       }
       {
@@ -66,7 +66,7 @@ in
           "o"
         ];
         key = "ac";
-        action = lua'.mkRaw ''function() require("nvim-treesitter-textobjects.select").select_textobject("@conditional.outer", "textobjects") end'';
+        action = nixvim.mkRaw ''function() require("nvim-treesitter-textobjects.select").select_textobject("@conditional.outer", "textobjects") end'';
         options.desc = "Select around conditional";
       }
       {
@@ -75,7 +75,7 @@ in
           "o"
         ];
         key = "ic";
-        action = lua'.mkRaw ''function() require("nvim-treesitter-textobjects.select").select_textobject("@conditional.inner", "textobjects") end'';
+        action = nixvim.mkRaw ''function() require("nvim-treesitter-textobjects.select").select_textobject("@conditional.inner", "textobjects") end'';
         options.desc = "Select inside conditional";
       }
       {
@@ -84,7 +84,7 @@ in
           "o"
         ];
         key = "ab";
-        action = lua'.mkRaw ''function() require("nvim-treesitter-textobjects.select").select_textobject("@block.outer", "textobjects") end'';
+        action = nixvim.mkRaw ''function() require("nvim-treesitter-textobjects.select").select_textobject("@block.outer", "textobjects") end'';
         options.desc = "Select around block";
       }
       {
@@ -93,7 +93,7 @@ in
           "o"
         ];
         key = "ib";
-        action = lua'.mkRaw ''function() require("nvim-treesitter-textobjects.select").select_textobject("@block.inner", "textobjects") end'';
+        action = nixvim.mkRaw ''function() require("nvim-treesitter-textobjects.select").select_textobject("@block.inner", "textobjects") end'';
         options.desc = "Select inside block";
       }
       {
@@ -102,7 +102,7 @@ in
           "o"
         ];
         key = "al";
-        action = lua'.mkRaw ''function() require("nvim-treesitter-textobjects.select").select_textobject("@loop.outer", "textobjects") end'';
+        action = nixvim.mkRaw ''function() require("nvim-treesitter-textobjects.select").select_textobject("@loop.outer", "textobjects") end'';
         options.desc = "Select around loop";
       }
       {
@@ -111,7 +111,7 @@ in
           "o"
         ];
         key = "il";
-        action = lua'.mkRaw ''function() require("nvim-treesitter-textobjects.select").select_textobject("@loop.inner", "textobjects") end'';
+        action = nixvim.mkRaw ''function() require("nvim-treesitter-textobjects.select").select_textobject("@loop.inner", "textobjects") end'';
         options.desc = "Select inside loop";
       }
       {
@@ -120,7 +120,7 @@ in
           "o"
         ];
         key = "is";
-        action = lua'.mkRaw ''function() require("nvim-treesitter-textobjects.select").select_textobject("@statement.inner", "textobjects") end'';
+        action = nixvim.mkRaw ''function() require("nvim-treesitter-textobjects.select").select_textobject("@statement.inner", "textobjects") end'';
         options.desc = "Select inside statement";
       }
       {
@@ -129,7 +129,7 @@ in
           "o"
         ];
         key = "as";
-        action = lua'.mkRaw ''function() require("nvim-treesitter-textobjects.select").select_textobject("@statement.outer", "textobjects") end'';
+        action = nixvim.mkRaw ''function() require("nvim-treesitter-textobjects.select").select_textobject("@statement.outer", "textobjects") end'';
         options.desc = "Select around statement";
       }
       {
@@ -138,7 +138,7 @@ in
           "o"
         ];
         key = "ad";
-        action = lua'.mkRaw ''function() require("nvim-treesitter-textobjects.select").select_textobject("@comment.outer", "textobjects") end'';
+        action = nixvim.mkRaw ''function() require("nvim-treesitter-textobjects.select").select_textobject("@comment.outer", "textobjects") end'';
         options.desc = "Select around comment";
       }
       {
@@ -147,7 +147,7 @@ in
           "o"
         ];
         key = "am";
-        action = lua'.mkRaw ''function() require("nvim-treesitter-textobjects.select").select_textobject("@call.outer", "textobjects") end'';
+        action = nixvim.mkRaw ''function() require("nvim-treesitter-textobjects.select").select_textobject("@call.outer", "textobjects") end'';
         options.desc = "Select around call";
       }
       {
@@ -156,7 +156,7 @@ in
           "o"
         ];
         key = "im";
-        action = lua'.mkRaw ''function() require("nvim-treesitter-textobjects.select").select_textobject("@call.inner", "textobjects") end'';
+        action = nixvim.mkRaw ''function() require("nvim-treesitter-textobjects.select").select_textobject("@call.inner", "textobjects") end'';
         options.desc = "Select inside call";
       }
     ];
