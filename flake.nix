@@ -255,6 +255,7 @@
             ./fp-hosts
             ./fp-overlays
             ./fp-modules
+            ./fp-home
           ])
         ];
         systems = [
