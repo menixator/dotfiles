@@ -1,5 +1,5 @@
 {
-  flake.aspect.nixos.mizora.vaultwarden =
+  flake.aspects.nixos.mizora.vaultwarden =
     {
       config,
       self,
