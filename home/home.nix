@@ -3,6 +3,7 @@
   pkgs,
   kit,
   lib,
+  inputs',
   ...
 }:
 {
