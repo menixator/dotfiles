@@ -16,13 +16,13 @@ _: {
         # Include the results of the hardware scan.
         self.aspects.nixos.mizora.hardware-configuration
         self.aspects.nixos.mizora.graphics
+        self.aspects.nixos.mizora.hw-accel
         ./iface-rename.nix
         ./pi-compile.nix
         ./containers.nix
         #./ulogd.nix
         ./denuvowo.nix
         "${self}/modules/firewall.nix"
-        ./hwaccel.nix
         ./vaultwarden.nix
         ./dnsmasq.nix
         #./llm.nix
