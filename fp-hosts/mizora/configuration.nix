@@ -22,7 +22,10 @@ _: {
         self.aspects.nixos.mizora.pi-compile
         self.aspects.nixos.mizora.containers
         #./ulogd.nix
-        "${self}/modules/firewall.nix"
+
+        # custom firewall just for ulogd
+        self.modules.nixos.firewall
+
         self.aspects.nixos.mizora.vaultwarden
         self.aspects.nixos.mizora.dnsmasq
         #./llm.nix
