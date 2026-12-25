@@ -1,6 +1,6 @@
-{ lib, ... }:
+{ inputs, ... }:
 let
-  lua' = lib.nixvim;
+  lua' = inputs.nixvim.lib;
 in
 {
   # FIXME: these will be broken in the next nivim update (25.11)

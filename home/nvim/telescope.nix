@@ -1,6 +1,6 @@
-{ lib, ... }:
+{ inputs, ... }:
 let
-  lua' = lib.nixvim;
+  lua' = inputs.nixvim.lib;
 in
 {
   programs.nixvim.plugins.telescope = {

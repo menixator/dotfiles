@@ -1,11 +1,11 @@
 {
-  lib,
+  inputs,
   #neovim-nightly-overlay,
   pkgs,
   ...
 }:
 let
-  lua' = lib.nixvim;
+  lua' = inputs.nixvim.lib;
 in
 {
   # TODO: alt based mappings

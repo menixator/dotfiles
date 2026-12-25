@@ -1,9 +1,9 @@
 {
-  lib,
+  inputs,
   ...
 }:
 let
-  lua' = lib.nixvim;
+  lua' = inputs.nixvim.lib;
 in
 {
   #nixpkgs.overlays = [neorg-overlay.overlays.default];
