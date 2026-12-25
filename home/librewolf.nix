@@ -1,13 +1,14 @@
 {
   pkgs,
-  nur,
   lib,
   hush,
   self,
+  inputs,
   ...
 }:
 
 let
+  inherit (inputs) nur;
   inherit (nur.legacyPackages.${pkgs.stdenv.hostPlatform.system}) repos;
   ids = {
     ublock = "uBlock0@raymondhill.net";
@@ -23,7 +24,7 @@ let
 in
 
 {
-  imports = [ "${self}/home/modules/librewolf-containers.nix" ];
+  imports = [ self.modules.homeManager.librewolf-containers ];
 
   programs.librewolf = {
     enable = true;
