@@ -17,11 +17,11 @@ _: {
         self.aspects.nixos.mizora.hardware-configuration
         self.aspects.nixos.mizora.graphics
         self.aspects.nixos.mizora.hw-accel
+        self.aspects.nixos.mizora.denuvowo
         ./iface-rename.nix
         ./pi-compile.nix
         ./containers.nix
         #./ulogd.nix
-        ./denuvowo.nix
         "${self}/modules/firewall.nix"
         ./vaultwarden.nix
         ./dnsmasq.nix
