@@ -1,5 +1,5 @@
 {
-  flake.modules.home.less-colors =
+  flake.modules.homeManager.less-colors =
     { config, lib, ... }:
 
     with lib;

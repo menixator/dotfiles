@@ -1,5 +1,5 @@
 {
-  flake.modules.home.librewolf-containers =
+  flake.modules.homeManager.librewolf-containers =
     {
       lib,
       pkgs,
