@@ -1,4 +1,4 @@
-{ withSystem, ... }: {
+{ withSystem, self, ... }: {
   flake.overlays.nushell-wrapped =
     _final: prev:
     withSystem prev.stdenv.hostPlatform.system (
@@ -10,13 +10,14 @@
   perSystem =
     {
       config,
+      pkgs,
       ...
     }:
     {
       overlayAttrs = {
         inherit (config.packages) nushell-wrapped;
       };
-      packages.nushell-wrapped =
+      packages.nushell-wrapped = pkgs.callPackage (
         {
           stdenv,
           makeWrapper,
@@ -34,7 +35,8 @@
             makeWrapper ${nushell}/bin/nu $out/bin/nu \
               --add-flags "-I ${libraryPath}"
           '';
-        });
+        })
+      ) { libraryPath = "${self}/kit"; };
 
     };
 }
