@@ -18,7 +18,7 @@ _: {
         self.aspects.nixos.mizora.graphics
         self.aspects.nixos.mizora.hw-accel
         self.aspects.nixos.mizora.denuvowo
-        ./iface-rename.nix
+        self.aspects.nixos.mizora.iface-rename
         ./pi-compile.nix
         ./containers.nix
         #./ulogd.nix
