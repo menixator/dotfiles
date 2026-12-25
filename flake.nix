@@ -291,7 +291,7 @@
               modules = [
                 self.aspects.nixos.common.base
                 inputs.disko.nixosModules.disko
-                ./hosts/mizora/configuration.nix
+                self.aspects.nixos.mizora.configuration
               ];
             }
           );
