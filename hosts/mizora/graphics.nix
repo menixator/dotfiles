@@ -5,6 +5,18 @@
   ...
 }:
 {
+  boot.initrd.kernelModules = [
+    "nvidia"
+    "nvidia_modeset"
+    "nvidia_uvm"
+    "nvidia_drm"
+  ];
+
+  boot.kernelParams = [
+    # Force the virtual console to fb1 ( nvidia )
+    "fbcon=map:1"
+  ];
+
   hardware.graphics.enable = true;
   services.xserver.videoDrivers = [
     "nvidia"
