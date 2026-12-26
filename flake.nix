@@ -232,6 +232,7 @@
         withSystem,
         self,
         inputs,
+        lib,
         ...
       }:
       {
@@ -341,6 +342,9 @@
             };
             extraModules = [
               #"${nixpkgs}/nixos/modules/installer/sd-card/sd-image-aarch64.nix"
+
+              # temporary
+              self.aspects.nixos.common.base
               nixos-hardware.nixosModules.raspberry-pi-4
               ./hosts/titan/configuration.nix
               # sun4i-drm kernel module is not supposed to be added
@@ -474,6 +478,7 @@
                 self.overlays.default
                 # FIXME: potentialy breaks other rust packages?
                 inputs.rust-overlay.overlays.default
+                inputs.nixvim.overlays.default
               ];
             };
 
