@@ -6,7 +6,7 @@
       mkAsnFilter = asns: "$in.asn | polars is-in ${builtins.toJSON asns}";
     in
     {
-      imports = [ "${self}/modules/talos/talos.nix" ];
+      imports = [ self.modules.nixos.talos ];
       services.talos = {
         enable = true;
         cacheDir = "/var/cache/talos";
