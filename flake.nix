@@ -314,7 +314,7 @@
             };
             extraModules = [
               self.aspects.nixos.common.base
-              ./hosts/badalchemy/configuration.nix
+              self.aspects.nixos.badalchemy.configuration
             ];
           };
 
