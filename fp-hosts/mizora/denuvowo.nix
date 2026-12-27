@@ -25,7 +25,7 @@
           sudo modprobe -r cpuid_fault_emulation
           sudo modprobe kvm_amd kvm
         '')
-        (pkgs.callPackage ../../pkgs/linuwux.nix { })
+        pkgs.linuwux
       ];
     };
 }
