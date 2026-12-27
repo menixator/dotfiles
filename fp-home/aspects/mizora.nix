@@ -14,7 +14,6 @@
       imports = [
         self.aspects.home.common.librewolf
         self.aspects.home.common.hyprland
-        self.aspects.home.common.topiary
         self.aspects.home.common.librewolf-hwaccel
       ];
 
