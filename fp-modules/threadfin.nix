@@ -4,7 +4,6 @@
       pkgs,
       lib,
       config,
-      self,
       ...
     }:
 
@@ -57,7 +56,7 @@
         packages.vlc = mkPackageOption pkgs "vlc" { };
         packages.threadfin = mkOption {
           type = types.package;
-          default = pkgs.callPackage "${self}/pkgs/threadfin.nix" { };
+          default = pkgs.threadfin;
         };
 
         paths.backup = mkOption {
