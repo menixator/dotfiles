@@ -78,8 +78,6 @@
     {
       imports = [ ];
 
-      nixpkgs.config.allowUnfree = true;
-
       security.acme.secondaryEntries = [
         {
           inherit fqdn;
