@@ -172,11 +172,11 @@
           ./flake/flake-config.nix
           (inputs.import-tree [
             ./nixos
-            ./fp-hosts
-            ./fp-overlays
-            ./fp-modules
-            ./fp-home
-            ./fp-pkgs
+            ./hosts
+            ./overlays
+            ./modules
+            ./home
+            ./pkgs
             ./nvim
           ])
         ];
