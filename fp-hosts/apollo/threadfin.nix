@@ -1,6 +1,6 @@
 {
   flake.aspects.nixos.apollo.threadfin =
-    { config, ... }:
+    { config, self, ... }:
     let
       fqdn = "threadfin.${config.hush.secondarySLD}";
       host = "127.0.0.1";
@@ -8,6 +8,7 @@
       addr = "${host}:${toString port}";
     in
     {
+      imports = [ self.modules.nixos.threadfin ];
       # threadfin is not public
       security.acme.secondaryEntries = [
         {

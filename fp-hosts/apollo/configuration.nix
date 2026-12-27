@@ -9,7 +9,6 @@
       imports = [
         self.aspects.nixos.common.user-fallenbagel
 
-        "${self}/modules/threadfin.nix"
         # Include the results of the hardware scan.
         self.aspects.nixos.apollo.addressing
         self.aspects.nixos.apollo.hardware
