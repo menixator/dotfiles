@@ -1,5 +1,5 @@
 {
-  flake.aspects.nixos.user-fallenbagel =
+  flake.aspects.nixos.common.user-fallenbagel =
     { pkgs, ... }:
     {
       users.users.fallenbagel = {
