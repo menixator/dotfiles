@@ -424,6 +424,7 @@
             pkgs,
             inputs',
             system,
+            lib,
             ...
           }:
           {
@@ -458,6 +459,16 @@
                   deadnix.priority = 1;
                   statix.priority = 2;
                   nixfmt.priority = 3;
+                  nufmt = {
+                    priority = 4;
+                    command = lib.getExe pkgs.nufmt;
+                    options = [ "--shebang" ];
+                    includes = [
+                      "*.nu"
+                      "bin/*"
+                    ];
+
+                  };
                 };
               };
             };
