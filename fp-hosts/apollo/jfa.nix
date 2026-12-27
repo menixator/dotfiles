@@ -6,7 +6,7 @@
       lib,
       self,
       pkgs,
-      jellyfin-account-manager,
+      inputs',
       ...
     }:
     let
@@ -39,7 +39,7 @@
       */
       imports = [
         self.modules.nixos.jfa-go
-        jellyfin-account-manager.nixosModules.default
+        inputs'.jellyfin-account-manager.nixosModules.default
       ];
 
       # Off but still installed until cleanup, so a rollback is a generation switch.

@@ -5,7 +5,7 @@
       lib,
       config,
       self,
-      nixpkgs-jellyfin,
+      inputs',
       ...
     }:
     let
@@ -202,7 +202,7 @@
 
       services.jellyfin = {
         enable = true;
-        package = nixpkgs-jellyfin.legacyPackages.${pkgs.stdenv.hostPlatform.system}.jellyfin;
+        package = inputs'.nixpkgs-jellyfin.legacyPackages.jellyfin;
 
         dataDir = "/var/lib/jellyfin";
         configDir = "/var/lib/jellyfin/config";
