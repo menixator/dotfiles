@@ -1,6 +1,6 @@
 {
   flake.aspects.nixos.apollo.postgres =
-    { pkgs, bleeding, ... }:
+    { pkgs, inputs', ... }:
     {
       services.postgresql = {
         enable = true;
@@ -11,7 +11,7 @@
         enableTCPIP = true;
         # pinned: the major version decides dataDir (/var/lib/postgresql/<major>),
         # so a bump needs a manual pg_upgrade, not just a new package
-        package = bleeding.legacyPackages.${pkgs.stdenv.hostPlatform.system}.postgresql_17;
+        package = inputs'.bleeding.legacyPackages.postgresql_17;
         ensureUsers = [
           {
             name = "jellyseerr";

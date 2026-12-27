@@ -4,7 +4,6 @@
       config,
       pkgs,
       lib,
-      bleeding,
       ...
     }:
     with lib;
@@ -405,7 +404,7 @@
 
                   ) allsetsMetadata;
                   setContent = ''
-                    ${bleeding.lib.trimWith {
+                    ${lib.trimWith {
                       start = true;
                       end = true;
                     } (lib.concatStringsSep "\n" setCreation)}
@@ -433,7 +432,7 @@
                     )}
                   '';
                 };
-              polarsPlugin = bleeding.legacyPackages.${pkgs.stdenv.hostPlatform.system}.nushellPlugins.polars;
+              polarsPlugin = pkgs.nushellPlugins.polars;
             in
             {
               description = "talos gatekeeper layer for nftables";
@@ -450,7 +449,7 @@
               wantedBy = [ "multi-user.target" ];
               path = with pkgs; [
                 nftables
-                bleeding.legacyPackages.${pkgs.stdenv.hostPlatform.system}.nushell
+                nushell
                 curl
                 gzip
                 coreutils
