@@ -1,10 +1,10 @@
 #!/usr/bin/env nu
 # given a flake reference prints the nvidia driver versions attached to it
 
-export def main [ $installable: string ] {
-  $env.INSTALLABLE = $installable
+export def main [$installable: string] {
+    $env.INSTALLABLE = $installable
 
-  let expr = r#'
+    let expr = r#'
   let 
     nixpkgs = builtins.getEnv "INSTALLABLE" |> builtins.getFlake;
     pkgs = import nixpkgs { system = builtins.currentSystem; config = { allowUnfree = true; nvidia.acceptLicense = true; allowBroken = true;}; };
@@ -27,5 +27,5 @@ export def main [ $installable: string ] {
     ]
     (version: nvidia.${version}.version)
   '#
-  nix eval --impure --json --expr  $expr | from json
+    nix eval --impure --json --expr $expr | from json
 }
