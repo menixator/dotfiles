@@ -1,11 +1,4 @@
-{ withSystem, ... }: {
-  flake.overlays.threadfin =
-    _final: prev:
-    withSystem prev.stdenv.hostPlatform.system (
-      { config, ... }: {
-        threadfin = config.packages.threadfin;
-      }
-    );
+_: {
 
   perSystem =
     {
