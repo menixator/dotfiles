@@ -311,31 +311,6 @@
               self.aspects.nixos.apollo.configuration
             ];
           };
-
-          titan = mkSystem {
-            system = "aarch64-linux";
-            meta = {
-              isRemote = true;
-              isGraphical = false;
-            };
-            extraModules = [
-              #"${nixpkgs}/nixos/modules/installer/sd-card/sd-image-aarch64.nix"
-
-              # temporary
-              self.aspects.nixos.common.base
-              nixos-hardware.nixosModules.raspberry-pi-4
-              ./hosts/titan/configuration.nix
-              # sun4i-drm kernel module is not supposed to be added
-              #https://github.com/NixOS/nixpkgs/issues/126755
-              (_: {
-                nixpkgs.overlays = [
-                  (_final: super: {
-                    makeModulesClosure = x: super.makeModulesClosure (x // { allowMissing = true; });
-                  })
-                ];
-              })
-            ];
-          };
         };
 
         flake.homeConfigurations = {
@@ -364,17 +339,6 @@
 
           "menixator@icarus" = mkHome {
             system = "x86_64-linux";
-
-            meta = {
-              isRemote = true;
-              isGraphical = false;
-            };
-
-            extraModules = [ ./home/home.nix ];
-          };
-
-          "menixator@titan" = mkHome {
-            system = "aarch64-linux";
 
             meta = {
               isRemote = true;
