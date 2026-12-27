@@ -1,9 +1,9 @@
 {
   flake.aspects.nixos.apollo.jellyseerr =
     {
-      pkgs,
       self,
       config,
+      pkgs,
       ...
     }:
     let
@@ -17,8 +17,8 @@
       services.jellyseerr = {
         enable = true;
         openFirewall = false;
-        #package = pkgs.callPackage (import "${self}/pkgs/jellyseerr.nix") { };
-        package = pkgs.callPackage (import "${self}/pkgs/jellyseerr.nix") { };
+        # This is overlaid with a pkg from this flake
+        package = pkgs.jellyseer;
         inherit port;
         databaseConfig = {
           type = "postgres";
