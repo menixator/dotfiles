@@ -171,13 +171,12 @@
           ./flake/aspects.nix
           ./flake/flake-config.nix
           (inputs.import-tree [
-            ./nixos
             ./hosts
             ./overlays
             ./modules
-            ./home
             ./pkgs
             ./nvim
+            ./common-aspects
           ])
         ];
         systems = [
