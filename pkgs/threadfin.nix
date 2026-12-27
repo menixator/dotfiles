@@ -31,7 +31,7 @@ _: {
           deleteVendor = true;
           vendorHash = "sha256-q116Yt/D7knTyy04E6Wm/ZF93APmmPhPJpDch3e/fUY=";
           #CGO_ENABLED = 1;
-          GOFLAGS = [ "-mod=mod" ];
+          #GOFLAGS = [ "-mod=mod" ];
         }
       ) { };
 
