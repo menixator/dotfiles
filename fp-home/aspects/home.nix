@@ -1,17 +1,18 @@
 {
-  flake.aspects.home.common.home =
+  flake.aspects.home.common.base =
     {
       config,
       pkgs,
       kit,
       lib,
       inputs',
+      self,
       ...
     }:
     {
       imports = [
-        ./starship.nix
-        ./xdg.nix
+        self.aspects.home.common.starship
+        self.aspects.home.common.xdg
       ];
 
       news.display = "silent";

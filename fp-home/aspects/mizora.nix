@@ -12,10 +12,10 @@
     in
     {
       imports = [
-        ./librewolf.nix
-        ./hyprland.nix
-        ./topiary.nix
-        ./librewolf-hwaccel.nix
+        self.aspects.home.common.librewolf
+        self.aspects.home.common.hyprland
+        self.aspects.home.common.topiary
+        self.aspects.home.common.librewolf-hwaccel
       ];
 
       # there is also __GL_SHADER_DISK_CACHE_SKIP_CLEANUP

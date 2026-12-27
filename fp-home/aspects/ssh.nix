@@ -4,10 +4,11 @@
       pkgs,
       config,
       hush,
+      self,
       ...
     }:
     {
-      imports = [ ./deploy-ssh.nix ];
+      imports = [ self.aspects.home.common.deploy-ssh ];
       # TODO: gpg-agent
 
       programs.ssh = {
