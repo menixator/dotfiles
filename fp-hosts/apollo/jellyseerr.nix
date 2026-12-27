@@ -12,7 +12,7 @@
       port = 5055;
     in
     {
-      imports = [ "${self}/modules/jellyseerr.nix" ];
+      imports = [ self.modules.nixos.jellyseer ];
 
       services.jellyseerr = {
         enable = true;
