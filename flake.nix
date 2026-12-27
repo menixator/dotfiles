@@ -250,6 +250,7 @@
             ./fp-overlays
             ./fp-modules
             ./fp-home
+            ./nvim
           ])
         ];
         systems = [
@@ -396,6 +397,7 @@
                 inputs.nixvim.homeModules.nixvim
                 self.modules.homeManager.less-colors
 
+                self.aspects.home.nvim.base
                 ./home/home.nix
                 ./home/fonts.nix
                 ./home/kitty.nix

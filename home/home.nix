@@ -8,7 +8,6 @@
 }:
 {
   imports = [
-    ./nvim/nvim.nix
     ./starship.nix
     ./xdg.nix
   ];
