@@ -1,19 +1,12 @@
 {
   flake.aspects.nixos.mizora.denuvowo =
     { config, pkgs, ... }:
-
-    let
-      # ATTENTION: make sure this points to the correct location relative to this file
-      cpuid-fault-emulation = config.boot.kernelPackages.callPackage ../../pkgs/cpuid-fault-emulation {
-        kernel = config.boot.kernelPackages.kernel;
-      };
-    in
     {
       # Disable UMIP
       boot.kernelParams = [ "clearcpuid=umip" ];
 
       # Hypervisor
-      boot.extraModulePackages = [ cpuid-fault-emulation ];
+      boot.extraModulePackages = with config.boot.kernelPackages; [ cpuid-fault-emulation ];
 
       # Optional shell scripts to diasble and enable the hypervisor
       environment.systemPackages = [
