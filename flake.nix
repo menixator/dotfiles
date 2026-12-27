@@ -65,28 +65,37 @@
     };
 
     # not a flake. its for compatiblity when you dont have flakes
-    flake-compat.url = "github:edolstra/flake-compat";
-    flake-compat.flake = false;
+    flake-compat = {
+      url = "github:edolstra/flake-compat";
+      flake = false;
+    };
 
     systems.url = "github:nix-systems/default";
 
-    exiled-exchange-2.url = "github:menixator/exiled-exchange-2.nix";
-    exiled-exchange-2.inputs.nixpkgs.follows = "nixpkgs";
+    exiled-exchange-2 = {
+      url = "github:menixator/exiled-exchange-2.nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
-    pob-redux.url = "github:menixator/pob-redux.nix";
-    # TODO: when bun's new version lands in stable, this can follow nixpkgs
-    pob-redux.inputs.nixpkgs.follows = "bleeding";
+    pob-redux = {
+      url = "github:menixator/pob-redux.nix";
+      # TODO: when bun's new version lands in stable, this can follow nixpkgs
+      inputs.nixpkgs.follows = "bleeding";
+    };
 
     treefmt-nix = {
       url = "github:numtide/treefmt-nix";
       inputs = {
         nixpkgs.follows = "nixpkgs";
-
       };
 
     };
-    nix-index-database.url = "github:nix-community/nix-index-database";
-    nix-index-database.inputs.nixpkgs.follows = "nixpkgs";
+
+    nix-index-database = {
+      url = "github:nix-community/nix-index-database";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     disko = {
       url = "github:nix-community/disko/latest";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -110,9 +119,13 @@
     #   inputs.pre-commit-hooks.follows = "git-hooks";
     # };
 
-    topiary.url = "github:tweag/topiary/v0.7.3";
-    topiary.inputs.nixpkgs.follows = "nixpkgs";
-    #topiary.inputs.rust-overlay.follows = "caesar/rust-overlay";
+    topiary = {
+      url = "github:tweag/topiary/v0.7.3";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        #rust-overlay.follows = "caesar/rust-overlay";
+      };
+    };
 
     rust-overlay = {
       url = "github:oxalica/rust-overlay";
@@ -121,9 +134,11 @@
 
     jellyfin-account-manager = {
       url = "git+ssh://git@github.com/fallenbagel/jellyfin-account-manager.git?ref=main";
-      inputs.nixpkgs.follows = "nixpkgs";
-      inputs.flake-utils.follows = "flake-utils";
-      inputs.git-hooks.follows = "git-hooks";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        flake-utils.follows = "flake-utils";
+        git-hooks.follows = "git-hooks";
+      };
     };
 
     import-tree.url = "github:denful/import-tree";
