@@ -252,6 +252,7 @@
             ./fp-overlays
             ./fp-modules
             ./fp-home
+            ./fp-pkgs
             ./nvim
           ])
         ];
