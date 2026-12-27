@@ -1,7 +1,6 @@
 {
   flake.aspects.nixos.apollo.pymedusa =
     {
-      pkgs,
       self,
       config,
       ...
@@ -32,7 +31,6 @@
         # FIXME: perm issue
         user = "jellyfin";
         group = "media";
-        package = pkgs.callPackage (import "${self}/pkgs/pymedusa.nix") { };
       };
 
       systemd.services.pymedusa.serviceConfig = {
