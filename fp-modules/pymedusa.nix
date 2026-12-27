@@ -1,5 +1,5 @@
 {
-  flake.aspects.nixos.apollo.pymedusa =
+  flake.modules.nixos.pymedusa =
     {
       config,
       pkgs,
