@@ -345,10 +345,11 @@
             mkHomeManagerConfiguration {
               system = "x86_64-linux";
               modules = [
-                ./home/home.nix
-                ./home/fonts.nix
-                ./home/kitty.nix
-                ./home/ssh.nix
+                self.aspects.home.common.base
+                self.aspects.home.common.fonts
+                self.aspects.home.common.kitty
+                self.aspects.home.common.ssh
+                self.aspects.home.mizora.configuration
               ];
 
               meta = {
