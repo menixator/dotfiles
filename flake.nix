@@ -131,102 +131,10 @@
 
   outputs =
     {
-      nixpkgs,
-      home-manager,
       nixos-hardware,
-      private,
       flake-parts,
       ...
     }@attrs:
-    let
-
-      mkPkgsFor =
-        system:
-        import nixpkgs {
-          inherit system;
-          config = {
-            allowUnfree = true;
-            packageOverrides = _pkgs: {
-              # overrides go here
-            };
-          };
-        };
-
-      commonSystemModules = [
-        #./common/sys/configuration.nix
-        #./modules/acme-ext.nix
-        #./deploy/user.nix
-        # migrated
-        #./overlays/nushell-wrapped.nix
-        #sops.nixosModules.sops
-        #private.nixosModules.hush
-      ];
-
-      commonHomeModules = [
-      ];
-
-      extraArgs = attrs // {
-        inputs = attrs;
-        inherit (private) hush;
-        kit = import ./kit { inherit (attrs.nixpkgs) lib; };
-      };
-
-      # NOTE: system.extraDependencies adds stuff to the derivation without adding it
-      # to the path anywhere
-
-      relevantSystems = [
-        "x86_64-linux"
-        "aarch64-linux"
-      ];
-
-      nixpkgsMap = builtins.listToAttrs (
-        map (system: {
-          name = system;
-          value = mkPkgsFor system;
-        }) relevantSystems
-      );
-
-      #meta = {
-      #  remote = false;
-      #  arm = false;
-      #  graphical = false;
-      #};
-      mkSystem =
-        {
-          # the system architecture
-          system,
-          meta,
-          extraModules,
-        }:
-        nixpkgs.lib.nixosSystem {
-          inherit system;
-          specialArgs = extraArgs // {
-            inherit meta;
-          };
-          modules = commonSystemModules ++ extraModules;
-        };
-
-      mkHome =
-        {
-          # the system architecture
-          system,
-          meta,
-          extraModules,
-        }:
-        home-manager.lib.homeManagerConfiguration {
-          pkgs = nixpkgsMap."${system}";
-          # Specify your home configuration modules here, for example,
-          # the path to your home.nix.
-          modules = commonHomeModules ++ extraModules;
-
-          # Optionally use extraSpecialArgs
-          # to pass through arguments to home.nix
-          extraSpecialArgs = extraArgs // {
-            inherit meta;
-          };
-        };
-
-    in
     flake-parts.lib.mkFlake { inputs = attrs; } (
       {
         self,
@@ -273,16 +181,15 @@
             ];
           };
 
-          icarus = mkSystem {
+          icarus = mkNixosConfiguration {
             system = "x86_64-linux";
 
             meta = {
               isRemote = true;
               isGraphical = false;
             };
-            extraModules = [
-              self.aspects.nixos.common.base
-              ./hosts/icarus/configuration.nix
+            modules = [
+              self.aspects.nixos.icarus.configuration
             ];
           };
 
@@ -320,7 +227,6 @@
             mkHomeManagerConfiguration {
               system = "x86_64-linux";
               modules = [
-                self.aspects.home.common.base
                 self.aspects.home.common.fonts
                 self.aspects.home.common.kitty
                 self.aspects.home.common.ssh
@@ -337,7 +243,7 @@
               };
             };
 
-          "menixator@icarus" = mkHome {
+          "menixator@icarus" = mkHomeManagerConfiguration {
             system = "x86_64-linux";
 
             meta = {
@@ -345,11 +251,11 @@
               isGraphical = false;
             };
 
-            extraModules = [ ./home/home.nix ];
+            modules = [ ];
           };
 
           # non-remote, non-graphical default config
-          "menixator" = mkHome {
+          "menixator" = mkHomeManagerConfiguration {
             system = "x86_64-linux";
 
             meta = {
@@ -357,10 +263,10 @@
               isGraphical = false;
             };
 
-            extraModules = [ ./home/home.nix ];
+            modules = [ ];
           };
 
-          "menixator@badalchemy" = mkHome {
+          "menixator@badalchemy" = mkHomeManagerConfiguration {
             system = "x86_64-linux";
 
             meta = {
@@ -368,10 +274,10 @@
               isGraphical = false;
             };
 
-            extraModules = [ ./home/home.nix ];
+            modules = [ ];
           };
 
-          "menixator@apollo" = mkHome {
+          "menixator@apollo" = mkHomeManagerConfiguration {
             system = "x86_64-linux";
 
             meta = {
@@ -379,7 +285,7 @@
               isGraphical = false;
             };
 
-            extraModules = [ ./home/home.nix ];
+            modules = [ ];
           };
         };
 

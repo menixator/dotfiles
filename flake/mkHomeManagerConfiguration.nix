@@ -52,6 +52,8 @@ in
           self.modules.homeManager.less-colors
 
           self.aspects.home.nvim.base
+
+          self.aspects.home.common.base
         ]
         ++ modules;
       }
