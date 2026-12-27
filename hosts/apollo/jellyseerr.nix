@@ -12,13 +12,13 @@
       port = 5055;
     in
     {
-      imports = [ self.modules.nixos.jellyseer ];
+      imports = [ self.modules.nixos.jellyseerr ];
 
       services.jellyseerr = {
         enable = true;
         openFirewall = false;
         # This is overlaid with a pkg from this flake
-        package = pkgs.jellyseer;
+        package = pkgs.jellyseerr;
         inherit port;
         databaseConfig = {
           type = "postgres";

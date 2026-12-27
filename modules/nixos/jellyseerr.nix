@@ -1,5 +1,5 @@
 {
-  flake.modules.nixos.jellyseer =
+  flake.modules.nixos.jellyseerr =
     {
       config,
       pkgs,
