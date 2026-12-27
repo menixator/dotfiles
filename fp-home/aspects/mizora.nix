@@ -31,7 +31,7 @@
         #jellyfin-media-player
         _64gram
         wl-clipboard
-        (pkgs.callPackage "${self}/pkgs/json-to-nix/json-to-nix.nix" { })
+        json-to-nix
         claude-code
         wireshark
         httptoolkit
