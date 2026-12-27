@@ -9,7 +9,7 @@ let
   kit = import ../kit { inherit (inputs.nixpkgs) lib; };
 in
 {
-  _module.args.mkHomeManagerConfiguration =
+  _module.args.mkHome =
     {
       system ? "x86_64-linux",
       meta ? { },

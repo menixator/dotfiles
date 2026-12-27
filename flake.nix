@@ -154,8 +154,8 @@
       {
         self,
         inputs,
-        mkNixosConfiguration,
-        mkHomeManagerConfiguration,
+        mkSystem,
+        mkHome,
         ...
       }:
       {
@@ -165,8 +165,8 @@
           inputs.flake-parts.flakeModules.modules
           inputs.home-manager.flakeModules.home-manager
           inputs.flake-parts.flakeModules.easyOverlay
-          ./flake/mkNixosConfiguration.nix
-          ./flake/mkHomeManagerConfiguration.nix
+          ./flake/home-builder.nix
+          ./flake/system-builder.nix
           ./flake/deploy.nix
           ./flake/aspects.nix
           ./flake/flake-config.nix
@@ -184,7 +184,7 @@
           "aarch64-linux"
         ];
         flake.nixosConfigurations = {
-          mizora = mkNixosConfiguration {
+          mizora = mkSystem {
             system = "x86_64-linux";
             meta = {
               isRemote = false;
@@ -196,7 +196,7 @@
             ];
           };
 
-          icarus = mkNixosConfiguration {
+          icarus = mkSystem {
             system = "x86_64-linux";
 
             meta = {
@@ -208,7 +208,7 @@
             ];
           };
 
-          badalchemy = mkNixosConfiguration {
+          badalchemy = mkSystem {
             system = "x86_64-linux";
             meta = {
               isRemote = true;
@@ -220,7 +220,7 @@
             ];
           };
 
-          apollo = mkNixosConfiguration {
+          apollo = mkSystem {
             system = "x86_64-linux";
 
             meta = {
@@ -239,7 +239,7 @@
 
           "menixator@mizora" =
 
-            mkHomeManagerConfiguration {
+            mkHome {
               system = "x86_64-linux";
               modules = [
                 self.aspects.home.common.fonts
@@ -258,7 +258,7 @@
               };
             };
 
-          "menixator@icarus" = mkHomeManagerConfiguration {
+          "menixator@icarus" = mkHome {
             system = "x86_64-linux";
 
             meta = {
@@ -270,7 +270,7 @@
           };
 
           # non-remote, non-graphical default config
-          "menixator" = mkHomeManagerConfiguration {
+          "menixator" = mkHome {
             system = "x86_64-linux";
 
             meta = {
@@ -281,7 +281,7 @@
             modules = [ ];
           };
 
-          "menixator@badalchemy" = mkHomeManagerConfiguration {
+          "menixator@badalchemy" = mkHome {
             system = "x86_64-linux";
 
             meta = {
@@ -292,7 +292,7 @@
             modules = [ ];
           };
 
-          "menixator@apollo" = mkHomeManagerConfiguration {
+          "menixator@apollo" = mkHome {
             system = "x86_64-linux";
 
             meta = {

@@ -8,7 +8,7 @@ let
   kit = import ../kit { inherit (inputs.nixpkgs) lib; };
 in
 {
-  _module.args.mkNixosConfiguration =
+  _module.args.mkSystem =
     {
       system,
       meta ? { },
