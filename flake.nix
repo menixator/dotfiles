@@ -229,10 +229,10 @@
     in
     flake-parts.lib.mkFlake { inputs = attrs; } (
       {
-        withSystem,
         self,
         inputs,
-        lib,
+        mkNixosConfiguration,
+        mkHomeManagerConfiguration,
         ...
       }:
       {
@@ -242,6 +242,8 @@
           inputs.flake-parts.flakeModules.modules
           inputs.home-manager.flakeModules.home-manager
           inputs.flake-parts.flakeModules.easyOverlay
+          ./flake/mkNixosConfiguration.nix
+          ./flake/mkHomeManagerConfiguration.nix
           ./flake/deploy.nix
           ./flake/aspects.nix
           (inputs.import-tree [
@@ -258,39 +260,17 @@
           "aarch64-linux"
         ];
         flake.nixosConfigurations = {
-          mizora = withSystem "x86_64-linux" (
-            {
-              pkgs,
-              self',
-              inputs',
-              ...
-            }:
-            inputs.nixpkgs.lib.nixosSystem {
-              inherit pkgs;
+          mizora = mkNixosConfiguration {
+            system = "x86_64-linux";
+            meta = {
+              isRemote = false;
+              isGraphical = true;
+            };
 
-              specialArgs = {
-                inherit
-                  inputs
-                  self
-                  self'
-                  inputs'
-                  ;
-                inherit (private) hush;
-                kit = import ./kit { inherit (inputs.nixpkgs) lib; };
-
-                meta = {
-                  isRemote = false;
-                  isGraphical = true;
-                };
-              };
-
-              modules = [
-                self.aspects.nixos.common.base
-                inputs.disko.nixosModules.disko
-                self.aspects.nixos.mizora.configuration
-              ];
-            }
-          );
+            modules = [
+              self.aspects.nixos.mizora.configuration
+            ];
+          };
 
           icarus = mkSystem {
             system = "x86_64-linux";
@@ -363,49 +343,26 @@
 
         flake.homeConfigurations = {
 
-          "menixator@mizora" = withSystem "x86_64-linux" (
-            {
-              pkgs,
-              self',
-              inputs',
-              ...
-            }:
-            home-manager.lib.homeManagerConfiguration {
+          "menixator@mizora" =
 
-              inherit pkgs;
-
-              extraSpecialArgs = {
-                inherit
-                  inputs
-                  self
-                  self'
-                  inputs'
-                  ;
-                inherit (private) hush;
-                kit = import ./kit { inherit (inputs.nixpkgs) lib; };
-
-                meta = {
-                  isRemote = false;
-                  isGraphical = true;
-                };
-              };
+            mkHomeManagerConfiguration {
+              system = "x86_64-linux";
               modules = [
-
-                inputs.private.nixosModules.hush
-                inputs.sops.homeManagerModules.sops
-                inputs.nix-index-database.homeModules.nix-index
-                inputs.nixvim.homeModules.nixvim
-                self.modules.homeManager.less-colors
-
-                self.aspects.home.nvim.base
                 ./home/home.nix
                 ./home/fonts.nix
                 ./home/kitty.nix
                 ./home/ssh.nix
-                ./home/mizora.nix
               ];
-            }
-          );
+
+              meta = {
+                isRemote = false;
+                isGraphical = true;
+              };
+
+              extraSpecialArgs = {
+
+              };
+            };
 
           "menixator@icarus" = mkHome {
             system = "x86_64-linux";
