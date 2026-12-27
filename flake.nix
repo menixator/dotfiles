@@ -285,20 +285,19 @@
             ];
           };
 
-          badalchemy = mkSystem {
+          badalchemy = mkNixosConfiguration {
             system = "x86_64-linux";
-
             meta = {
               isRemote = true;
               isGraphical = false;
             };
-            extraModules = [
-              self.aspects.nixos.common.base
+
+            modules = [
               self.aspects.nixos.badalchemy.configuration
             ];
           };
 
-          apollo = mkSystem {
+          apollo = mkNixosConfiguration {
             system = "x86_64-linux";
 
             meta = {
@@ -306,12 +305,9 @@
               isGraphical = false;
             };
 
-            extraModules = [
+            modules = [
               nixos-hardware.nixosModules.common-gpu-intel
-
-              # temporary
-              self.aspects.nixos.common.base
-              ./hosts/apollo/configuration.nix
+              self.aspects.nixos.apollo.configuration
             ];
           };
 
