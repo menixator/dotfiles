@@ -38,14 +38,15 @@
         systemd.services."podman-jfa".aliases = [ "jfa.service" ];
       */
       imports = [
-        "${self}/modules/jfa-go.nix"
+        self.modules.nixos.jfa-go
         jellyfin-account-manager.nixosModules.default
       ];
 
       # Off but still installed until cleanup, so a rollback is a generation switch.
       services.jfa-go = {
         enable = false;
-        package = pkgs.callPackage (import "${self}/pkgs/jfa-go.nix") { };
+        # overlaid
+        package = pkgs.jfa-go;
         inherit port;
         inherit host;
         inherit dataDir;
