@@ -76,7 +76,7 @@
 
     in
     {
-      imports = [ "${self}/overlays/jellyfin.nix" ];
+      imports = [ ];
 
       nixpkgs.config.allowUnfree = true;
 
