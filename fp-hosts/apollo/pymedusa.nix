@@ -15,7 +15,7 @@
       addr = "${host}:${toString port}";
     in
     {
-      imports = [ "${self}/modules/pymedusa.nix" ];
+      imports = [ self.modules.nixos.pymedusa ];
 
       # pymedusa is not public
       security.acme.secondaryEntries = [
