@@ -1,11 +1,11 @@
 {
   flake.aspects.nixos.apollo.overlay =
-    { pkgs, self, ... }:
+    { pkgs, ... }:
     let
       mediaPath = "/mnt/data/overlays/media";
     in
     {
-      imports = [ "${self}/overlays/mergerfs.nix" ];
+      imports = [ ];
       # RW: (read/write) - Default behavior. Will be eligible in all policy categories.
       # RO: (read-only) - Will be excluded from create and action policies.
       #     Same as a read-only mounted filesystem would be (though faster to process).
