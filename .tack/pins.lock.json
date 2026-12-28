@@ -1,1 +1,34 @@
-{}
+{
+  "$declared": {
+    "seerr": "github:seerr-team/seerr/fix/deleted-season-request-status",
+    "tack": "github:manic-systems/tack",
+    "treesitter-vrl": "github:belltoy/tree-sitter-vrl"
+  },
+  "seerr": {
+    "type": "github",
+    "owner": "seerr-team",
+    "repo": "seerr",
+    "rev": "392601702a1535f255d425c182b48157456a061d",
+    "narHash": "sha256-vwPugbpr5q6RgFNpBpQiaSDab8FCl/nG1vIHBoPsn6w=",
+    "lastModified": 1797789950
+  },
+  "tack": {
+    "type": "github",
+    "owner": "manic-systems",
+    "repo": "tack",
+    "rev": "393ed432b3321a44a87e8a588552b51d5dad8f6e",
+    "narHash": "sha256-CUECELH3ty3Imlmbt88IC+ZkUxHPyd3FHuN9WWG4P+c=",
+    "lastModified": 1795730888,
+    "public": true,
+    "tag": "v2.0.0",
+    "version": "2.0.0"
+  },
+  "treesitter-vrl": {
+    "type": "github",
+    "owner": "belltoy",
+    "repo": "tree-sitter-vrl",
+    "rev": "8cf3be35891e366087c01bef55d3fe96750997a5",
+    "narHash": "sha256-w6LT5efpJ98WlAiIaBAWAYbXZRqBSFT3QDx5bMlJJ8A=",
+    "lastModified": 1793365757
+  }
+}

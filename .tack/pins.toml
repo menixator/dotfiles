@@ -6,7 +6,7 @@
 # shorturl schemes
 # scheme rest expands rest into {path}
 [shorturls]
-# gh = "github:{path}"
+gh = "github:{path}"
 
 # all_follow maps input names to the top-level pin they follow
 # opt out per-input with exclude_follow
@@ -24,3 +24,17 @@
 #   submodules      fetch git submodules
 #   unpack          fixed-only tarball or file
 [inputs]
+
+[inputs.seerr]
+url = "gh:seerr-team/seerr/fix/deleted-season-request-status"
+flake = false
+#tag = "v{version}"
+
+[inputs.treesitter-vrl]
+url = "gh:belltoy/tree-sitter-vrl"
+flake = false
+
+[inputs.tack]
+url = "gh:manic-systems/tack"
+#tag = "v{version}"
+#tags_from = "gh:manic-systems/tack"

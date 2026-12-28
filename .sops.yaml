@@ -81,3 +81,8 @@ creation_rules:
       - *menixator
       - *mizora
 
+  - path_regex: secrets/menixator/[^/]+$
+    key_groups:
+    - age:
+      - *menixator
+      - *mizora
