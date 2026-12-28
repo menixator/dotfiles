@@ -70,7 +70,7 @@
           nil
           nushell
           config.treefmt.build.wrapper
-          tack
+          inputs'.tack.packages.tack
         ];
         buildInputs = [ ];
         shellHook = config.pre-commit.installationScript + ''

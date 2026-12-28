@@ -232,6 +232,21 @@
         "type": "github"
       }
     },
+    "import-tree": {
+      "locked": {
+        "lastModified": 1788467110,
+        "narHash": "sha256-ljEMTXP/rH0tOvDzc9gzwww6KcHRPRnEHzd9lK48V7s=",
+        "owner": "denful",
+        "repo": "import-tree",
+        "rev": "eb1b52eaecc57f7c136d07ae8a93e724dfecac46",
+        "type": "github"
+      },
+      "original": {
+        "owner": "denful",
+        "repo": "import-tree",
+        "type": "github"
+      }
+    },
     "jellyfin-account-manager": {
       "inputs": {
         "flake-utils": [
@@ -258,21 +273,6 @@
         "ref": "main",
         "type": "git",
         "url": "ssh://git@github.com/fallenbagel/jellyfin-account-manager.git"
-      }
-    },
-    "import-tree": {
-      "locked": {
-        "lastModified": 1788467110,
-        "narHash": "sha256-ljEMTXP/rH0tOvDzc9gzwww6KcHRPRnEHzd9lK48V7s=",
-        "owner": "denful",
-        "repo": "import-tree",
-        "rev": "eb1b52eaecc57f7c136d07ae8a93e724dfecac46",
-        "type": "github"
-      },
-      "original": {
-        "owner": "denful",
-        "repo": "import-tree",
-        "type": "github"
       }
     },
     "lancache": {
@@ -503,8 +503,8 @@
         "flake-utils": "flake-utils",
         "git-hooks": "git-hooks",
         "home-manager": "home-manager",
-        "jellyfin-account-manager": "jellyfin-account-manager",
         "import-tree": "import-tree",
+        "jellyfin-account-manager": "jellyfin-account-manager",
         "lancache": "lancache",
         "nix-index-database": "nix-index-database",
         "nixos-hardware": "nixos-hardware",
@@ -517,6 +517,7 @@
         "rust-overlay": "rust-overlay_3",
         "sops": "sops",
         "systems": "systems_2",
+        "tack": "tack",
         "topiary": "topiary",
         "treefmt-nix": "treefmt-nix"
       }
@@ -648,6 +649,22 @@
       "original": {
         "owner": "nix-systems",
         "repo": "default",
+        "type": "github"
+      }
+    },
+    "tack": {
+      "locked": {
+        "lastModified": 1795730888,
+        "narHash": "sha256-CUECELH3ty3Imlmbt88IC+ZkUxHPyd3FHuN9WWG4P+c=",
+        "owner": "manic-systems",
+        "repo": "tack",
+        "rev": "393ed432b3321a44a87e8a588552b51d5dad8f6e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "manic-systems",
+        "ref": "v2.0.0",
+        "repo": "tack",
         "type": "github"
       }
     },

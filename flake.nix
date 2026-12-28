@@ -141,6 +141,10 @@
       };
     };
 
+    tack = {
+      url = "github:manic-systems/tack/v2.0.0";
+    };
+
     import-tree.url = "github:denful/import-tree";
   };
 
