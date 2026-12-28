@@ -156,10 +156,10 @@
       ...
     }@args:
     let
-      tackInputs = (import ./.tack) { overrides = args.tackOverrides or { }; };
-
+      pins = (import ./.tack) { overrides = args.tackOverrides or { }; };
+      mkInputs = import ./flake/tack-merge.nix;
       # merge tackinputs and inputs
-      inputs = args // tackInputs;
+      inputs = mkInputs args pins;
     in
     flake-parts.lib.mkFlake
       {
