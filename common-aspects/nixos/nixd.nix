@@ -14,11 +14,18 @@
         # To make nix3 commands consistent with your flake
         registry = lib.mapAttrs (_: value: { flake = value; }) (
           lib.filterAttrs (
-            key: _value:
+            key: value:
             !(builtins.elem key [
               "nixpkgs"
               "bleeding"
+              # tack adds a functor to inputs
+              "__functor"
             ])
+            &&
+              # tack stuff are not attributes? Right now I am just using them as a way to fetch non flakes
+              # Will have to see about flakes
+              # TODO: figure this out
+              (builtins.typeOf value) == "set"
           ) inputs
         );
 

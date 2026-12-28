@@ -21,6 +21,7 @@ _: {
         self.aspects.nixos.mizora.iface-rename
         self.aspects.nixos.mizora.pi-compile
         self.aspects.nixos.mizora.containers
+        self.aspects.nixos.common.nixd-gh-access-token
         #./ulogd.nix
 
         # custom firewall just for ulogd
@@ -30,6 +31,13 @@ _: {
         self.aspects.nixos.mizora.dnsmasq
         #./llm.nix
       ];
+      # FIXME: use home-manager local nix config?
+      nix.settings = {
+        extra-substituters = [ "https://cache.manic.systems" ];
+        extra-trusted-public-keys = [
+          "cache.manic.systems-1:s6OZanN8Us8vRi0jVivP3qlMn0cYHBjBALKrNe5nH8s="
+        ];
+      };
       programs.steam = {
 
         enable = true;
