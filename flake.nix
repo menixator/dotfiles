@@ -146,164 +146,182 @@
 
   outputs =
     {
+      self,
       nixos-hardware,
       flake-parts,
       ...
-    }@attrs:
-    flake-parts.lib.mkFlake { inputs = attrs; } (
+    }@args:
+    let
+      tackInputs = (import ./.tack) { overrides = args.tackOverrides or { }; };
+
+      # merge tackinputs and inputs
+      inputs = args // tackInputs;
+    in
+    flake-parts.lib.mkFlake
       {
-        self,
-        inputs,
-        mkSystem,
-        mkHome,
-        ...
-      }:
-      {
-        imports = [
-          inputs.treefmt-nix.flakeModule
-          inputs.git-hooks.flakeModule
-          inputs.flake-parts.flakeModules.modules
-          inputs.home-manager.flakeModules.home-manager
-          inputs.flake-parts.flakeModules.easyOverlay
-          ./flake/home-builder.nix
-          ./flake/system-builder.nix
-          ./flake/deploy.nix
-          ./flake/aspects.nix
-          ./flake/flake-config.nix
-          (inputs.import-tree [
-            ./hosts
-            ./overlays
-            ./modules
-            ./pkgs
-            ./nvim
-            ./common-aspects
-          ])
-        ];
-        systems = [
-          "x86_64-linux"
-          "aarch64-linux"
-        ];
-        flake.nixosConfigurations = {
-          mizora = mkSystem {
-            system = "x86_64-linux";
-            meta = {
-              isRemote = false;
-              isGraphical = true;
-            };
+        inherit inputs;
 
-            modules = [
-              self.aspects.nixos.mizora.configuration
-            ];
-          };
-
-          icarus = mkSystem {
-            system = "x86_64-linux";
-
-            meta = {
-              isRemote = true;
-              isGraphical = false;
-            };
-            modules = [
-              self.aspects.nixos.icarus.configuration
-            ];
-          };
-
-          badalchemy = mkSystem {
-            system = "x86_64-linux";
-            meta = {
-              isRemote = true;
-              isGraphical = false;
-            };
-
-            modules = [
-              self.aspects.nixos.badalchemy.configuration
-            ];
-          };
-
-          apollo = mkSystem {
-            system = "x86_64-linux";
-
-            meta = {
-              isRemote = true;
-              isGraphical = false;
-            };
-
-            modules = [
-              nixos-hardware.nixosModules.common-gpu-intel
-              self.aspects.nixos.apollo.configuration
-            ];
-          };
+        # Workaround for flake-parts erroring without `nixpkgs` as a flake input.
+        # https://github.com/hercules-ci/flake-parts/pull/357
+        # https://github.com/manic-systems/tack/issues/263
+        self = self // {
+          inherit inputs;
         };
-
-        flake.homeConfigurations = {
-
-          "menixator@mizora" =
-
-            mkHome {
+      }
+      (
+        {
+          self,
+          inputs,
+          mkSystem,
+          mkHome,
+          ...
+        }:
+        {
+          imports = [
+            inputs.treefmt-nix.flakeModule
+            inputs.git-hooks.flakeModule
+            inputs.flake-parts.flakeModules.modules
+            inputs.home-manager.flakeModules.home-manager
+            inputs.flake-parts.flakeModules.easyOverlay
+            ./flake/home-builder.nix
+            ./flake/system-builder.nix
+            ./flake/deploy.nix
+            ./flake/aspects.nix
+            ./flake/flake-config.nix
+            (inputs.import-tree [
+              ./hosts
+              ./overlays
+              ./modules
+              ./pkgs
+              ./nvim
+              ./common-aspects
+            ])
+          ];
+          systems = [
+            "x86_64-linux"
+            "aarch64-linux"
+          ];
+          flake.nixosConfigurations = {
+            mizora = mkSystem {
               system = "x86_64-linux";
-              modules = [
-                self.aspects.home.common.fonts
-                self.aspects.home.common.kitty
-                self.aspects.home.common.ssh
-                self.aspects.home.mizora.configuration
-              ];
-
               meta = {
                 isRemote = false;
                 isGraphical = true;
               };
 
-              extraSpecialArgs = {
+              modules = [
+                self.aspects.nixos.mizora.configuration
+              ];
+            };
 
+            icarus = mkSystem {
+              system = "x86_64-linux";
+
+              meta = {
+                isRemote = true;
+                isGraphical = false;
               };
+              modules = [
+                self.aspects.nixos.icarus.configuration
+              ];
             };
 
-          "menixator@icarus" = mkHome {
-            system = "x86_64-linux";
+            badalchemy = mkSystem {
+              system = "x86_64-linux";
+              meta = {
+                isRemote = true;
+                isGraphical = false;
+              };
 
-            meta = {
-              isRemote = true;
-              isGraphical = false;
+              modules = [
+                self.aspects.nixos.badalchemy.configuration
+              ];
             };
 
-            modules = [ ];
+            apollo = mkSystem {
+              system = "x86_64-linux";
+
+              meta = {
+                isRemote = true;
+                isGraphical = false;
+              };
+
+              modules = [
+                nixos-hardware.nixosModules.common-gpu-intel
+                self.aspects.nixos.apollo.configuration
+              ];
+            };
           };
 
-          # non-remote, non-graphical default config
-          "menixator" = mkHome {
-            system = "x86_64-linux";
+          flake.homeConfigurations = {
 
-            meta = {
-              isRemote = false;
-              isGraphical = false;
+            "menixator@mizora" =
+
+              mkHome {
+                system = "x86_64-linux";
+                modules = [
+                  self.aspects.home.common.fonts
+                  self.aspects.home.common.kitty
+                  self.aspects.home.common.ssh
+                  self.aspects.home.mizora.configuration
+                ];
+
+                meta = {
+                  isRemote = false;
+                  isGraphical = true;
+                };
+
+                extraSpecialArgs = {
+
+                };
+              };
+
+            "menixator@icarus" = mkHome {
+              system = "x86_64-linux";
+
+              meta = {
+                isRemote = true;
+                isGraphical = false;
+              };
+
+              modules = [ ];
             };
 
-            modules = [ ];
-          };
+            # non-remote, non-graphical default config
+            "menixator" = mkHome {
+              system = "x86_64-linux";
 
-          "menixator@badalchemy" = mkHome {
-            system = "x86_64-linux";
+              meta = {
+                isRemote = false;
+                isGraphical = false;
+              };
 
-            meta = {
-              isRemote = true;
-              isGraphical = false;
+              modules = [ ];
             };
 
-            modules = [ ];
-          };
+            "menixator@badalchemy" = mkHome {
+              system = "x86_64-linux";
 
-          "menixator@apollo" = mkHome {
-            system = "x86_64-linux";
+              meta = {
+                isRemote = true;
+                isGraphical = false;
+              };
 
-            meta = {
-              isRemote = true;
-              isGraphical = false;
+              modules = [ ];
             };
 
-            modules = [ ];
-          };
-        };
+            "menixator@apollo" = mkHome {
+              system = "x86_64-linux";
 
-      }
-    );
+              meta = {
+                isRemote = true;
+                isGraphical = false;
+              };
+
+              modules = [ ];
+            };
+          };
+
+        }
+      );
 }
