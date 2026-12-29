@@ -1,12 +1,12 @@
-_: {
-  nixpkgs.overlays = [
-    (_final: prev: {
-      ulogd = prev.ulogd.overrideAttrs (
-        _finalAttrs: prevAttrs: {
-          buildInputs = (prevAttrs.buildInputs or [ ]) ++ [ prev.jansson ];
-          configureFlags = (prevAttrs.configureFlags or [ ]) ++ [ "--enable-json" ];
-        }
-      );
-    })
-  ];
+{
+  perSystem = { config, pkgs, ... }: {
+    overlayAttrs = {
+      inherit (config.packages) ulogd;
+    };
+
+    packages.ulogd = pkgs.ulogd.overrideAttrs (prevAttrs: {
+      buildInputs = (prevAttrs.buildInputs or [ ]) ++ [ pkgs.jansson ];
+      configureFlags = (prevAttrs.configureFlags or [ ]) ++ [ "--enable-json" ];
+    });
+  };
 }

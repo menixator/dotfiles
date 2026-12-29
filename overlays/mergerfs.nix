@@ -1,8 +1,9 @@
-{ inputs, pkgs, ... }:
+# FIXME: unnecessary now maybe? This was added because there was a bug in
+# mergerfs and we needed to use the latest version
 {
-  nixpkgs.overlays = [
-    (_final: _prev: {
-      mergerfs = inputs.bleeding.legacyPackages.${pkgs.stdenv.hostPlatform.system}.mergerfs;
-    })
-  ];
+  perSystem = { inputs', ... }: {
+    overlayAttrs = {
+      inherit (inputs'.bleeding.legacyPackages) mergerfs;
+    };
+  };
 }

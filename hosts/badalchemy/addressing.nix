@@ -1,34 +1,37 @@
-{ config, ... }:
-
-let
-  hush = config.hush.badalchemy;
-
-  inherit (hush) ip;
-  inherit (hush) netmask;
-  gw = hush.gateway;
-
-in
 {
+  flake.aspects.nixos.badalchemy.addressing =
+    { config, ... }:
 
-  imports = [
-  ];
+    let
+      hush = config.hush.badalchemy;
 
-  services.udev.extraRules = ''
-    SUBSYSTEM=="net", ACTION=="add", ATTR{address}=="f2:3c:94:fb:e9:30" NAME="eth"
-  '';
+      inherit (hush) ip;
+      inherit (hush) netmask;
+      gw = hush.gateway;
 
-  networking.nameservers = [ "1.1.1.1" ];
+    in
+    {
 
-  # static ip assignment
-  networking = {
-    interfaces.eth = {
-      ipv4.addresses = [
-        {
-          address = ip;
-          prefixLength = netmask;
-        }
+      imports = [
       ];
+
+      services.udev.extraRules = ''
+        SUBSYSTEM=="net", ACTION=="add", ATTR{address}=="f2:3c:94:fb:e9:30" NAME="eth"
+      '';
+
+      networking.nameservers = [ "1.1.1.1" ];
+
+      # static ip assignment
+      networking = {
+        interfaces.eth = {
+          ipv4.addresses = [
+            {
+              address = ip;
+              prefixLength = netmask;
+            }
+          ];
+        };
+        defaultGateway = gw;
+      };
     };
-    defaultGateway = gw;
-  };
 }

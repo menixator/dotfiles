@@ -1,47 +1,50 @@
-{ config, ... }:
-let
-  hush = config.hush.apollo;
-
-  inherit (hush) ip;
-  inherit (hush) netmask;
-  gw = hush.gateway;
-
-  inherit (hush) ip6;
-  inherit (hush) netmask6;
-  gw6 = hush.gateway6;
-
-  mac = "08:bf:b8:15:71:76";
-  iface = "eth";
-in
 {
+  flake.aspects.nixos.apollo.addressing =
+    { config, ... }:
+    let
+      hush = config.hush.apollo;
 
-  # rename the external iface based on the MAC of the iface
+      inherit (hush) ip;
+      inherit (hush) netmask;
+      gw = hush.gateway;
 
-  services.udev.extraRules = ''SUBSYSTEM=="net", ATTR{address}=="${mac}", NAME="${iface}"'';
+      inherit (hush) ip6;
+      inherit (hush) netmask6;
+      gw6 = hush.gateway6;
 
-  # static ip assignment
-  networking = {
-    interfaces."${iface}" = {
-      ipv4.addresses = [
-        {
-          address = ip;
-          prefixLength = netmask;
-        }
-      ];
+      mac = "08:bf:b8:15:71:76";
+      iface = "eth";
+    in
+    {
 
-      ipv6.addresses = [
-        {
-          address = ip6;
-          prefixLength = netmask6;
-        }
-      ];
+      # rename the external iface based on the MAC of the iface
+
+      services.udev.extraRules = ''SUBSYSTEM=="net", ATTR{address}=="${mac}", NAME="${iface}"'';
+
+      # static ip assignment
+      networking = {
+        interfaces."${iface}" = {
+          ipv4.addresses = [
+            {
+              address = ip;
+              prefixLength = netmask;
+            }
+          ];
+
+          ipv6.addresses = [
+            {
+              address = ip6;
+              prefixLength = netmask6;
+            }
+          ];
+        };
+
+        defaultGateway6 = {
+          address = gw6;
+          interface = iface;
+        };
+
+        defaultGateway = gw;
+      };
     };
-
-    defaultGateway6 = {
-      address = gw6;
-      interface = iface;
-    };
-
-    defaultGateway = gw;
-  };
 }
