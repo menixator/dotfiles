@@ -41,7 +41,7 @@
           tagName = "deploy-${name}";
         in
         lib.attrsets.nameValuePair tagName {
-          match = "User deploy OriginalHost ${name}";
+          header = "Match User deploy OriginalHost ${name}";
           # TODO: hostname
           # Hostname(`deploy.nodes.${hostname}.hostname === hostname`) by default does not have the TLD
           # So this relies on the base ssh configs
