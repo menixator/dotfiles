@@ -4,7 +4,6 @@
     {
       config,
       pkgs,
-      deploy-rs,
       inputs',
       system,
       lib,
@@ -21,20 +20,6 @@
           inputs.nixvim.overlays.default
         ];
       };
-
-      _module.args.deploy-rs =
-        (import inputs.nixpkgs {
-          inherit system;
-          overlays = [
-            inputs.deploy-rs.overlays.default
-            (_self: super: {
-              deploy-rs = {
-                inherit (pkgs) deploy-rs;
-                lib = super.deploy-rs.lib;
-              };
-            })
-          ];
-        }).deploy-rs;
 
       treefmt = {
         # Used to find the project root
@@ -78,8 +63,6 @@
           treefmt.package = config.treefmt.build.wrapper;
         };
       };
-
-      checks = deploy-rs.lib.deployChecks inputs.self.deploy;
 
       devShells.default = pkgs.mkShell {
         name = "dotfiles";

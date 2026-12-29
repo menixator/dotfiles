@@ -5,6 +5,31 @@
   ...
 }:
 {
+  perSystem =
+    {
+      pkgs,
+      deploy-rs,
+      system,
+      ...
+    }:
+    {
+      _module.args.deploy-rs =
+        (import inputs.nixpkgs {
+          inherit system;
+          overlays = [
+            inputs.deploy-rs.overlays.default
+            (_self: super: {
+              deploy-rs = {
+                inherit (pkgs) deploy-rs;
+                lib = super.deploy-rs.lib;
+              };
+            })
+          ];
+        }).deploy-rs;
+
+      checks = deploy-rs.lib.deployChecks inputs.self.deploy;
+    };
+
   flake.deploy.nodes =
     let
       deployConfig = {
