@@ -4,6 +4,7 @@
       pkgs,
       self,
       config,
+      inputs',
       ...
     }:
 
@@ -27,6 +28,8 @@
         gbToBytes 100;
 
       home.packages = with pkgs; [
+        inputs'.exiled-exchange-2.packages.default
+        inputs'.pob-redux.packages.default
         #jellyfin-media-player
         _64gram
         wl-clipboard

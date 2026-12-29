@@ -5,7 +5,6 @@
       pkgs,
       kit,
       lib,
-      inputs',
       self,
       ...
     }:
@@ -238,8 +237,6 @@
       };
 
       home.packages = with pkgs; [
-        inputs'.exiled-exchange-2.packages.default
-        inputs'.pob-redux.packages.default
         comma
         prettier
 
