@@ -1,4 +1,10 @@
-{ inputs, self, ... }: {
+{
+  inputs,
+  self,
+  withSystem,
+  ...
+}:
+{
   flake.deploy.nodes =
     let
       deployConfig = {
@@ -24,38 +30,41 @@
         systemName: config:
         let
           inherit (config.pkgs.stdenv.hostPlatform) system;
-          deployLib = inputs.deploy-rs.lib.${system};
           nodeConfig = inputs.nixpkgs.lib.attrsets.filterAttrs (
             _k: v: v != null
           ) config.config.deploy.nodeConfig;
         in
-        nodeConfig
-        // {
-          # always system first then home-manager
-          profilesOrder = [
-            "system"
-            "home-manager"
-          ];
-          profiles = {
-            system = {
-              path = deployLib.activate.nixos config;
-            };
 
-            home-manager =
-              let
-                foundHome = findHomeForSystem systemName deployConfig.primaryUser;
-              in
-              {
-                user = foundHome.config.home.username;
-                # This is the local profile for the user
-                # $XDG_STATE_HOME/nix/profiles
-                # https://nix.dev/manual/nix/2.22/command-ref/files/profiles#profiles
-                profilePath = "${foundHome.config.xdg.stateHome}/nix/profiles/deployable-home";
-                path = deployLib.activate.home-manager foundHome;
-                tempPath = foundHome.config.home.homeDirectory;
+        withSystem system (
+          { deploy-rs, ... }:
+          nodeConfig
+          // {
+            # always system first then home-manager
+            profilesOrder = [
+              "system"
+              "home-manager"
+            ];
+            profiles = {
+              system = {
+                path = deploy-rs.lib.activate.nixos config;
               };
-          };
-        };
+
+              home-manager =
+                let
+                  foundHome = findHomeForSystem systemName deployConfig.primaryUser;
+                in
+                {
+                  user = foundHome.config.home.username;
+                  # This is the local profile for the user
+                  # $XDG_STATE_HOME/nix/profiles
+                  # https://nix.dev/manual/nix/2.22/command-ref/files/profiles#profiles
+                  profilePath = "${foundHome.config.xdg.stateHome}/nix/profiles/deployable-home";
+                  path = deploy-rs.activate.home-manager foundHome;
+                  tempPath = foundHome.config.home.homeDirectory;
+                };
+            };
+          }
+        );
     in
     builtins.mapAttrs mkDeployNode self.nixosConfigurations;
 }
