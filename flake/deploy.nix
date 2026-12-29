@@ -59,7 +59,7 @@
                   # $XDG_STATE_HOME/nix/profiles
                   # https://nix.dev/manual/nix/2.22/command-ref/files/profiles#profiles
                   profilePath = "${foundHome.config.xdg.stateHome}/nix/profiles/deployable-home";
-                  path = deploy-rs.activate.home-manager foundHome;
+                  path = deploy-rs.lib.activate.home-manager foundHome;
                   tempPath = foundHome.config.home.homeDirectory;
                 };
             };

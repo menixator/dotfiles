@@ -4,6 +4,7 @@
     {
       config,
       pkgs,
+      deploy-rs,
       inputs',
       system,
       lib,
@@ -78,7 +79,7 @@
         };
       };
 
-      checks = inputs.deploy-rs.lib.${system}.deployChecks inputs.self;
+      checks = deploy-rs.lib.deployChecks inputs.self.deploy;
 
       devShells.default = pkgs.mkShell {
         name = "dotfiles";
