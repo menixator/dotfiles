@@ -38,3 +38,8 @@ flake = false
 url = "gh:manic-systems/tack"
 #tag = "v{version}"
 #tags_from = "gh:manic-systems/tack"
+
+[inputs.linuwux]
+url = "gh:brcly/linuwux-runtime"
+tag = "v{version}"
+flake = false

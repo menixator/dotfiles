@@ -1,8 +1,20 @@
 {
   "$declared": {
+    "linuwux": "github:brcly/linuwux-runtime",
     "seerr": "github:seerr-team/seerr/fix/deleted-season-request-status",
     "tack": "github:manic-systems/tack",
     "treesitter-vrl": "github:belltoy/tree-sitter-vrl"
+  },
+  "linuwux": {
+    "type": "github",
+    "owner": "brcly",
+    "repo": "linuwux-runtime",
+    "rev": "c98ba3b9c7f0b760bc6b52e690d90f08774e5a95",
+    "narHash": "sha256-LSe96TqmNLRQ6pkMXZlahlv9C1R7OwbJLqAVsjWtNU0=",
+    "lastModified": 1790636227,
+    "public": true,
+    "tag": "v26.09.28.4",
+    "version": "26.09.28.4"
   },
   "seerr": {
     "type": "github",
