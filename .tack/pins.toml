@@ -28,6 +28,7 @@ gh = "github:{path}"
 [inputs.seerr]
 url = "gh:seerr-team/seerr/fix/deleted-season-request-status"
 flake = false
+frozen = "392601702a1535f255d425c182b48157456a061d"
 #tag = "v{version}"
 
 [inputs.treesitter-vrl]
@@ -42,4 +43,9 @@ url = "gh:manic-systems/tack"
 [inputs.linuwux]
 url = "gh:brcly/linuwux-runtime"
 tag = "v{version}"
+flake = false
+
+[inputs.threadfin]
+url = "gh:threadfin/threadfin"
+tag = "{version}"
 flake = false
