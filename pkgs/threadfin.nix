@@ -1,4 +1,4 @@
-_: {
+{ inputs, ... }: {
 
   perSystem =
     {
@@ -13,19 +13,13 @@ _: {
       packages.threadfin = pkgs.callPackage (
         {
           buildGoModule,
-          fetchFromGitHub,
           ...
         }:
         buildGoModule rec {
           pname = "threadfin";
-          version = "1.2.34";
+          version = inputs._meta.threadfin.version;
 
-          src = fetchFromGitHub {
-            owner = "threadfin";
-            repo = pname;
-            rev = version;
-            hash = "sha256-rkJOzkCcSPagt/9MFfz+XrWTOKGU/cJ6Y7dyfp4igLM=";
-          };
+          src = inputs.threadfin;
 
           #proxyVendor = true;
           deleteVendor = true;

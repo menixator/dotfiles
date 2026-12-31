@@ -1,0 +1,183 @@
+[tack]
+type         = "flake" # default pin type
+fetch_mode   = "eval"  # default fetch_mode for fetch pins
+recomposable = true    # let projects pinning this one reach these pins
+# tack pins
+# edit by hand or with tack add / rm / alias
+# nix reads pins.lock.json
+# this file drives tack update
+
+# shorturl schemes
+# scheme rest expands rest into {path}
+[shorturls]
+gh = "github:{path}"
+
+# all_follow maps input names to the top-level pin they follow
+# opt out per-input with exclude_follow
+[all_follow]
+nixpkgs      = "nixpkgs"
+flake-parts  = "flake-parts"
+flake-utils  = ["utils"]
+git-hooks    = "git-hooks"
+rust-overlay = "rust-overlay"
+systems      = "systems"
+flake-compat = "flake-compat"
+
+# inputs.<name> fields
+#   url             required, shorturl ok, ?rev=<sha> pins an exact commit
+#   type            flake (default), fetch, or fixed
+#   flake           legacy false means type = "fetch"
+#   follows         { child = "pin" } override map
+#   exclude_follow  all_follow names to skip
+#   dir             subdir holding flake.nix
+#   submodules      fetch git submodules
+#   unpack          fixed-only tarball or file
+[inputs]
+[inputs.seerr]
+url    = "gh:seerr-team/seerr/fix/deleted-season-request-status"
+type   = "fetch"
+frozen = "392601702a1535f255d425c182b48157456a061d"
+# tag = "v{version}"
+
+[inputs.treesitter-vrl]
+url  = "gh:belltoy/tree-sitter-vrl"
+type = "fetch"
+
+[inputs.tack]
+url  = "gh:manic-systems/tack"
+type = "flake"
+# tag = "v{version}"
+# tags_from = "gh:manic-systems/tack"
+
+[inputs.linuwux]
+url  = "gh:brcly/linuwux-runtime"
+tag  = "v{version}"
+type = "fetch"
+
+[inputs.threadfin]
+url  = "gh:threadfin/threadfin"
+tag  = "{version}"
+type = "fetch"
+
+# use this for inconsequential stuff
+# no guarantee on when it will change.
+[inputs.bleeding]
+type = "flake"
+url  = "gh:nixos/nixpkgs/nixpkgs-unstable"
+
+[inputs.deploy-rs]
+frozen = "45ba3f8c5cb28396fff71671806e2550b464ac86"
+type   = "flake"
+url    = "gh:serokell/deploy-rs"
+
+[inputs.disko]
+frozen = "de5708739256238fb912c62f03988815db89ec9a"
+type   = "flake"
+url    = "gh:nix-community/disko"
+tag    = "v{version}"
+
+[inputs.exiled-exchange-2]
+frozen = "0765e212090bbbe74e353d4bbbb06528979f8288"
+type   = "flake"
+url    = "gh:menixator/exiled-exchange-2.nix"
+
+[inputs.flake-compat]
+frozen = "5edf11c44bc78a0d334f6334cdaf7d60d732daab"
+type   = "fetch"
+url    = "gh:nixos/flake-compat"
+
+[inputs.flake-parts]
+frozen = "024633cd702b10285db5cb19b40ad48d2399ba60"
+type   = "flake"
+url    = "gh:hercules-ci/flake-parts"
+
+[inputs.flake-utils]
+frozen = "11707dc2f618dd54ca8739b309ec4fc024de578b"
+type   = "flake"
+url    = "gh:numtide/flake-utils"
+
+[inputs.git-hooks]
+frozen = "a0e4241b51206fbcbf52fd322eb5f0cd80f153c4"
+type   = "flake"
+url    = "gh:cachix/git-hooks.nix"
+
+[inputs.home-manager]
+frozen = "3be7d9ff828ecc71ea5f1228ccaa235e59c510a0"
+type   = "flake"
+url    = "gh:nix-community/home-manager/release-26.11"
+
+[inputs.import-tree]
+frozen = "eb1b52eaecc57f7c136d07ae8a93e724dfecac46"
+type   = "flake"
+url    = "gh:denful/import-tree"
+
+[inputs.jellyfin-account-manager]
+frozen = "5fdca515bbfee2c2841cbd29b9902ab5a61eeab7"
+type   = "flake"
+url    = "git+ssh://git@github.com/fallenbagel/jellyfin-account-manager.git"
+
+[inputs.lancache]
+frozen = "2df456815921c8dc8767d3abff07c086a9528634"
+type   = "flake"
+url    = "gh:menixator/lancache.nix"
+
+[inputs.nix-index-database]
+frozen = "e740bc4e9d8918d7819a51486d5099930c65c72e"
+type   = "flake"
+url    = "gh:nix-community/nix-index-database"
+
+[inputs.nixos-hardware]
+frozen = "4bc63156b109ee7b4103e3ec30565c8c92bde435"
+type   = "flake"
+url    = "gh:nixos/nixos-hardware/master"
+
+[inputs.nixpkgs]
+frozen = "ff8c1669a92f2e940794464130164ea73ed8c9a6"
+type   = "flake"
+url    = "gh:nixos/nixpkgs/nixos-26.11"
+
+# jellyfin 12.4, not yet in nixpkgs-unstable
+[inputs.nixpkgs-jellyfin]
+frozen = "4e080de6da3c94834baabef2530a1a21b4d7a3e6"
+type   = "flake"
+url    = "gh:nixos/nixpkgs"
+
+[inputs.nixvim]
+frozen = "ab37930d067069ce5ae18d656a5b4a6d0633e207"
+type   = "flake"
+url    = "gh:nix-community/nixvim/nixos-26.11"
+
+[inputs.nur]
+frozen = "51d32fbe74dd910d72da04a6cc1429b129f9d59c"
+type   = "flake"
+url    = "gh:nix-community/NUR"
+
+[inputs.pob-redux]
+frozen = "cbb9923c766e5c322ed35f2a76f8a3af8aab653b"
+type   = "flake"
+url    = "gh:menixator/pob-redux.nix"
+
+[inputs.private]
+frozen = "beb336ca40a161b89cb86cb3075c645a420a1ced"
+type   = "flake"
+url    = "git+ssh://git@github.com/menixator/private.git"
+
+[inputs.rust-overlay]
+frozen = "404b7a5537f0adc6e5c558a1b94612e683dec504"
+type   = "flake"
+url    = "gh:oxalica/rust-overlay"
+
+[inputs.sops]
+frozen = "dcd241ba97088c22569d1573286e1b9daad340c0"
+type   = "flake"
+url    = "gh:Mic92/sops-nix"
+
+[inputs.systems]
+frozen = "d36eeed142f88b5a636f2e3856a53c61654cf29b"
+type   = "flake"
+url    = "gh:nix-systems/default"
+
+[inputs.treefmt-nix]
+frozen = "92832c14a6cf82a569141f2b3399acf114c16d33"
+type   = "flake"
+url    = "gh:numtide/treefmt-nix"

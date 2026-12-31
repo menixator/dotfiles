@@ -1,4 +1,4 @@
-{
+{ inputs, ... }: {
   perSystem =
     {
       config,
@@ -13,18 +13,12 @@
         {
           pkgs,
           lib,
-          fetchFromGitHub,
           rust-bin,
           writeText,
         }:
 
         let
-          src = fetchFromGitHub {
-            owner = "brcly";
-            repo = "linuwux-runtime";
-            rev = "c98ba3b9c7f0b760bc6b52e690d90f08774e5a95";
-            hash = "sha256-LSe96TqmNLRQ6pkMXZlahlv9C1R7OwbJLqAVsjWtNU0=";
-          };
+          src = inputs.linuwux;
 
           toolchain = rust-bin.fromRustupToolchainFile "${src}/rust-toolchain.toml";
 
@@ -83,15 +77,13 @@
         in
         rustPlatform.buildRustPackage {
           pname = "linuwux-runtime";
-          version = "26.09.28.4";
+          version = inputs._meta.linuwux.version;
 
           inherit src;
 
           cargoLock = {
             lockFile = "${src}/Cargo.lock";
           };
-
-          cargoHash = "sha256-J3eeXYKn11KEuTvVV4DbtWHtpOYgg5qX0kmeuFJSXIc=";
 
           strictDeps = true;
 

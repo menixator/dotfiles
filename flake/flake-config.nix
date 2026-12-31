@@ -30,17 +30,31 @@
           enable = true;
           package = pkgs.nixfmt;
         };
+
         programs.statix.enable = true;
         programs.deadnix.enable = true;
+        programs.taplo.enable = true;
 
         package = inputs'.bleeding.legacyPackages.treefmt;
 
         settings = {
           # global.excludes = [];
+          global.excludes = [
+            # tack resolver should not be touched
+            ".tack/default.nix"
+          ];
           formatter = {
             deadnix.priority = 1;
             statix.priority = 2;
             nixfmt.priority = 3;
+
+            taplo = {
+              options = [
+                "--option"
+                "align_entries=true"
+              ];
+            };
+
             nufmt = {
               priority = 4;
               command = lib.getExe pkgs.nufmt;
@@ -70,6 +84,7 @@
           nil
           nushell
           config.treefmt.build.wrapper
+          inputs'.tack.packages.tack
         ];
         buildInputs = [ ];
         shellHook = config.pre-commit.installationScript + ''
