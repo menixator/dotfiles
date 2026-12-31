@@ -178,3 +178,9 @@ url    = "gh:numtide/treefmt-nix"
 
 [inputs.private]
 url = "git+ssh://git@github.com/menixator/private.git"
+
+[inputs.elasticsearch]
+url       = "https://artifacts.elastic.co/downloads/elasticsearch/elasticsearch-{version}-amd64.deb"
+type      = "fixed"
+tag       = "v{version}"
+tags_from = "gh:elastic/elasticsearch"
