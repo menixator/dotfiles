@@ -37,6 +37,10 @@
 
         settings = {
           # global.excludes = [];
+          globa.excludes = [
+            # tack resolver should not be touched
+            ".tack/default.nix"
+          ];
           formatter = {
             deadnix.priority = 1;
             statix.priority = 2;
