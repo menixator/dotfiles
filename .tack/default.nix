@@ -1151,7 +1151,7 @@ let
           inherit side;
           follows = policy.global;
           location = "all_follow";
-          inherit (policy) excluded;
+          excluded = policy.excluded;
         })
         // resolve (projectFollows {
           inherit side;
@@ -1663,7 +1663,7 @@ let
                 recurseForDerivations = true;
               };
             };
-            __functor = _: args: call ({ inherit resolverDir; } // args);
+            __functor = _: { ... }@args: call ({ inherit resolverDir; } // args);
           }
         )
     );
