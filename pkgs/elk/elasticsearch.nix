@@ -4,12 +4,10 @@
     {
       config,
       pkgs,
-      system,
-      lib,
       ...
     }:
     {
-      overlayAttrs = lib.optionalAttrs (lib.meta.availableOn system config.packages.elasticsearch) {
+      overlayAttrs = {
         inherit (config.packages) elasticsearch;
       };
 
