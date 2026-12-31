@@ -184,3 +184,11 @@ url       = "https://artifacts.elastic.co/downloads/elasticsearch/elasticsearch-
 type      = "fixed"
 tag       = "v{version}"
 tags_from = "gh:elastic/elasticsearch"
+frozen    = true
+
+[inputs.kibana]
+url       = "https://artifacts.elastic.co/downloads/kibana/kibana-{version}-linux-x86_64.tar.gz"
+type      = "fixed"
+tag       = "v{version}"
+tags_from = "gh:elastic/elasticsearch"
+frozen    = true

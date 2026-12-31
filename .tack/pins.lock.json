@@ -60,11 +60,19 @@
   },
   "elasticsearch": {
     "type": "fixed",
-    "url": "https://artifacts.elastic.co/downloads/elasticsearch/elasticsearch-9.6.0-amd64.deb",
-    "sha256": "sha256-mGYtjEYaKxaPrSjphy57LRVoTk06Yw/vsIZFUXVXCDE=",
+    "url": "https://artifacts.elastic.co/downloads/elasticsearch/elasticsearch-9.1.4-amd64.deb",
+    "sha256": "sha256-7AyuDk7Web+dQXlATn0NtcdFnKJQdaCXBaHsf2dakro=",
     "unpack": "file",
-    "tag": "v9.6.0",
-    "version": "9.6.0"
+    "tag": "v9.1.4",
+    "version": "9.1.4"
+  },
+  "kibana": {
+    "type": "fixed",
+    "url": "https://artifacts.elastic.co/downloads/kibana/kibana-{version}-linux-x86_64.tar.gz",
+    "sha256": "sha256-IhdCSkvgTtZyV3YVOwjZzTXcmcYuwEQYX+7p20jf7Cw=",
+    "unpack": "file",
+    "tag": "v9.1.4",
+    "version": "9.1.4"
   },
   "exiled-exchange-2": {
     "type": "github",
