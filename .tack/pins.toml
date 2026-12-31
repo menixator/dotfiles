@@ -62,9 +62,8 @@ type = "fetch"
 # use this for inconsequential stuff
 # no guarantee on when it will change.
 [inputs.bleeding]
-frozen = "39ad350a0602fa0a58a544344e3e9187526ea45c"
-type   = "flake"
-url    = "gh:nixos/nixpkgs/nixpkgs-unstable"
+type = "flake"
+url  = "gh:nixos/nixpkgs/nixpkgs-unstable"
 
 [inputs.deploy-rs]
 frozen = "45ba3f8c5cb28396fff71671806e2550b464ac86"
