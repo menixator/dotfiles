@@ -37,7 +37,7 @@
 
         settings = {
           # global.excludes = [];
-          globa.excludes = [
+          global.excludes = [
             # tack resolver should not be touched
             ".tack/default.nix"
           ];
