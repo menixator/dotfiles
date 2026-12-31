@@ -122,7 +122,7 @@
               binaryNativeCode
             ];
             license = licenses.elastic20;
-            platforms = platforms.x86_6;
+            platforms = platforms.x86_64;
             maintainers = with maintainers; [
               apeschar
               basvandijk
