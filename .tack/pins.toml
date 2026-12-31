@@ -27,25 +27,26 @@ gh = "github:{path}"
 
 [inputs.seerr]
 url = "gh:seerr-team/seerr/fix/deleted-season-request-status"
-flake = false
+type = "fetch"
 frozen = "392601702a1535f255d425c182b48157456a061d"
 #tag = "v{version}"
 
 [inputs.treesitter-vrl]
 url = "gh:belltoy/tree-sitter-vrl"
-flake = false
+type = "fetch"
 
 [inputs.tack]
 url = "gh:manic-systems/tack"
+type = "flake"
 #tag = "v{version}"
 #tags_from = "gh:manic-systems/tack"
 
 [inputs.linuwux]
 url = "gh:brcly/linuwux-runtime"
 tag = "v{version}"
-flake = false
+type = "fetch"
 
 [inputs.threadfin]
 url = "gh:threadfin/threadfin"
 tag = "{version}"
-flake = false
+type = "fetch"
