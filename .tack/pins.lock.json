@@ -5,6 +5,7 @@
     "deploy-rs": "github:serokell/deploy-rs",
     "disko": "github:nix-community/disko",
     "elasticsearch": "https://artifacts.elastic.co/downloads/elasticsearch/elasticsearch-{version}-amd64.deb",
+    "kibana": "https://artifacts.elastic.co/downloads/kibana/kibana-{version}-linux-x86_64.tar.gz",
     "exiled-exchange-2": "github:menixator/exiled-exchange-2.nix",
     "flake-compat": "github:nixos/flake-compat",
     "flake-parts": "github:hercules-ci/flake-parts",
