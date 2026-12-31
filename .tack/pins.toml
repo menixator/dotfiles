@@ -195,3 +195,9 @@ type      = "fixed"
 tag       = "v{version}"
 tags_from = "gh:elastic/elasticsearch"
 frozen    = true
+
+[inputs.apm-server]
+url    = "gh:elastic/apm-server/v9.0.7"
+type   = "fetch"
+tag    = "v{version}"
+frozen = true
