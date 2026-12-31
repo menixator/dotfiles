@@ -1,125 +1,137 @@
-{
-  lib,
-  stdenv,
-  fetchurl,
-  makeWrapper,
-  jre_headless,
-  util-linux,
-  gnugrep,
-  coreutils,
-  autoPatchelfHook,
-  zlib,
-  pkgs,
-}:
+{ inputs, ... }: {
 
-let
-  info = lib.splitString "-" stdenv.hostPlatform.system;
-  arch = lib.elemAt info 0;
-  plat = lib.elemAt info 1;
-  hashes = {
-    x86_64-linux = "sha256-7AyuDk7Web+dQXlATn0NtcdFnKJQdaCXBaHsf2dakro=";
-    x86_64-darwin = "";
-    aarch64-linux = "";
-    aarch64-darwin = "";
-  };
-in
-stdenv.mkDerivation rec {
-  pname = "elasticsearch";
-  version = "9.1.4";
+  perSystem =
+    {
+      config,
+      pkgs,
+      system,
+      lib,
+      ...
+    }:
+    {
+      overlayAttrs = lib.optionalAttrs (lib.meta.availableOn system config.packages.elasticsearch) {
+        inherit (config.packages) elasticsearch;
+      };
 
-  src = fetchurl {
-    url = "https://artifacts.elastic.co/downloads/elasticsearch/${pname}-${version}-${plat}-${arch}.tar.gz";
-    hash = hashes.${stdenv.hostPlatform.system} or (throw "Unknown architecture");
-  };
+      packages.elasticsearch = pkgs.callPackage (
+        {
+          lib,
+          stdenv,
+          makeWrapper,
+          jre_headless,
+          util-linux,
+          gnugrep,
+          coreutils,
+          autoPatchelfHook,
+          zlib,
+          dpkg,
+        }:
 
-  patches = [
+        stdenv.mkDerivation {
+          pname = "elasticsearch";
+          version = inputs._meta.elasticsearch;
+          src = inputs.elasticsearch;
 
-    (pkgs.writeText "elasticsearch-override-env.patch"
-      # diff
-      ''
-        --- a/bin/elasticsearch-env	1970-01-01 05:00:01.000000000 +0500
-        +++ b/bin/elasticsearch-env	2024-02-01 19:50:45.271345137 +0500
-        @@ -2,8 +2,13 @@
+          patches = [
+          ];
 
-         set -e -o pipefail
+          nativeBuildInputs = [
+            dpkg
+            makeWrapper
+          ]
+          ++ lib.optional (!stdenv.hostPlatform.isDarwin) autoPatchelfHook;
 
-        +ES_HOME="''${ES_HOME:-/var/lib/elasticsearch}" 
-        +ES_JAVA_HOME="''${ES_JAVA_HOME:-${jre_headless}}" 
-        +
-         CDPATH=""
+          buildInputs = [
+            jre_headless
+            util-linux
+            zlib
+          ];
 
-        +
-        +
-         SCRIPT="$0"
+          runtimeDependencies = [ zlib ];
 
-         # SCRIPT might be an arbitrarily deep series of symbolic links; loop until we
-      ''
-    )
-  ];
+          installPhase =
+            let
+              binariesToInstall = [
+                "elasticsearch"
+                "elasticsearch-certgen"
+                "elasticsearch-certutil"
+                "elasticsearch-create-enrollment-token"
+                "elasticsearch-croneval"
+                "elasticsearch-geoip"
+                "elasticsearch-keystore"
+                "elasticsearch-node"
+                "elasticsearch-plugin"
+                "elasticsearch-reconfigure-node"
+                "elasticsearch-reset-password"
+                "elasticsearch-saml-metadata"
+                "elasticsearch-service-tokens"
+                "elasticsearch-setup-passwords"
+                "elasticsearch-shard"
+                "elasticsearch-sql-cli"
+                "elasticsearch-syskeygen"
+                "elasticsearch-users"
+              ];
+            in
+            #bash
+            ''
+              mkdir $out $out/libexec
+              # remove packaged jdk 
+              rm -rf usr/share/elasticsearch/jdk
 
-  postPatch = ''
-    substituteInPlace bin/elasticsearch-env --replace \
-      "ES_CLASSPATH=\"\$ES_HOME/lib/*\"" \
-      "ES_CLASSPATH=\"$out/lib/*\""
+              mv usr/share/elasticsearch $out/libexec/elasticsearch
 
-    substituteInPlace bin/elasticsearch-cli --replace \
-      "ES_CLASSPATH=\"\$ES_CLASSPATH:\$ES_HOME/\$additional_classpath_directory/*\"" \
-      "ES_CLASSPATH=\"\$ES_CLASSPATH:$out/\$additional_classpath_directory/*\""
-  '';
+              mv etc/elasticsearch/jvm.options $out/libexec/elasticsearch
 
-  nativeBuildInputs = [
-    makeWrapper
-  ]
-  ++ lib.optional (!stdenv.hostPlatform.isDarwin) autoPatchelfHook;
+              substituteInPlace $out/libexec/elasticsearch/bin/elasticsearch-env --replace \
+                "ES_CLASSPATH=\"\$ES_HOME/lib/*\"" \
+                "ES_CLASSPATH=\"$out/libexec/elasticsearch/lib/*\"" \
+                --replace-fail \
+                "source /etc/default/elasticsearch" ""
 
-  buildInputs = [
-    jre_headless
-    util-linux
-    zlib
-  ];
+              substituteInPlace $out/libexec/elasticsearch/bin/elasticsearch-cli --replace \
+                "ES_CLASSPATH=\"\$ES_CLASSPATH:\$ES_HOME/\$additional_classpath_directory/*\"" \
+                "ES_CLASSPATH=\"\$ES_CLASSPATH:$out/libexec/elasticsearch/\$additional_classpath_directory/*\""
 
-  runtimeDependencies = [ zlib ];
+              # This shit keeps screaming in the logs
+              # I could very easily add a policy like so: https://medium.com/@sairaju.atukuri123/resolving-notentitledexception-in-self-hosted-elasticsearch-64da406ff76a
+              # But I'd rather remove it
 
-  installPhase = ''
-    mkdir -p $out
-    # This shit keeps screaming in the logs
-    # I could very easily add a policy like so: https://medium.com/@sairaju.atukuri123/resolving-notentitledexception-in-self-hosted-elasticsearch-64da406ff76a
-    # But I'd rather remove it
-    rm -rf modules/repository-s3
+              substituteInPlace $out/libexec/elasticsearch/bin/elasticsearch \
+                --replace 'bin/elasticsearch-keystore' "$out/bin/elasticsearch-keystore"
 
-    cp -R bin config lib modules plugins $out
+              for binary in ${lib.strings.concatStringsSep " " binariesToInstall}
+                do
+                makeWrapper $out/libexec/elasticsearch/bin/$binary $out/bin/$binary \
+                  --prefix PATH : "${
+                    lib.makeBinPath [
+                      util-linux
+                      coreutils
+                      gnugrep
+                    ]
+                  }"\
+                  --set ES_JAVA_HOME "${jre_headless}"
+                done
+            '';
 
-    chmod +x $out/bin/*
+          passthru = {
+            enableUnfree = true;
+          };
 
-    substituteInPlace $out/bin/elasticsearch \
-      --replace 'bin/elasticsearch-keystore' "$out/bin/elasticsearch-keystore"
+          meta = with lib; {
+            description = "Open Source, Distributed, RESTful Search Engine";
+            sourceProvenance = with sourceTypes; [
+              binaryBytecode
+              binaryNativeCode
+            ];
+            license = licenses.elastic20;
+            platforms = platforms.x86_6;
+            maintainers = with maintainers; [
+              apeschar
+              basvandijk
+            ];
+          };
+        }
+      ) { };
 
-    wrapProgram $out/bin/elasticsearch \
-      --prefix PATH : "${
-        lib.makeBinPath [
-          util-linux
-          coreutils
-          gnugrep
-        ]
-      }" \
-      --set JAVA_HOME "${jre_headless}"
-  '';
-
-  passthru = {
-    enableUnfree = true;
-  };
-
-  meta = with lib; {
-    description = "Open Source, Distributed, RESTful Search Engine";
-    sourceProvenance = with sourceTypes; [
-      binaryBytecode
-      binaryNativeCode
-    ];
-    license = licenses.elastic20;
-    platforms = platforms.unix;
-    maintainers = with maintainers; [
-      apeschar
-      basvandijk
-    ];
-  };
+    };
 }
