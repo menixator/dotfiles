@@ -13,6 +13,7 @@
 
         self.aspects.nixos.mizora.vector
       ];
+      services.apm-server.enable = true;
 
       security.acme.defaults.dnsResolver = "1.1.1.1:53";
 
