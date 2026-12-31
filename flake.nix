@@ -1,8 +1,6 @@
 {
   description = "My NixOS config";
   inputs = {
-    # use this for inconsequential stuff
-    # no guarantee on when it will change.
     bleeding.url = "github:nixos/nixpkgs/nixpkgs-unstable";
 
     # jellyfin 12.4, not yet in nixpkgs-unstable

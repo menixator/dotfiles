@@ -59,6 +59,9 @@ url = "gh:threadfin/threadfin"
 tag = "{version}"
 type = "fetch"
 
+
+# use this for inconsequential stuff
+# no guarantee on when it will change.
 [inputs.bleeding]
 frozen = "39ad350a0602fa0a58a544344e3e9187526ea45c"
 type = "flake"
@@ -135,6 +138,7 @@ frozen = "ff8c1669a92f2e940794464130164ea73ed8c9a6"
 type = "flake"
 url = "gh:nixos/nixpkgs/nixos-26.11"
 
+# jellyfin 12.4, not yet in nixpkgs-unstable
 [inputs.nixpkgs-jellyfin]
 frozen = "4e080de6da3c94834baabef2530a1a21b4d7a3e6"
 type = "flake"
