@@ -253,51 +253,48 @@ in
     config = mkOption {
       description = "Configuration for elasticsearch";
 
-      type = lib.types.submodule (
-        { name, ... }:
-        {
-          freeformType = yaml.type;
+      type = lib.types.submodule (_: {
+        freeformType = yaml.type;
 
-          options = {
+        options = {
 
-            cluster.name = mkOption {
-              description = "Elasticsearch name that identifies your cluster for auto-discovery.";
-              default = "elasticsearch";
-              type = types.str;
-            };
-
-            network.host = mkOption {
-              description = "Elasticsearch listen address.";
-              default = "127.0.0.1";
-              type = types.str;
-            };
-
-            transport.port = mkOption {
-              description = "Elasticsearch port for the node to node communication. Can be a range";
-              default = 9300;
-              type = types.either types.port types.str;
-            };
-
-            http.port = mkOption {
-              description = "Elasticsearch port to listen for HTTP traffic.";
-              default = 9200;
-              type = types.either types.port types.str;
-            };
-
-            path.logs = mkOption {
-              visible = false;
-              default = cfg.paths.logs;
-              readOnly = true;
-            };
-
-            path.data = mkOption {
-              visible = false;
-              default = cfg.paths.data;
-              readOnly = true;
-            };
+          cluster.name = mkOption {
+            description = "Elasticsearch name that identifies your cluster for auto-discovery.";
+            default = "elasticsearch";
+            type = types.str;
           };
-        }
-      );
+
+          network.host = mkOption {
+            description = "Elasticsearch listen address.";
+            default = "127.0.0.1";
+            type = types.str;
+          };
+
+          transport.port = mkOption {
+            description = "Elasticsearch port for the node to node communication. Can be a range";
+            default = 9300;
+            type = types.either types.port types.str;
+          };
+
+          http.port = mkOption {
+            description = "Elasticsearch port to listen for HTTP traffic.";
+            default = 9200;
+            type = types.either types.port types.str;
+          };
+
+          path.logs = mkOption {
+            visible = false;
+            default = cfg.paths.logs;
+            readOnly = true;
+          };
+
+          path.data = mkOption {
+            visible = false;
+            default = cfg.paths.data;
+            readOnly = true;
+          };
+        };
+      });
       default = { };
     };
 

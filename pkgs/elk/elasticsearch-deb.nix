@@ -25,7 +25,7 @@ stdenv.mkDerivation rec {
   patches = [
   ];
 
-  postPatch = '''';
+  postPatch = "";
 
   nativeBuildInputs = [
     dpkg
