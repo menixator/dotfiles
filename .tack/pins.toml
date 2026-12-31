@@ -21,6 +21,7 @@ flake-utils  = ["utils"]
 git-hooks    = "git-hooks"
 rust-overlay = "rust-overlay"
 systems      = "systems"
+flake-compat = "flake-compat"
 
 # inputs.<name> fields
 #   url             required, shorturl ok, ?rev=<sha> pins an exact commit
