@@ -1,5 +1,6 @@
 {
   "$declared": {
+    "apm-server": "github:elastic/apm-server/v9.0.7",
     "bleeding": "github:nixos/nixpkgs/nixpkgs-unstable",
     "deploy-rs": "github:serokell/deploy-rs",
     "disko": "github:nix-community/disko",
@@ -30,6 +31,19 @@
     "threadfin": "github:threadfin/threadfin",
     "treefmt-nix": "github:numtide/treefmt-nix",
     "treesitter-vrl": "github:belltoy/tree-sitter-vrl"
+  },
+  "apm-server": {
+    "type": "github",
+    "owner": "elastic",
+    "repo": "apm-server",
+    "rev": "2e9c292e1427911a2a3cb72083b4d5a5e4ba04b0",
+    "narHash": "sha256-ZS2d+6AS9TeDQ1ErBdM8+OfU/K1U12QmfH98jMIiUS8=",
+    "lastModified": 1757440394,
+    "archive": {
+      "hash": "sha256-I3kktSIxEdLfdVcMHrJk4RAI+LNaPsuXEEcXrelXhv4=",
+      "outHash": "sha256-dXS9JR/6o3Tt46EnRl1W7yWwPtCiofr6L3V4L0yoGDU="
+    },
+    "public": true
   },
   "bleeding": {
     "type": "github",
@@ -62,14 +76,6 @@
     "type": "fixed",
     "url": "https://artifacts.elastic.co/downloads/elasticsearch/elasticsearch-9.1.4-amd64.deb",
     "sha256": "sha256-7AyuDk7Web+dQXlATn0NtcdFnKJQdaCXBaHsf2dakro=",
-    "unpack": "file",
-    "tag": "v9.1.4",
-    "version": "9.1.4"
-  },
-  "kibana": {
-    "type": "fixed",
-    "url": "https://artifacts.elastic.co/downloads/kibana/kibana-{version}-linux-x86_64.tar.gz",
-    "sha256": "sha256-IhdCSkvgTtZyV3YVOwjZzTXcmcYuwEQYX+7p20jf7Cw=",
     "unpack": "file",
     "tag": "v9.1.4",
     "version": "9.1.4"
@@ -148,6 +154,14 @@
     "rev": "5fdca515bbfee2c2841cbd29b9902ab5a61eeab7",
     "narHash": "sha256-HyMT18WFoaMbhw+DABaF/4iW2RA1+kCWsa3/Q/o3ZmA=",
     "lastModified": 1797951595
+  },
+  "kibana": {
+    "type": "fixed",
+    "url": "https://artifacts.elastic.co/downloads/kibana/kibana-{version}-linux-x86_64.tar.gz",
+    "sha256": "sha256-IhdCSkvgTtZyV3YVOwjZzTXcmcYuwEQYX+7p20jf7Cw=",
+    "unpack": "file",
+    "tag": "v9.1.4",
+    "version": "9.1.4"
   },
   "lancache": {
     "type": "github",
