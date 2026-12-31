@@ -30,8 +30,10 @@
           enable = true;
           package = pkgs.nixfmt;
         };
+
         programs.statix.enable = true;
         programs.deadnix.enable = true;
+        programs.taplo.enable = true;
 
         package = inputs'.bleeding.legacyPackages.treefmt;
 
@@ -45,6 +47,14 @@
             deadnix.priority = 1;
             statix.priority = 2;
             nixfmt.priority = 3;
+
+            taplo = {
+              options = [
+                "--option"
+                "align_entries=true"
+              ];
+            };
+
             nufmt = {
               priority = 4;
               command = lib.getExe pkgs.nufmt;
