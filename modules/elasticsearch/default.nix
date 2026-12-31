@@ -1,1 +1,0 @@
-import ./elasticsearch.nix
