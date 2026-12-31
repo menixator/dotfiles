@@ -3,6 +3,7 @@
     "bleeding": "github:nixos/nixpkgs/nixpkgs-unstable",
     "deploy-rs": "github:serokell/deploy-rs",
     "disko": "github:nix-community/disko",
+    "elasticsearch": "https://artifacts.elastic.co/downloads/elasticsearch/elasticsearch-{version}-amd64.deb",
     "exiled-exchange-2": "github:menixator/exiled-exchange-2.nix",
     "flake-compat": "github:nixos/flake-compat",
     "flake-parts": "github:hercules-ci/flake-parts",
@@ -56,6 +57,14 @@
     "narHash": "sha256-CNzzBsRhq7gg4BMBuTDObiWDH/rFYHEuDRVOwCcwXw4=",
     "lastModified": 1768920986,
     "public": true
+  },
+  "elasticsearch": {
+    "type": "fixed",
+    "url": "https://artifacts.elastic.co/downloads/elasticsearch/elasticsearch-9.6.0-amd64.deb",
+    "sha256": "sha256-mGYtjEYaKxaPrSjphy57LRVoTk06Yw/vsIZFUXVXCDE=",
+    "unpack": "file",
+    "tag": "v9.6.0",
+    "version": "9.6.0"
   },
   "exiled-exchange-2": {
     "type": "github",

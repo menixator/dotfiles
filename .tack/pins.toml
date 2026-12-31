@@ -181,3 +181,9 @@ url    = "gh:nix-systems/default"
 frozen = "92832c14a6cf82a569141f2b3399acf114c16d33"
 type   = "flake"
 url    = "gh:numtide/treefmt-nix"
+
+[inputs.elasticsearch]
+url       = "https://artifacts.elastic.co/downloads/elasticsearch/elasticsearch-{version}-amd64.deb"
+type      = "fixed"
+tag       = "v{version}"
+tags_from = "gh:elastic/elasticsearch"
