@@ -1,6 +1,6 @@
 inputs: pins:
 let
-  lib = inputs.nixpkgs.lib;
+  lib = pins.nixpkgs.lib;
   clobberedInputs = lib.lists.intersectLists (lib.attrsets.attrNames inputs) (
     lib.attrsets.attrNames pins
   );
