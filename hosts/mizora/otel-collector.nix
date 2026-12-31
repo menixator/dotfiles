@@ -27,124 +27,127 @@
     "__SEQNUM_ID": "941e93f891544861a42c1bb082557f9d"
   }
 */
-{ pkgs, ... }:
 {
+  flake.aspects.nixos.mizora.otel-collector =
+    { pkgs, ... }:
+    {
 
-  services.opentelemetry-collector = {
-    enable = true;
-    package = pkgs.opentelemetry-collector-contrib;
-    settings = {
+      services.opentelemetry-collector = {
+        enable = true;
+        package = pkgs.opentelemetry-collector-contrib;
+        settings = {
 
-      receivers = {
-        journald = {
-          directory = "/var/log/journal";
-          matches = [
-            {
-              _SYSTEMD_UNIT = "sshd.service";
-            }
-            {
-              SYSTEMD_UNIT = "sshd.service";
-            }
-          ];
+          receivers = {
+            journald = {
+              directory = "/var/log/journal";
+              matches = [
+                {
+                  _SYSTEMD_UNIT = "sshd.service";
+                }
+                {
+                  SYSTEMD_UNIT = "sshd.service";
+                }
+              ];
 
-          operators = [
-          ];
-        };
-      };
-      processors = {
-        # https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/d97fdbfc606ed2a24450261c8f4df9b585a28f23/processor/transformprocessor/README.md
-        "transform/journald" = {
-          error_mode = "propagate";
-          log_statements =
+              operators = [
+              ];
+            };
+          };
+          processors = {
+            # https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/d97fdbfc606ed2a24450261c8f4df9b585a28f23/processor/transformprocessor/README.md
+            "transform/journald" = {
+              error_mode = "propagate";
+              log_statements =
 
-            (map (field: ''delete_key(log.body, "${field}")'') [
-              "__SEQNUM"
-              "__SEQNUM_ID"
-              "__CURSOR"
-              "SYSLOG_TIMESTAMP"
-              "__REALTIME_TIMESTAMP"
-              "_SOURCE_REALTIME_TIMESTAMP"
-              "HELLO"
-            ])
-            ++ [
-              ''set(resource.attributes["host.name"], log.body["_HOSTNAME"])''
-              ''delete_key(log.body, "_HOSTNAME")''
+                (map (field: ''delete_key(log.body, "${field}")'') [
+                  "__SEQNUM"
+                  "__SEQNUM_ID"
+                  "__CURSOR"
+                  "SYSLOG_TIMESTAMP"
+                  "__REALTIME_TIMESTAMP"
+                  "_SOURCE_REALTIME_TIMESTAMP"
+                  "HELLO"
+                ])
+                ++ [
+                  ''set(resource.attributes["host.name"], log.body["_HOSTNAME"])''
+                  ''delete_key(log.body, "_HOSTNAME")''
 
-              ''set(resource.attributes["host.id"], log.body["_MACHINE_ID"])''
-              ''delete_key(log.body, "_MACHINE_ID")''
+                  ''set(resource.attributes["host.id"], log.body["_MACHINE_ID"])''
+                  ''delete_key(log.body, "_MACHINE_ID")''
 
-              ''set(resource.attributes["host.boot_id"], log.body["_BOOT_ID"])''
-              ''delete_key(log.body, "_BOOT_ID")''
+                  ''set(resource.attributes["host.boot_id"], log.body["_BOOT_ID"])''
+                  ''delete_key(log.body, "_BOOT_ID")''
 
-              ''set(resource.attributes["host.uptime"], Duration(Concat([log.body["__MONOTONIC_TIMESTAMP"], "us"], "")))''
-              ''delete_key(log.body, "__MONOTONIC_TIMESTAMP")''
+                  ''set(resource.attributes["host.uptime"], Duration(Concat([log.body["__MONOTONIC_TIMESTAMP"], "us"], "")))''
+                  ''delete_key(log.body, "__MONOTONIC_TIMESTAMP")''
 
-              ''set(resource.attributes["process.command_line"], log.body["_EXE"])''
-              ''delete_key(log.body, "_EXE")''
+                  ''set(resource.attributes["process.command_line"], log.body["_EXE"])''
+                  ''delete_key(log.body, "_EXE")''
 
-            ];
-        };
+                ];
+            };
 
-        "attributes/journal" = {
-          actions = [
+            "attributes/journal" = {
+              actions = [
 
-            #{
-            #  action = "upsert";
-            #  key = "host.boot_id";
-            #  "host.boot_id" = "_BOOT_ID";
-            #}
-            {
-              action = "insert";
-              key = "hello";
-              value = "workld";
-            }
-            {
-              action = "delete";
-              key = "Body.__SEQNUM";
-            }
-            {
-              action = "delete";
-              key = "attributes.body.__SEQNUM_ID";
-            }
-            {
-              action = "delete";
-              key = "attributes.body.__CURSOR";
-            }
-            {
-              action = "delete";
-              key = "attributes.body.SYSLOG_TIMESTAMP";
-            }
-            {
-              action = "delete";
-              key = "attributes.body.__REALTIME_TIMESTAMP";
-            }
-            {
-              action = "delete";
-              key = "attributes.body._SOURCE_REALTIME_TIMESTAMP";
-            }
-          ];
+                #{
+                #  action = "upsert";
+                #  key = "host.boot_id";
+                #  "host.boot_id" = "_BOOT_ID";
+                #}
+                {
+                  action = "insert";
+                  key = "hello";
+                  value = "workld";
+                }
+                {
+                  action = "delete";
+                  key = "Body.__SEQNUM";
+                }
+                {
+                  action = "delete";
+                  key = "attributes.body.__SEQNUM_ID";
+                }
+                {
+                  action = "delete";
+                  key = "attributes.body.__CURSOR";
+                }
+                {
+                  action = "delete";
+                  key = "attributes.body.SYSLOG_TIMESTAMP";
+                }
+                {
+                  action = "delete";
+                  key = "attributes.body.__REALTIME_TIMESTAMP";
+                }
+                {
+                  action = "delete";
+                  key = "attributes.body._SOURCE_REALTIME_TIMESTAMP";
+                }
+              ];
 
-        };
-      };
+            };
+          };
 
-      exporters = {
-        debug = {
-          verbosity = "detailed";
-        };
-      };
+          exporters = {
+            debug = {
+              verbosity = "detailed";
+            };
+          };
 
-      service = {
-        pipelines = {
-          logs = {
-            receivers = [ "journald" ];
-            processors = [
-              "transform/journald"
-              "attributes/journal"
-            ];
-            exporters = [ "debug" ];
+          service = {
+            pipelines = {
+              logs = {
+                receivers = [ "journald" ];
+                processors = [
+                  "transform/journald"
+                  "attributes/journal"
+                ];
+                exporters = [ "debug" ];
+              };
+            };
           };
         };
       };
     };
-  };
 }
