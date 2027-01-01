@@ -4,10 +4,6 @@
   withSystem,
   ...
 }:
-let
-  # Adjust ../kit to match the relative path from this file to your kit directory
-  kit = import ../kit { inherit (inputs.nixpkgs) lib; };
-in
 {
   _module.args.mkHome =
     {
@@ -21,6 +17,7 @@ in
         pkgs,
         self',
         inputs',
+        kit,
         ...
       }:
       inputs.home-manager.lib.homeManagerConfiguration {

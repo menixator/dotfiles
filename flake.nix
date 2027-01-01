@@ -37,6 +37,7 @@
             inputs.flake-parts.flakeModules.modules
             inputs.home-manager.flakeModules.home-manager
             inputs.flake-parts.flakeModules.easyOverlay
+            ./flake/kit.nix
             ./flake/home-builder.nix
             ./flake/system-builder.nix
             ./flake/deploy.nix

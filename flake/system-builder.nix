@@ -4,9 +4,6 @@
   withSystem,
   ...
 }:
-let
-  kit = import ../kit { inherit (inputs.nixpkgs) lib; };
-in
 {
   _module.args.mkSystem =
     {
@@ -20,6 +17,7 @@ in
         pkgs,
         self',
         inputs',
+        kit,
         ...
       }:
       inputs.nixpkgs.lib.nixosSystem {
