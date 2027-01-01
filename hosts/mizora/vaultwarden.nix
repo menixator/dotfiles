@@ -12,7 +12,7 @@
       envFile = config.sops.secrets."vaultwarden.env".path;
     in
     {
-
+      imports = [ self.aspects.nixos.mizora.nginx ];
       services.nginx.enable = true;
 
       sops.secrets."vaultwarden.env" = {
