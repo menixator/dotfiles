@@ -5,7 +5,6 @@
     "deploy-rs": "github:serokell/deploy-rs",
     "disko": "github:nix-community/disko",
     "elasticsearch": "https://artifacts.elastic.co/downloads/elasticsearch/elasticsearch-{version}-amd64.deb",
-    "kibana": "https://artifacts.elastic.co/downloads/kibana/kibana-{version}-linux-x86_64.tar.gz",
     "exiled-exchange-2": "github:menixator/exiled-exchange-2.nix",
     "flake-compat": "github:nixos/flake-compat",
     "flake-parts": "github:hercules-ci/flake-parts",
@@ -14,6 +13,7 @@
     "home-manager": "github:nix-community/home-manager/release-26.11",
     "import-tree": "github:denful/import-tree",
     "jellyfin-account-manager": "git+ssh://git@github.com/fallenbagel/jellyfin-account-manager.git",
+    "kibana": "https://artifacts.elastic.co/downloads/kibana/kibana-{version}-linux-x86_64.tar.gz",
     "lancache": "github:menixator/lancache.nix",
     "linuwux": "github:brcly/linuwux-runtime",
     "nix-index-database": "github:nix-community/nix-index-database",
@@ -157,12 +157,12 @@
     "lastModified": 1797951595
   },
   "kibana": {
-    "type": "fixed",
-    "url": "https://artifacts.elastic.co/downloads/kibana/kibana-{version}-linux-x86_64.tar.gz",
+    "type":"fixed",
     "sha256": "sha256-IhdCSkvgTtZyV3YVOwjZzTXcmcYuwEQYX+7p20jf7Cw=",
-    "unpack": "file",
     "tag": "v9.1.4",
-    "version": "9.1.4"
+    "version": "9.1.4",
+    "url": "https://artifacts.elastic.co/downloads/kibana/kibana-9.6.0-linux-x86_64.tar.gz",
+    "unpack": "tarball"
   },
   "lancache": {
     "type": "github",
