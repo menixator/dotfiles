@@ -372,7 +372,7 @@ def open-yaml-or-json [type: string, file: string] {
 
     let parsed_file_path = $file | path parse
 
-    let file_type = $parsed_file_path | get extension | str downcase
+    let file_type = $parsed_file_path | get extension | str lowercase
 
     if ($file_type | is-not-empty) {
         log info $"file '($file)' has extension ($file_type)"
