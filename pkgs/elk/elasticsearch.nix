@@ -28,7 +28,10 @@
         stdenv.mkDerivation {
           pname = "elasticsearch";
           version = inputs._meta.elasticsearch.version;
-          src = inputs.elasticsearch;
+          src = builtins.fetchurl {
+            name = "elasticsearch-${inputs._meta.elasticsearch.version}.deb";
+            inherit (inputs._meta.elasticsearch) url sha256;
+          };
 
           patches = [
           ];
@@ -37,6 +40,7 @@
             dpkg
             makeWrapper
           ]
+
           ++ lib.optional (!stdenv.hostPlatform.isDarwin) autoPatchelfHook;
 
           buildInputs = [
