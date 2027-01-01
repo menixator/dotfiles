@@ -22,7 +22,7 @@ generate-meta:
 
 
 build-sys:
-      sudo nixos-rebuild switch --flake .
+      nixos-rebuild switch --flake . --elevate=sudo
 
 build-home:
       home-manager switch --flake .
