@@ -76,7 +76,7 @@
   "elasticsearch": {
     "type": "fixed",
     "url": "https://artifacts.elastic.co/downloads/elasticsearch/elasticsearch-9.1.4-amd64.deb",
-    "sha256": "sha256-7AyuDk7Web+dQXlATn0NtcdFnKJQdaCXBaHsf2dakro=",
+    "sha256": "sha256-KOy1S6pGXwhji42q/FQKMYS+7oEH6bQV0VEbUPUkhoY=",
     "unpack": "file",
     "tag": "v9.1.4",
     "version": "9.1.4"
