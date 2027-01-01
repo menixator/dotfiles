@@ -113,7 +113,6 @@ url    = "gh:denful/import-tree"
 
 [inputs.jellyfin-account-manager]
 frozen = "5fdca515bbfee2c2841cbd29b9902ab5a61eeab7"
-type   = "flake"
 url    = "git+ssh://git@github.com/fallenbagel/jellyfin-account-manager.git"
 
 [inputs.lancache]
@@ -157,13 +156,8 @@ frozen = "cbb9923c766e5c322ed35f2a76f8a3af8aab653b"
 type   = "flake"
 url    = "gh:menixator/pob-redux.nix"
 
-[inputs.private]
-frozen = "beb336ca40a161b89cb86cb3075c645a420a1ced"
-type   = "flake"
-url    = "git+ssh://git@github.com/menixator/private.git"
-
 [inputs.rust-overlay]
-frozen = "404b7a5537f0adc6e5c558a1b94612e683dec504"
+frozen = "a1f0647af3cee99ebb5588c72b326ec46437bd9f"
 type   = "flake"
 url    = "gh:oxalica/rust-overlay"
 
@@ -181,3 +175,6 @@ url    = "gh:nix-systems/default"
 frozen = "92832c14a6cf82a569141f2b3399acf114c16d33"
 type   = "flake"
 url    = "gh:numtide/treefmt-nix"
+
+[inputs.private]
+url = "git+ssh://git@github.com/menixator/private.git"
