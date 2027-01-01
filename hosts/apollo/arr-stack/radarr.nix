@@ -52,6 +52,7 @@
           proxyPass = "http://${addr}";
 
           extraConfig = ''
+            proxy_read_timeout 300s;
             proxy_set_header Accept-Encoding "";
             sub_filter
             '</head>'

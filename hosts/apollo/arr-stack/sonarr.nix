@@ -45,6 +45,9 @@
         useACMEHost = fqdn;
         locations."/" = {
           proxyPass = "http://${addr}";
+          extraConfig = ''
+            proxy_read_timeout 300s;
+          '';
         };
 
         extraConfig = ''
