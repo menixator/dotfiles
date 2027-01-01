@@ -158,10 +158,10 @@
   },
   "kibana": {
     "type":"fixed",
-    "sha256": "sha256-gKdGqP2JRRLxsEIwcH8ZydUukl5VF9DZrpMScaPtbRI=",
+    "sha256": "sha256-IhdCSkvgTtZyV3YVOwjZzTXcmcYuwEQYX+7p20jf7Cw=",
     "tag": "v9.1.4",
     "version": "9.1.4",
-    "url": "https://artifacts.elastic.co/downloads/kibana/kibana-9.6.0-linux-x86_64.tar.gz",
+    "url": "https://artifacts.elastic.co/downloads/kibana/kibana-9.1.4-linux-x86_64.tar.gz",
     "unpack": "tarball"
   },
   "lancache": {
