@@ -10,6 +10,7 @@
       imports = [
         self.modules.nixos.elasticsearch
         self.modules.nixos.kibana
+        self.modules.nixos.apm-server
 
         self.aspects.nixos.mizora.vector
       ];
