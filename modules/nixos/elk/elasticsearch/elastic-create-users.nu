@@ -1,4 +1,4 @@
-use std log
+use std/log
 
 export-env {
     $env.NU_LOG_FORMAT = "%ANSI_START%|%LEVEL%|%MSG%%ANSI_STOP%"
@@ -464,7 +464,7 @@ def find-elasticsearch [configuration_file: string] {
         }
     }
 
-    mut final_candidate = null
+    mut final_candidate: any = null
     mut rejected = []
     loop {
         # Get a filtered ss list
