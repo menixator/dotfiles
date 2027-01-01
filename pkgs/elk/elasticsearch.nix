@@ -27,7 +27,7 @@
 
         stdenv.mkDerivation {
           pname = "elasticsearch";
-          version = inputs._meta.elasticsearch;
+          version = inputs._meta.elasticsearch.version;
           src = inputs.elasticsearch;
 
           patches = [
