@@ -12,22 +12,22 @@
         package = pkgs.nixVersions.latest; # or versioned attributes like nixVersions.nix_2_8
         # This will add each flake input as a registry
         # To make nix3 commands consistent with your flake
-        registry = lib.mapAttrs (_: value: { flake = value; }) (
-          lib.filterAttrs (
-            key: value:
-            !(builtins.elem key [
-              "nixpkgs"
-              "bleeding"
-              # tack adds a functor to inputs
-              "__functor"
-            ])
-            &&
-              # tack stuff are not attributes? Right now I am just using them as a way to fetch non flakes
-              # Will have to see about flakes
-              # TODO: figure this out
-              (builtins.typeOf value) == "set"
-          ) inputs
-        );
+        #registry = lib.mapAttrs (_: value: { flake = value; }) (
+        #  lib.filterAttrs (
+        #    key: value:
+        #    !(builtins.elem key [
+        #      "nixpkgs"
+        #      "bleeding"
+        #      # tack adds a functor to inputs
+        #      "__functor"
+        #    ])
+        #    &&
+        #      # tack stuff are not attributes? Right now I am just using them as a way to fetch non flakes
+        #      # Will have to see about flakes
+        #      # TODO: figure this out
+        #      (builtins.typeOf value) == "set"
+        #  ) inputs
+        #);
 
         globalRegistry =
           let
