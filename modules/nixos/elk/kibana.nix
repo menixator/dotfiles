@@ -4,7 +4,6 @@
       config,
       lib,
       pkgs,
-      self,
       ...
     }:
 
@@ -41,12 +40,7 @@
           default = { };
         };
 
-        package = mkOption {
-          description = "Kibana package to use";
-          default = pkgs.callPackage "${self}/pkgs/kibana.nix" { };
-          defaultText = literalExpression "pkgs.kibana";
-          type = types.package;
-        };
+        package = mkPackageOption pkgs "kibana" { };
 
         config = mkOption {
           description = "Kibana configuration";

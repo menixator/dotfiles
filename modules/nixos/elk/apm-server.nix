@@ -3,9 +3,7 @@
     {
       config,
       lib,
-      self,
       pkgs,
-      bleeding,
       ...
     }:
 
@@ -23,14 +21,7 @@
         services.apm-server = {
           enable = mkEnableOption "Elastic APM Server";
 
-          package = mkOption {
-            type = types.package;
-            default = pkgs.callPackage "${self}/pkgs/apm-server.nix" {
-              inherit (bleeding.legacyPackages.${pkgs.system}) go;
-            };
-            defaultText = literalExpression "pkgs.apm-server";
-            description = "The APM Server package to use.";
-          };
+          package = mkPackageOption pkgs "apm-server" { };
 
           dataDir = mkOption {
             type = types.path;

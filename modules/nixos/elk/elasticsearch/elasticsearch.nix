@@ -9,7 +9,6 @@
       config,
       lib,
       pkgs,
-      self,
       kit,
       ...
     }:
@@ -74,12 +73,7 @@
           type = types.bool;
         };
 
-        package = mkOption {
-          description = "Elasticsearch package to use.";
-          default = pkgs.callPackage "${self}/pkgs/elasticsearch-deb.nix" { };
-          defaultText = literalExpression "pkgs.elasticsearch";
-          type = types.package;
-        };
+        package = mkPackageOption pkgs "elasticsearch" { };
 
         single_node = mkOption {
           description = "Start a single-node cluster";
