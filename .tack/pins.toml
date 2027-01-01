@@ -181,3 +181,23 @@ url    = "gh:nix-systems/default"
 frozen = "92832c14a6cf82a569141f2b3399acf114c16d33"
 type   = "flake"
 url    = "gh:numtide/treefmt-nix"
+
+[inputs.elasticsearch]
+url       = "https://artifacts.elastic.co/downloads/elasticsearch/elasticsearch-{version}-amd64.deb"
+type      = "fixed"
+tag       = "v{version}"
+tags_from = "gh:elastic/elasticsearch"
+frozen    = true
+
+[inputs.kibana]
+url       = "https://artifacts.elastic.co/downloads/kibana/kibana-{version}-linux-x86_64.tar.gz"
+type      = "fixed"
+tag       = "v{version}"
+tags_from = "gh:elastic/elasticsearch"
+frozen    = true
+
+[inputs.apm-server]
+url  = "gh:elastic/apm-server/v9.0.7"
+type = "fetch"
+#tag    = "v{version}"
+frozen = true
